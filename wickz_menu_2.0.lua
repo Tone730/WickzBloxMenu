@@ -612,159 +612,304 @@ local function CreateNametag(char)
         end
     end)
 end
+-- ══════════════════════════════════════════════════════
+--  WICKZ LEAKZ — MATRIX LOADING SCREEN
+-- ══════════════════════════════════════════════════════
 local LoadingScreen = Instance.new("ScreenGui")
 LoadingScreen.Name = "WickzLeakzLoading"
 LoadingScreen.IgnoreGuiInset = true
 LoadingScreen.DisplayOrder = 9999
 LoadingScreen.Parent = CoreGui
+
 local LoadingFrame = Instance.new("Frame")
 LoadingFrame.Size = UDim2.new(1, 0, 1, 0)
-LoadingFrame.BackgroundColor3 = Color3.fromRGB(8, 8, 12)
+LoadingFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
 LoadingFrame.BackgroundTransparency = 1
 LoadingFrame.BorderSizePixel = 0
 LoadingFrame.Parent = LoadingScreen
-TweenService:Create(LoadingFrame, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {BackgroundTransparency = 0}):Play()
-task.wait(0.8)
-for i = 0, 30 do
-    local stripe = Instance.new("Frame", LoadingFrame)
-    stripe.Size = UDim2.new(1, 0, 0, 1)
-    stripe.Position = UDim2.new(0, 0, 0, i * 25)
-    stripe.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    stripe.BackgroundTransparency = 0.96
-    stripe.BorderSizePixel = 0
+TweenService:Create(LoadingFrame, TweenInfo.new(0.5, Enum.EasingStyle.Sine), {BackgroundTransparency = 0}):Play()
+task.wait(0.5)
+
+-- scanline overlay
+local scanFrame = Instance.new("Frame", LoadingFrame)
+scanFrame.Size = UDim2.new(1, 0, 1, 0)
+scanFrame.BackgroundTransparency = 1
+scanFrame.ZIndex = 2
+for i = 0, 60 do
+    local line = Instance.new("Frame", scanFrame)
+    line.Size = UDim2.new(1, 0, 0, 1)
+    line.Position = UDim2.new(0, 0, 0, i * 11)
+    line.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    line.BackgroundTransparency = 0.88
+    line.BorderSizePixel = 0
+    line.ZIndex = 2
 end
+
+-- Matrix rain container
+local matrixChars = "ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789ABCDEF"
+local matrixCharsArray = {}
+for i = 1, #matrixChars do
+    matrixCharsArray[i] = string.sub(matrixChars, i, i)
+end
+
+local rainContainer = Instance.new("Frame", LoadingFrame)
+rainContainer.Size = UDim2.new(1, 0, 1, 0)
+rainContainer.BackgroundTransparency = 1
+rainContainer.ZIndex = 1
+rainContainer.ClipsDescendants = true
+
+local rainActive = true
+local columns = 40
+local colWidth = math.floor(1000 / columns)
+
+task.spawn(function()
+    local streams = {}
+    for col = 1, columns do
+        streams[col] = {
+            labels = {},
+            head = math.random(1, 30),
+            speed = math.random(2, 5) * 0.06,
+            length = math.random(8, 20),
+            x = (col - 1) / columns,
+        }
+        -- create label pool per column (max length 25)
+        for row = 1, 25 do
+            local lbl = Instance.new("TextLabel", rainContainer)
+            lbl.Size = UDim2.new(0, colWidth, 0, 18)
+            lbl.Position = UDim2.new(streams[col].x, 0, -0.05, 0)
+            lbl.BackgroundTransparency = 1
+            lbl.TextSize = 13
+            lbl.Font = Enum.Font.Code
+            lbl.Text = matrixCharsArray[math.random(1, #matrixCharsArray)]
+            lbl.TextColor3 = Color3.fromRGB(0, 200, 80)
+            lbl.TextTransparency = 1
+            lbl.ZIndex = 1
+            streams[col].labels[row] = lbl
+        end
+    end
+
+    while rainActive do
+        for col = 1, columns do
+            local s = streams[col]
+            s.head = s.head + s.speed
+            if s.head > 32 then
+                s.head = -s.length
+                s.speed = math.random(2, 5) * 0.06
+                s.length = math.random(8, 22)
+            end
+            for row = 1, #s.labels do
+                local lbl = s.labels[row]
+                local distFromHead = s.head - row
+                local yPos = row / 30
+                lbl.Position = UDim2.new(s.x, 0, yPos - 0.05, 0)
+                -- randomize chars occasionally
+                if math.random(1, 4) == 1 then
+                    lbl.Text = matrixCharsArray[math.random(1, #matrixCharsArray)]
+                end
+                if distFromHead >= 0 and distFromHead <= s.length then
+                    if distFromHead == 0 then
+                        -- head: bright white
+                        lbl.TextColor3 = Color3.fromRGB(180, 255, 200)
+                        lbl.TextTransparency = 0
+                    elseif distFromHead <= 2 then
+                        lbl.TextColor3 = Color3.fromRGB(100, 255, 140)
+                        lbl.TextTransparency = 0.1
+                    else
+                        local fade = distFromHead / s.length
+                        lbl.TextColor3 = Color3.fromRGB(0, 200, 80)
+                        lbl.TextTransparency = math.min(0.95, fade * 0.9)
+                    end
+                else
+                    lbl.TextTransparency = 1
+                end
+            end
+        end
+        task.wait(0.045)
+    end
+
+    -- clean up rain labels
+    for col = 1, columns do
+        for _, lbl in ipairs(streams[col].labels) do
+            if lbl and lbl.Parent then lbl:Destroy() end
+        end
+    end
+end)
+
+-- Center card
 local CenterBox = Instance.new("Frame", LoadingFrame)
 CenterBox.Size = UDim2.new(0, 0, 0, 0)
 CenterBox.AnchorPoint = Vector2.new(0.5, 0.5)
 CenterBox.Position = UDim2.new(0.5, 0, 0.5, 0)
-CenterBox.BackgroundColor3 = Color3.fromRGB(14, 14, 20)
+CenterBox.BackgroundColor3 = Color3.fromRGB(4, 10, 6)
 CenterBox.BorderSizePixel = 0
 CenterBox.ClipsDescendants = true
-Instance.new("UICorner", CenterBox).CornerRadius = UDim.new(0, 10)
+CenterBox.ZIndex = 5
+Instance.new("UICorner", CenterBox).CornerRadius = UDim.new(0, 8)
 local cStroke = Instance.new("UIStroke", CenterBox)
-cStroke.Color = Color3.fromRGB(0, 200, 80)
-cStroke.Thickness = 1.5
+cStroke.Color = Color3.fromRGB(0, 220, 80)
+cStroke.Thickness = 2
 cStroke.Transparency = 1
-task.delay(0.1, function()
-    TweenService:Create(CenterBox, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {Size = UDim2.new(0, 340, 0, 140)}):Play()
-    TweenService:Create(cStroke, TweenInfo.new(1, Enum.EasingStyle.Sine), {Transparency = 0.3}):Play()
+
+task.delay(0.15, function()
+    TweenService:Create(CenterBox, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.new(0, 360, 0, 160)}):Play()
+    TweenService:Create(cStroke, TweenInfo.new(0.8, Enum.EasingStyle.Sine), {Transparency = 0}):Play()
 end)
+
+-- glow pulse loop
 task.spawn(function()
-    task.wait(1)
+    task.wait(1.2)
     while CenterBox and CenterBox.Parent do
-        TweenService:Create(cStroke, TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {Transparency = 0.1}):Play()
-        task.wait(1.2)
-        TweenService:Create(cStroke, TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {Transparency = 0.6}):Play()
-        task.wait(1.2)
+        TweenService:Create(cStroke, TweenInfo.new(1.0, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {Transparency = 0.5}):Play()
+        task.wait(1.0)
+        TweenService:Create(cStroke, TweenInfo.new(1.0, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {Transparency = 0}):Play()
+        task.wait(1.0)
     end
 end)
+
+-- inner scanline strip
+local innerScan = Instance.new("Frame", CenterBox)
+innerScan.Size = UDim2.new(1, 0, 0, 2)
+innerScan.Position = UDim2.new(0, 0, 0, 0)
+innerScan.BackgroundColor3 = Color3.fromRGB(0, 255, 100)
+innerScan.BackgroundTransparency = 0.5
+innerScan.BorderSizePixel = 0
+innerScan.ZIndex = 6
+task.delay(0.8, function()
+    -- scan line sweeps down and up on loop
+    task.spawn(function()
+        while innerScan and innerScan.Parent do
+            TweenService:Create(innerScan, TweenInfo.new(1.5, Enum.EasingStyle.Linear), {Position = UDim2.new(0, 0, 1, -2)}):Play()
+            task.wait(1.5)
+            TweenService:Create(innerScan, TweenInfo.new(1.5, Enum.EasingStyle.Linear), {Position = UDim2.new(0, 0, 0, 0)}):Play()
+            task.wait(1.5)
+        end
+    end)
+end)
+
+-- Title
 local Title = Instance.new("TextLabel", CenterBox)
-Title.Size = UDim2.new(1, 0, 0, 40)
-Title.Position = UDim2.new(0, 0, 0, 15)
+Title.Size = UDim2.new(1, 0, 0, 44)
+Title.Position = UDim2.new(0, 0, 0, 14)
 Title.BackgroundTransparency = 1
 Title.Text = "WICKZ LEAKZ"
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextColor3 = Color3.fromRGB(0, 255, 100)
 Title.TextTransparency = 1
-Title.TextSize = 28
-Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 32
+Title.Font = Enum.Font.Bangers
 Title.TextXAlignment = Enum.TextXAlignment.Center
+Title.ZIndex = 7
 local TitleStroke = Instance.new("UIStroke", Title)
-TitleStroke.Color = Color3.fromRGB(0, 140, 56)
-TitleStroke.Thickness = 1
+TitleStroke.Color = Color3.fromRGB(0, 80, 30)
+TitleStroke.Thickness = 2
 TitleStroke.Transparency = 1
-task.delay(0.6, function()
-    TweenService:Create(Title, TweenInfo.new(0.5, Enum.EasingStyle.Quint), {TextTransparency = 0}):Play()
-    TweenService:Create(TitleStroke, TweenInfo.new(0.5, Enum.EasingStyle.Quint), {Transparency = 0}):Play()
-end)
-local DotHolder = Instance.new("Frame", CenterBox)
-DotHolder.Size = UDim2.new(0, 60, 0, 12)
-DotHolder.AnchorPoint = Vector2.new(0.5, 0)
-DotHolder.Position = UDim2.new(0.5, 0, 0, 68)
-DotHolder.BackgroundTransparency = 1
-local ldots = {}
-for i = 1, 3 do
-    local dot = Instance.new("Frame", DotHolder)
-    dot.Size = UDim2.new(0, 8, 0, 8)
-    dot.Position = UDim2.new(0, (i - 1) * 22 + 4, 0, 2)
-    dot.BackgroundColor3 = Color3.fromRGB(0, 200, 80)
-    dot.BackgroundTransparency = 1
-    dot.BorderSizePixel = 0
-    Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
-    ldots[i] = dot
-end
-task.delay(0.8, function()
-    for _, d in ipairs(ldots) do TweenService:Create(d, TweenInfo.new(0.3), {BackgroundTransparency = 0}):Play() end
-end)
-task.spawn(function()
-    task.wait(0.9)
-    while CenterBox and CenterBox.Parent do
-        for i, dot in ipairs(ldots) do
-            TweenService:Create(dot, TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-                Position = UDim2.new(0, (i - 1) * 22 + 4, 0, -5),
-                BackgroundColor3 = Color3.fromRGB(120, 255, 170)
-            }):Play()
-            task.wait(0.12)
-            TweenService:Create(dot, TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
-                Position = UDim2.new(0, (i - 1) * 22 + 4, 0, 2),
-                BackgroundColor3 = Color3.fromRGB(0, 200, 80)
-            }):Play()
+task.delay(0.55, function()
+    TweenService:Create(Title, TweenInfo.new(0.4, Enum.EasingStyle.Quint), {TextTransparency = 0}):Play()
+    TweenService:Create(TitleStroke, TweenInfo.new(0.4), {Transparency = 0}):Play()
+    -- flicker effect
+    task.spawn(function()
+        task.wait(0.5)
+        for _ = 1, 3 do
+            task.wait(math.random(10, 30) * 0.1)
+            TweenService:Create(Title, TweenInfo.new(0.05), {TextTransparency = 0.7}):Play()
+            task.wait(0.08)
+            TweenService:Create(Title, TweenInfo.new(0.05), {TextTransparency = 0}):Play()
         end
-        task.wait(0.4)
-    end
+    end)
 end)
-local StatusText = Instance.new("TextLabel", CenterBox)
-StatusText.Size = UDim2.new(1, 0, 0, 20)
-StatusText.Position = UDim2.new(0, 0, 0, 90)
-StatusText.BackgroundTransparency = 1
-StatusText.Text = "Starting up..."
-StatusText.TextColor3 = Color3.fromRGB(120, 120, 140)
-StatusText.TextTransparency = 1
-StatusText.TextSize = 11
-StatusText.Font = Enum.Font.Gotham
+
+-- Subtitle
+local SubTitle = Instance.new("TextLabel", CenterBox)
+SubTitle.Size = UDim2.new(1, 0, 0, 16)
+SubTitle.Position = UDim2.new(0, 0, 0, 56)
+SubTitle.BackgroundTransparency = 1
+SubTitle.Text = "[ SYSTEM INITIALIZING ]"
+SubTitle.TextColor3 = Color3.fromRGB(0, 180, 60)
+SubTitle.TextTransparency = 1
+SubTitle.TextSize = 10
+SubTitle.Font = Enum.Font.Code
+SubTitle.TextXAlignment = Enum.TextXAlignment.Center
+SubTitle.ZIndex = 7
 task.delay(0.7, function()
-    TweenService:Create(StatusText, TweenInfo.new(0.4), {TextTransparency = 0}):Play()
+    TweenService:Create(SubTitle, TweenInfo.new(0.4), {TextTransparency = 0}):Play()
 end)
+
+-- Progress bar bg
+local ProgBg = Instance.new("Frame", CenterBox)
+ProgBg.Size = UDim2.new(0.8, 0, 0, 3)
+ProgBg.AnchorPoint = Vector2.new(0.5, 0)
+ProgBg.Position = UDim2.new(0.5, 0, 0, 90)
+ProgBg.BackgroundColor3 = Color3.fromRGB(0, 40, 15)
+ProgBg.BorderSizePixel = 0
+ProgBg.ZIndex = 7
+Instance.new("UICorner", ProgBg).CornerRadius = UDim.new(1, 0)
+
+local ProgFill = Instance.new("Frame", ProgBg)
+ProgFill.Size = UDim2.new(0, 0, 1, 0)
+ProgFill.BackgroundColor3 = Color3.fromRGB(0, 220, 80)
+ProgFill.BorderSizePixel = 0
+ProgFill.ZIndex = 8
+Instance.new("UICorner", ProgFill).CornerRadius = UDim.new(1, 0)
+
+-- Status text
+local StatusText = Instance.new("TextLabel", CenterBox)
+StatusText.Size = UDim2.new(1, 0, 0, 18)
+StatusText.Position = UDim2.new(0, 0, 0, 102)
+StatusText.BackgroundTransparency = 1
+StatusText.Text = "> BOOTING..."
+StatusText.TextColor3 = Color3.fromRGB(0, 180, 70)
+StatusText.TextTransparency = 1
+StatusText.TextSize = 10
+StatusText.Font = Enum.Font.Code
+StatusText.ZIndex = 7
+task.delay(0.75, function()
+    TweenService:Create(StatusText, TweenInfo.new(0.3), {TextTransparency = 0}):Play()
+end)
+
+-- Version
 local VerTag = Instance.new("TextLabel", CenterBox)
 VerTag.Size = UDim2.new(1, 0, 0, 14)
-VerTag.Position = UDim2.new(0, 0, 1, -16)
+VerTag.Position = UDim2.new(0, 0, 1, -18)
 VerTag.BackgroundTransparency = 1
-VerTag.Text = "v4.0"
-VerTag.TextColor3 = Color3.fromRGB(60, 60, 80)
+VerTag.Text = "v4.0 // WICKZLEAKZ"
+VerTag.TextColor3 = Color3.fromRGB(0, 100, 40)
 VerTag.TextTransparency = 1
 VerTag.TextSize = 9
-VerTag.Font = Enum.Font.Gotham
-task.delay(0.8, function() TweenService:Create(VerTag, TweenInfo.new(0.4), {TextTransparency = 0}):Play() end)
+VerTag.Font = Enum.Font.Code
+VerTag.ZIndex = 7
+task.delay(0.85, function() TweenService:Create(VerTag, TweenInfo.new(0.3), {TextTransparency = 0}):Play() end)
+
+-- loading steps with progress bar
 local loadingSteps = {
-    {text = "Starting up...", wait = 0.5},
-    {text = "Hooking remotes...", wait = 0.5},
-    {text = "Building UI...", wait = 0.5},
-    {text = "Ready", wait = 0.4},
+    {text = "> HOOKING REMOTES...",   prog = 0.25, wait = 0.55},
+    {text = "> BUILDING UI...",        prog = 0.55, wait = 0.55},
+    {text = "> LOADING MODULES...",    prog = 0.80, wait = 0.45},
+    {text = "> SYSTEM READY",          prog = 1.00, wait = 0.35},
 }
 task.spawn(function()
-    task.wait(0.8)
+    task.wait(0.9)
+    TweenService:Create(ProgFill, TweenInfo.new(0.4, Enum.EasingStyle.Sine), {Size = UDim2.new(0.05, 0, 1, 0)}):Play()
     for _, step in ipairs(loadingSteps) do
-        TweenService:Create(StatusText, TweenInfo.new(0.15), {TextTransparency = 0.6}):Play()
-        task.wait(0.15)
+        TweenService:Create(StatusText, TweenInfo.new(0.1), {TextTransparency = 0.7}):Play()
+        task.wait(0.1)
         StatusText.Text = step.text
-        TweenService:Create(StatusText, TweenInfo.new(0.15), {TextTransparency = 0}):Play()
+        TweenService:Create(StatusText, TweenInfo.new(0.1), {TextTransparency = 0}):Play()
+        TweenService:Create(ProgFill, TweenInfo.new(step.wait * 0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = UDim2.new(step.prog, 0, 1, 0)}):Play()
         task.wait(step.wait)
     end
+    -- flash effect on ready
+    task.wait(0.2)
+    TweenService:Create(LoadingFrame, TweenInfo.new(0.08), {BackgroundColor3 = Color3.fromRGB(0, 60, 20)}):Play()
+    task.wait(0.1)
+    TweenService:Create(LoadingFrame, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(0, 0, 0)}):Play()
     task.wait(0.3)
-    TweenService:Create(Title, TweenInfo.new(0.5, Enum.EasingStyle.Sine), {TextTransparency = 1}):Play()
-    TweenService:Create(TitleStroke, TweenInfo.new(0.5, Enum.EasingStyle.Sine), {Transparency = 1}):Play()
-    TweenService:Create(StatusText, TweenInfo.new(0.5, Enum.EasingStyle.Sine), {TextTransparency = 1}):Play()
-    TweenService:Create(VerTag, TweenInfo.new(0.5, Enum.EasingStyle.Sine), {TextTransparency = 1}):Play()
-    for _, d in ipairs(ldots) do TweenService:Create(d, TweenInfo.new(0.4, Enum.EasingStyle.Sine), {BackgroundTransparency = 1}):Play() end
+    -- fade out card
+    rainActive = false
+    TweenService:Create(CenterBox, TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.In), {Size = UDim2.new(0, 0, 0, 0)}):Play()
+    TweenService:Create(cStroke, TweenInfo.new(0.4), {Transparency = 1}):Play()
     task.wait(0.5)
-    TweenService:Create(CenterBox, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.In), {
-        Size = UDim2.new(0, 0, 0, 0)
-    }):Play()
-    TweenService:Create(cStroke, TweenInfo.new(0.5, Enum.EasingStyle.Sine), {Transparency = 1}):Play()
-    task.wait(0.5)
-    TweenService:Create(LoadingFrame, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
-        BackgroundTransparency = 1
-    }):Play()
-    task.wait(0.9)
+    -- fade out whole screen
+    TweenService:Create(LoadingFrame, TweenInfo.new(0.7, Enum.EasingStyle.Sine), {BackgroundTransparency = 1}):Play()
+    task.wait(0.8)
     LoadingScreen:Destroy()
 end)
 local Colors = {
@@ -837,8 +982,9 @@ do
     MainStroke = stroke(win, T.Stroke, 1)
     local sc = create("UIScale", { Scale = 0.93, Parent = win }) tween(sc, 0.24, { Scale = 1 })
 
-    create("ImageLabel", { Name = "Bg", BackgroundTransparency = 1, Image = "rbxassetid://" .. Logos[1], ScaleType = Enum.ScaleType.Fit,
-        ImageTransparency = 0.86, Size = UDim2.new(0.84, 0, 0.84, 0), Position = UDim2.new(0.08, 0, 0.08, 0), ZIndex = 0, Parent = win })
+    local bgImg = create("ImageLabel", { Name = "Bg", BackgroundTransparency = 1, Image = "rbxassetid://134779178135651", ScaleType = Enum.ScaleType.Stretch,
+        ImageTransparency = 0.80, Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(0, 0, 0, 0), ZIndex = 2, Parent = win })
+    bgImg.ImageColor3 = Color3.fromRGB(0, 180, 70)
 
     local header = create("Frame", { Size = UDim2.new(1, 0, 0, 78), BackgroundColor3 = T.Panel, BackgroundTransparency = 0.22, BorderSizePixel = 0, Parent = win })
     local title = create("TextLabel", { BackgroundTransparency = 1, Text = "WICKZ LEAKZ", Font = T.FontTitle, TextSize = 32, TextColor3 = T.Text,
@@ -8274,42 +8420,48 @@ end)
 do
 local espColorMap={Red=Color3.fromRGB(255,0,0),Purple=Color3.fromRGB(138,43,226),Green=Color3.fromRGB(0,255,0),Blue=Color3.fromRGB(0,170,255),White=Color3.fromRGB(255,255,255),Yellow=Color3.fromRGB(255,255,0),Cyan=Color3.fromRGB(0,255,255),Orange=Color3.fromRGB(255,165,0),Pink=Color3.fromRGB(255,105,180)}
 local chamsFillColor=Color3.fromRGB(138,43,226); local chamsOutlineColor=Color3.fromRGB(255,0,255)
-local ESPSettings={Enabled=false,BoxESP=false,BoxFill=false,BoxCorners=false,NameESP=false,HealthESP=false,TracerESP=false,DistanceESP=false,Box3DESP=false,BoxColor=Color3.fromRGB(255,0,0),TracerColor=Color3.fromRGB(0,255,0),TextColor=Color3.fromRGB(255,255,255),MaxDistance=800}
+local ESPSettings={Enabled=false,BoxESP=false,BoxFill=false,BoxCorners=false,NameESP=false,HealthESP=false,HealthBar=false,HeadDot=false,TeamColor=false,TracerESP=false,DistanceESP=false,Box3DESP=false,BoxColor=Color3.fromRGB(255,0,0),TracerColor=Color3.fromRGB(0,255,0),TextColor=Color3.fromRGB(255,255,255),MaxDistance=800}
 local ESPObjects={}; local ChamsHighlights={}
 local function CreateESPForPlayer(plr)
     if plr==LocalPlayer or ESPObjects[plr] then return end
     local corners={}; for i=1,8 do local ln=Drawing.new("Line"); ln.Thickness=2; ln.Color=ESPSettings.BoxColor; ln.Visible=false; corners[i]=ln end
     local b3d={}; for i=1,12 do local ln=Drawing.new("Line"); ln.Thickness=1; ln.Color=ESPSettings.BoxColor; ln.Visible=false; b3d[i]=ln end
-    ESPObjects[plr]={Box=Drawing.new("Square"),Corners=corners,Name=Drawing.new("Text"),Health=Drawing.new("Text"),Distance=Drawing.new("Text"),Tracer=Drawing.new("Line"),TracerOutline=Drawing.new("Line"),Box3D=b3d}
+    ESPObjects[plr]={Box=Drawing.new("Square"),Corners=corners,Name=Drawing.new("Text"),Health=Drawing.new("Text"),Distance=Drawing.new("Text"),Tracer=Drawing.new("Line"),TracerOutline=Drawing.new("Line"),Box3D=b3d,HeadDot=Drawing.new("Circle"),HBarBg=Drawing.new("Square"),HBarFill=Drawing.new("Square")}
     local e=ESPObjects[plr]; e.Box.Thickness=1; e.Box.Filled=false; e.Box.Color=ESPSettings.BoxColor; e.Box.Visible=false
     e.Name.Size=14; e.Name.Center=true; e.Name.Outline=true; e.Name.Color=ESPSettings.TextColor; e.Name.Visible=false
     e.Health.Size=12; e.Health.Center=true; e.Health.Outline=true; e.Health.Color=Color3.fromRGB(0,255,0); e.Health.Visible=false
     e.Distance.Size=12; e.Distance.Center=true; e.Distance.Outline=true; e.Distance.Color=Color3.fromRGB(255,255,0); e.Distance.Visible=false
     e.Tracer.Thickness=1; e.Tracer.Color=ESPSettings.TracerColor; e.Tracer.Visible=false
     e.TracerOutline.Thickness=3; e.TracerOutline.Color=Color3.new(0,0,0); e.TracerOutline.Visible=false
+    e.HeadDot.Radius=5; e.HeadDot.Filled=true; e.HeadDot.Color=ESPSettings.BoxColor; e.HeadDot.Visible=false
+    e.HBarBg.Filled=true; e.HBarBg.Color=Color3.fromRGB(0,0,0); e.HBarBg.Visible=false
+    e.HBarFill.Filled=true; e.HBarFill.Color=Color3.fromRGB(0,230,70); e.HBarFill.Visible=false
 end
 local function RemoveESPForPlayer(plr)
     if not ESPObjects[plr] then return end; local e=ESPObjects[plr]
     for _,ln in ipairs(e.Box3D or {}) do pcall(function() ln:Remove() end) end
     for _,ln in ipairs(e.Corners or {}) do pcall(function() ln:Remove() end) end
-    for k,d in pairs(e) do if k~="Box3D" and k~="Corners" then pcall(function() d:Remove() end) end end
+    for k,d in pairs(e) do if k~="Box3D" and k~="Corners" then pcall(function() if type(d)=="table" then for _,v in pairs(d) do pcall(function() v:Remove() end) end else d:Remove() end end) end end
     ESPObjects[plr]=nil
 end
 local EDGES={{1,2},{2,3},{3,4},{4,1},{5,6},{6,7},{7,8},{8,5},{1,5},{2,6},{3,7},{4,8}}
 local function UpdateESP()
-    if not ESPSettings.Enabled then for _,e in pairs(ESPObjects) do pcall(function() e.Box.Visible=false; e.Name.Visible=false; e.Health.Visible=false; e.Distance.Visible=false; e.Tracer.Visible=false; e.TracerOutline.Visible=false; for _,ln in ipairs(e.Corners or {}) do ln.Visible=false end; for _,ln in ipairs(e.Box3D or {}) do ln.Visible=false end end) end; return end
+    if not ESPSettings.Enabled then for _,e in pairs(ESPObjects) do pcall(function() e.Box.Visible=false; e.Name.Visible=false; e.Health.Visible=false; e.Distance.Visible=false; e.Tracer.Visible=false; e.TracerOutline.Visible=false; if e.HeadDot then e.HeadDot.Visible=false end; if e.HBarBg then e.HBarBg.Visible=false end; if e.HBarFill then e.HBarFill.Visible=false end; for _,ln in ipairs(e.Corners or {}) do ln.Visible=false end; for _,ln in ipairs(e.Box3D or {}) do ln.Visible=false end end) end; return end
     local cam=workspace.CurrentCamera; local vp=cam.ViewportSize
     for plr,e in pairs(ESPObjects) do pcall(function()
         local char=plr.Character; local hum=char and char:FindFirstChildOfClass("Humanoid"); local hrp=char and char:FindFirstChild("HumanoidRootPart"); local head=char and char:FindFirstChild("Head")
-        local function hide() e.Box.Visible=false; e.Name.Visible=false; e.Health.Visible=false; e.Distance.Visible=false; e.Tracer.Visible=false; e.TracerOutline.Visible=false; for _,ln in ipairs(e.Corners or {}) do ln.Visible=false end; for _,ln in ipairs(e.Box3D or {}) do ln.Visible=false end end
+        local function hide() e.Box.Visible=false; e.Name.Visible=false; e.Health.Visible=false; e.Distance.Visible=false; e.Tracer.Visible=false; e.TracerOutline.Visible=false; if e.HeadDot then e.HeadDot.Visible=false end; if e.HBarBg then e.HBarBg.Visible=false end; if e.HBarFill then e.HBarFill.Visible=false end; for _,ln in ipairs(e.Corners or {}) do ln.Visible=false end; for _,ln in ipairs(e.Box3D or {}) do ln.Visible=false end end
         if not(char and hum and hrp and head and hum.Health>0) then hide(); return end
         local rp,on=cam:WorldToViewportPoint(hrp.Position); local hp2=cam:WorldToViewportPoint(head.Position+Vector3.new(0,0.5,0)); local lp2=cam:WorldToViewportPoint(hrp.Position-Vector3.new(0,3,0))
         local dist=(hrp.Position-cam.CFrame.Position).Magnitude
         if not(on and rp.Z>0 and dist<=ESPSettings.MaxDistance) then hide(); return end
         local bH=math.abs(hp2.Y-lp2.Y); local bW=math.max(bH/2,10)
-        if ESPSettings.BoxESP then e.Box.Filled=ESPSettings.BoxFill; e.Box.Size=Vector2.new(bW,bH); e.Box.Position=Vector2.new(rp.X-bW/2,hp2.Y); e.Box.Color=ESPSettings.BoxColor; e.Box.Visible=true else e.Box.Visible=false end
+        -- derive color (team color support)
+        local activeCol = ESPSettings.BoxColor
+        if ESPSettings.TeamColor and plr.Team then pcall(function() activeCol=plr.Team.TeamColor.Color end) end
+        if ESPSettings.BoxESP then e.Box.Filled=ESPSettings.BoxFill; e.Box.Size=Vector2.new(bW,bH); e.Box.Position=Vector2.new(rp.X-bW/2,hp2.Y); e.Box.Color=activeCol; e.Box.Visible=true else e.Box.Visible=false end
         if ESPSettings.BoxCorners and e.Corners then
-            local bx=rp.X-bW/2; local by=hp2.Y; local cw=math.max(bW*.25,5); local ch=math.max(bH*.25,5); local col=ESPSettings.BoxColor; local co=e.Corners
+            local bx=rp.X-bW/2; local by=hp2.Y; local cw=math.max(bW*.25,5); local ch=math.max(bH*.25,5); local col=activeCol; local co=e.Corners
             co[1].From=Vector2.new(bx,by); co[1].To=Vector2.new(bx+cw,by); co[2].From=Vector2.new(bx,by); co[2].To=Vector2.new(bx,by+ch)
             co[3].From=Vector2.new(bx+bW,by); co[3].To=Vector2.new(bx+bW-cw,by); co[4].From=Vector2.new(bx+bW,by); co[4].To=Vector2.new(bx+bW,by+ch)
             co[5].From=Vector2.new(bx,by+bH); co[5].To=Vector2.new(bx+cw,by+bH); co[6].From=Vector2.new(bx,by+bH); co[6].To=Vector2.new(bx,by+bH-ch)
@@ -8320,6 +8472,20 @@ local function UpdateESP()
         if ESPSettings.HealthESP then local hp=math.clamp(hum.Health/hum.MaxHealth,0,1); e.Health.Text=math.floor(hp*100).."%"; e.Health.Position=Vector2.new(rp.X,lp2.Y+5); e.Health.Color=Color3.fromRGB(math.floor((1-hp)*255),math.floor(hp*255),0); e.Health.Visible=true else e.Health.Visible=false end
         if ESPSettings.DistanceESP then e.Distance.Text="["..math.floor(dist).."m]"; e.Distance.Position=Vector2.new(rp.X,lp2.Y+18); e.Distance.Visible=true else e.Distance.Visible=false end
         if ESPSettings.TracerESP then local fr=Vector2.new(vp.X/2,vp.Y); local to=Vector2.new(rp.X,lp2.Y); e.TracerOutline.From=fr; e.TracerOutline.To=to; e.TracerOutline.Visible=true; e.Tracer.From=fr; e.Tracer.To=to; e.Tracer.Color=ESPSettings.TracerColor; e.Tracer.Visible=true else e.Tracer.Visible=false; e.TracerOutline.Visible=false end
+        -- HeadDot: circle rendered at head screen position
+        if ESPSettings.HeadDot and e.HeadDot then
+            local dotR=math.max(bW*0.12,4)
+            e.HeadDot.Position=Vector2.new(hp2.X,hp2.Y); e.HeadDot.Radius=dotR; e.HeadDot.Color=activeCol; e.HeadDot.Filled=true; e.HeadDot.Visible=true
+        elseif e.HeadDot then e.HeadDot.Visible=false end
+        -- HealthBar: vertical bar left of the box
+        if ESPSettings.HealthBar and e.HBarBg and e.HBarFill then
+            local hp=math.clamp(hum.Health/hum.MaxHealth,0,1)
+            local barW=4; local barX=rp.X-bW/2-barW-2; local barY=hp2.Y
+            e.HBarBg.Size=Vector2.new(barW,bH); e.HBarBg.Position=Vector2.new(barX,barY); e.HBarBg.Color=Color3.fromRGB(0,0,0); e.HBarBg.Visible=true
+            local fillH=bH*hp; local fillY=barY+(bH-fillH)
+            local hpR=math.floor((1-hp)*255); local hpG=math.floor(hp*255)
+            e.HBarFill.Size=Vector2.new(barW,fillH); e.HBarFill.Position=Vector2.new(barX,fillY); e.HBarFill.Color=Color3.fromRGB(hpR,hpG,0); e.HBarFill.Visible=true
+        else if e.HBarBg then e.HBarBg.Visible=false end; if e.HBarFill then e.HBarFill.Visible=false end end
     end) end
 end
 for _,plr in pairs(Players:GetPlayers()) do CreateESPForPlayer(plr) end
@@ -8525,15 +8691,32 @@ do
     LocalPlayer.CharacterAdded:Connect(function(char) hide() hook(char) end)
 end
 UI:AddSection(VisualsTab,"👁️ ESP")
+-- one-click full ESP
+UI:AddButton(VisualsTab,"⚡ Full ESP (All On)", function()
+    ESPSettings.Enabled=true; ESPSettings.BoxESP=true; ESPSettings.BoxCorners=true
+    ESPSettings.NameESP=true; ESPSettings.HealthESP=true; ESPSettings.DistanceESP=true
+    ESPSettings.TracerESP=true; ESPSettings.HeadDot=true; ESPSettings.HealthBar=true
+    Notify("ESP","Full ESP activated — all features on",3)
+end)
+UI:AddButton(VisualsTab,"❌ Full ESP (All Off)", function()
+    ESPSettings.Enabled=false; ESPSettings.BoxESP=false; ESPSettings.BoxCorners=false
+    ESPSettings.NameESP=false; ESPSettings.HealthESP=false; ESPSettings.DistanceESP=false
+    ESPSettings.TracerESP=false; ESPSettings.HeadDot=false; ESPSettings.HealthBar=false
+    ESPSettings.Box3DESP=false; ESPSettings.BoxFill=false
+    Notify("ESP","All ESP off",2)
+end)
 UI:AddToggle(VisualsTab,"Enable ESP",false,function(v) ESPSettings.Enabled=v end)
 UI:AddToggle(VisualsTab,"Box ESP",false,function(v) ESPSettings.BoxESP=v; if v then ESPSettings.Enabled=true end end)
 UI:AddToggle(VisualsTab,"Box Fill",false,function(v) ESPSettings.BoxFill=v end)
 UI:AddToggle(VisualsTab,"Box Corners",false,function(v) ESPSettings.BoxCorners=v; if v then ESPSettings.Enabled=true end end)
 UI:AddToggle(VisualsTab,"3D Box ESP",false,function(v) ESPSettings.Box3DESP=v; if v then ESPSettings.Enabled=true end end)
 UI:AddToggle(VisualsTab,"Name ESP",false,function(v) ESPSettings.NameESP=v; if v then ESPSettings.Enabled=true end end)
-UI:AddToggle(VisualsTab,"Health ESP",false,function(v) ESPSettings.HealthESP=v; if v then ESPSettings.Enabled=true end end)
+UI:AddToggle(VisualsTab,"Health ESP (% text)",false,function(v) ESPSettings.HealthESP=v; if v then ESPSettings.Enabled=true end end)
+UI:AddToggle(VisualsTab,"Health Bar",false,function(v) ESPSettings.HealthBar=v; if v then ESPSettings.Enabled=true end end)
+UI:AddToggle(VisualsTab,"Head Dot",false,function(v) ESPSettings.HeadDot=v; if v then ESPSettings.Enabled=true end end)
 UI:AddToggle(VisualsTab,"Tracer ESP",false,function(v) ESPSettings.TracerESP=v; if v then ESPSettings.Enabled=true end end)
 UI:AddToggle(VisualsTab,"Distance ESP",false,function(v) ESPSettings.DistanceESP=v; if v then ESPSettings.Enabled=true end end)
+UI:AddToggle(VisualsTab,"Team Color Mode",false,function(v) ESPSettings.TeamColor=v; Notify("ESP","Team color: "..(v and "ON" or "OFF"),2) end)
 UI:AddSlider(VisualsTab,"Max Distance",100,2000,800,function(v) ESPSettings.MaxDistance=v end)
 UI:AddDropdown(VisualsTab,"Box Color",{"Red","Purple","Green","Blue","White","Yellow","Cyan","Orange","Pink"},"Red",function(v)
     if espColorMap[v] then ESPSettings.BoxColor=espColorMap[v]; ESPSettings.TracerColor=espColorMap[v]
