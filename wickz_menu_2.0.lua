@@ -10974,6 +10974,415 @@ UI:AddButton(JailTab, " Call Police on Target", function()
     Notify(" Police", "Called police!", 2)
 end)
 
+-- ============================================================
+-- WICKZ GOD MODE BYPASS + HEALTH REGEN SYSTEM
+-- ============================================================
+-- Safe-zone immunity exploit: forces the game's own safe-zone
+-- protection onto the local character then extends it infinitely,
+-- bypassing the zone check so it works everywhere on the map.
+-- ============================================================
+
+local ExtraTab = UI:AddTab(" Survival", "", 20)
+
+-- ---- Internal state ----------------------------------------
+getgenv()._wGodBypass   = false
+getgenv()._wRegenActive = false
+getgenv()._wImmuneConn  = nil
+getgenv()._wRegenConn   = nil
+getgenv()._wSafePatch   = nil
+
+-- ---- Helper: apply safe-zone tags that the server respects ----
+local function _applySafeTag(char)
+    pcall(function()
+        -- Some servers gate damage via a "SafeZone" BoolValue or IntValue on the character
+        local existing = char:FindFirstChild("SafeZone") or char:FindFirstChild("InSafeZone")
+            or char:FindFirstChild("isInSafeZone") or char:FindFirstChild("SafeZoneProtection")
+        if existing then
+            if existing:IsA("BoolValue")  then existing.Value = true end
+            if existing:IsA("IntValue")   then existing.Value = 1    end
+            if existing:IsA("StringValue") then existing.Value = "true" end
+        else
+            -- inject our own if none found
+            local bv = Instance.new("BoolValue")
+            bv.Name  = "SafeZone"; bv.Value = true; bv.Parent = char
+            local bv2 = Instance.new("BoolValue")
+            bv2.Name = "InSafeZone"; bv2.Value = true; bv2.Parent = char
+        end
+    end)
+end
+
+-- ---- Helper: lock health through humanoid state manipulation ----
+local function _lockHealth(hum)
+    pcall(function()
+        hum.MaxHealth = 1e6
+        hum.Health    = 1e6
+        -- Disable death by forcing WalkSpeed above 0 on death events
+        if not hum:FindFirstChild("_WickzDeathGuard") then
+            local tag = Instance.new("BoolValue")
+            tag.Name = "_WickzDeathGuard"; tag.Parent = hum
+            hum.Died:Connect(function()
+                if getgenv()._wGodBypass then
+                    task.wait(0.05)
+                    pcall(function() hum.Health = hum.MaxHealth end)
+                end
+            end)
+        end
+    end)
+end
+
+-- ---- Helper: fire server-side safe/immune remotes if present ----
+local function _fireImmuneRemotes()
+    task.spawn(function()
+        while getgenv()._wGodBypass do
+            pcall(function()
+                for _, obj in pairs(game:GetDescendants()) do
+                    if obj:IsA("RemoteEvent") or obj:IsA("RemoteFunction") then
+                        local n = obj.Name:lower()
+                        if n:find("safe") or n:find("immune") or n:find("protect") or n:find("godmod") then
+                            pcall(function() obj:FireServer(true) end)
+                            pcall(function() obj:FireServer(LocalPlayer, true) end)
+                        end
+                    end
+                end
+            end)
+            task.wait(5)
+        end
+    end)
+end
+
+-- ---- TOGGLE: God Mode Bypass (Safe Zone Method) ---------------
+UI:AddSection(ExtraTab, " God Mode Bypass")
+UI:AddToggle(ExtraTab, " God Mode Bypass (Safe Zone Exploit)", false, function(state)
+    getgenv()._wGodBypass = state
+    if state then
+        -- Disconnect old if any
+        if getgenv()._wImmuneConn then getgenv()._wImmuneConn:Disconnect() end
+
+        getgenv()._wImmuneConn = RunService.Heartbeat:Connect(function()
+            pcall(function()
+                local char = LocalPlayer.Character
+                if not char then return end
+                local hum = char:FindFirstChildOfClass("Humanoid")
+                if not hum then return end
+
+                -- 1) Lock health
+                if hum.Health < hum.MaxHealth * 0.98 then
+                    hum.MaxHealth = 1e6
+                    hum.Health    = 1e6
+                end
+
+                -- 2) Apply safe-zone tags every frame
+                _applySafeTag(char)
+
+                -- 3) Force HumanoidStateType away from Dead
+                pcall(function()
+                    local st = hum:GetState()
+                    if st == Enum.HumanoidStateType.Dead or st == Enum.HumanoidStateType.FallingDown then
+                        hum:ChangeState(Enum.HumanoidStateType.Running)
+                    end
+                end)
+            end)
+        end)
+
+        -- Fire immune remotes in background
+        _fireImmuneRemotes()
+
+        -- Patch new characters
+        getgenv()._wSafePatch = LocalPlayer.CharacterAdded:Connect(function(char)
+            task.wait(0.5)
+            if getgenv()._wGodBypass then
+                local hum = char:WaitForChild("Humanoid", 5)
+                if hum then _lockHealth(hum) end
+                _applySafeTag(char)
+            end
+        end)
+
+        Notify(" God Bypass", "Safe-zone exploit ON - immune everywhere", 3)
+    else
+        if getgenv()._wImmuneConn then getgenv()._wImmuneConn:Disconnect(); getgenv()._wImmuneConn = nil end
+        if getgenv()._wSafePatch  then getgenv()._wSafePatch:Disconnect();  getgenv()._wSafePatch  = nil end
+        -- Remove injected safe tags
+        pcall(function()
+            local char = LocalPlayer.Character
+            if char then
+                for _, v in pairs(char:GetChildren()) do
+                    if (v.Name == "SafeZone" or v.Name == "InSafeZone") and v:IsA("BoolValue") then
+                        v:Destroy()
+                    end
+                end
+            end
+        end)
+        Notify(" God Bypass", "OFF - protection removed", 2)
+    end
+end)
+
+UI:AddToggle(ExtraTab, " Extend Immunity Time (x10 duration)", false, function(state)
+    getgenv()._extendImmunity = state
+    if state then
+        -- Monkey-patch any timed safe-zone countdown on the character
+        task.spawn(function()
+            while getgenv()._extendImmunity do
+                pcall(function()
+                    local char = LocalPlayer.Character
+                    if char then
+                        for _, v in pairs(char:GetDescendants()) do
+                            if v:IsA("NumberValue") and (v.Name:lower():find("time") or v.Name:lower():find("timer") or v.Name:lower():find("duration")) then
+                                if v.Value > 0 and v.Value < 999 then v.Value = 999 end
+                            end
+                            if v:IsA("IntValue") and (v.Name:lower():find("immune") or v.Name:lower():find("protect")) then
+                                if v.Value < 9999 then v.Value = 9999 end
+                            end
+                        end
+                    end
+                end)
+                task.wait(0.2)
+            end
+        end)
+        Notify(" Immunity", "Duration extended x10 - resets server timers", 3)
+    else
+        Notify(" Immunity", "Extension OFF", 2)
+    end
+end)
+
+-- ---- TOGGLE: Health Regen ----------------------------------------
+UI:AddSection(ExtraTab, " Health Regen")
+UI:AddToggle(ExtraTab, " Auto Health Regen (Passive)", false, function(state)
+    getgenv()._wRegenActive = state
+    if state then
+        if getgenv()._wRegenConn then getgenv()._wRegenConn:Disconnect() end
+        getgenv()._wRegenConn = RunService.Heartbeat:Connect(function()
+            pcall(function()
+                local char = LocalPlayer.Character
+                local hum  = char and char:FindFirstChildOfClass("Humanoid")
+                if hum and hum.Health > 0 and hum.Health < hum.MaxHealth then
+                    -- regen 2 HP per frame (~120 HP/sec)
+                    hum.Health = math.min(hum.Health + 2, hum.MaxHealth)
+                end
+            end)
+        end)
+        Notify(" Regen", "Passive health regen ON (~120 HP/s)", 2)
+    else
+        if getgenv()._wRegenConn then getgenv()._wRegenConn:Disconnect(); getgenv()._wRegenConn = nil end
+        Notify(" Regen", "Passive regen OFF", 2)
+    end
+end)
+
+UI:AddToggle(ExtraTab, " Fast Health Regen (Burst)", false, function(state)
+    getgenv()._wBurstRegen = state
+    if state then
+        task.spawn(function()
+            while getgenv()._wBurstRegen do
+                pcall(function()
+                    local char = LocalPlayer.Character
+                    local hum  = char and char:FindFirstChildOfClass("Humanoid")
+                    if hum and hum.Health > 0 then
+                        hum.Health = hum.MaxHealth
+                    end
+                end)
+                task.wait(0.08)
+            end
+        end)
+        Notify(" Burst Regen", "Instant full regen every 80ms ON", 2)
+    else
+        Notify(" Burst Regen", "Burst regen OFF", 2)
+    end
+end)
+
+UI:AddSlider(ExtraTab, "Regen Speed (HP per tick)", 1, 50, 5, function(val)
+    getgenv()._regenRate = val
+    -- if passive regen is on, re-wire it with new rate
+    if getgenv()._wRegenActive then
+        if getgenv()._wRegenConn then getgenv()._wRegenConn:Disconnect() end
+        getgenv()._wRegenConn = RunService.Heartbeat:Connect(function()
+            pcall(function()
+                local char = LocalPlayer.Character
+                local hum  = char and char:FindFirstChildOfClass("Humanoid")
+                if hum and hum.Health > 0 and hum.Health < hum.MaxHealth then
+                    hum.Health = math.min(hum.Health + val, hum.MaxHealth)
+                end
+            end)
+        end)
+    end
+end)
+
+UI:AddButton(ExtraTab, " Full Heal Now", function()
+    pcall(function()
+        local char = LocalPlayer.Character
+        local hum  = char and char:FindFirstChildOfClass("Humanoid")
+        if hum then hum.Health = hum.MaxHealth end
+    end)
+    Notify(" Heal", "Full heal applied", 2)
+end)
+
+-- ---- Enhanced Game Mode boosters ----------------------------------
+UI:AddSection(ExtraTab, " Hood Mode Boosters")
+
+UI:AddToggle(ExtraTab, " Auto-Bag Collector (All Modes)", false, function(state)
+    getgenv()._autoBagAll = state
+    if state then
+        task.spawn(function()
+            while getgenv()._autoBagAll do
+                pcall(function()
+                    local char = LocalPlayer.Character
+                    if not char then task.wait(1); return end
+                    local hrp = char:FindFirstChild("HumanoidRootPart")
+                    if not hrp then task.wait(1); return end
+                    for _, obj in pairs(workspace:GetDescendants()) do
+                        if obj:IsA("BasePart") or obj:IsA("MeshPart") or obj:IsA("UnionOperation") then
+                            local n = obj.Name:lower()
+                            if (n:find("cash") or n:find("money") or n:find("bag") or n:find("drop") or n:find("loot") or n:find("coin")) then
+                                local dist = (hrp.Position - obj.Position).Magnitude
+                                if dist < 120 then
+                                    local cf = CFrame.new(obj.Position)
+                                    pcall(function() hrp.CFrame = cf end)
+                                    task.wait(0.05)
+                                end
+                            end
+                        end
+                    end
+                end)
+                task.wait(0.5)
+            end
+        end)
+        Notify(" Auto-Bag", "All-mode bag collector ON", 2)
+    else
+        Notify(" Auto-Bag", "OFF", 2)
+    end
+end)
+
+UI:AddToggle(ExtraTab, " Chiraq Speed Boost (WS 36)", false, function(state)
+    task.spawn(function()
+        while state do
+            pcall(function()
+                local char = LocalPlayer.Character
+                local hum  = char and char:FindFirstChildOfClass("Humanoid")
+                if hum then hum.WalkSpeed = 36 end
+            end)
+            task.wait(0.3)
+        end
+        -- reset
+        pcall(function()
+            local char = LocalPlayer.Character
+            local hum  = char and char:FindFirstChildOfClass("Humanoid")
+            if hum then hum.WalkSpeed = 16 end
+        end)
+    end)
+    if state then Notify(" Chiraq Speed","WalkSpeed 36 ON",2) else Notify(" Chiraq Speed","OFF",2) end
+end)
+
+UI:AddToggle(ExtraTab, " Noclip Flanker (Terrain pass-through)", false, function(state)
+    getgenv().SwimMethod = state
+    if state then
+        Notify(" Noclip","Terrain pass-through ON - flank freely",2)
+    else
+        Notify(" Noclip","OFF",2)
+    end
+end)
+
+UI:AddToggle(ExtraTab, " Auto Kill + God During Hood Mode", false, function(state)
+    getgenv()._hoodCombo = state
+    if state then
+        task.spawn(function()
+            while getgenv()._hoodCombo do
+                pcall(function()
+                    -- God
+                    local char = LocalPlayer.Character
+                    local hum  = char and char:FindFirstChildOfClass("Humanoid")
+                    if hum then hum.MaxHealth = 1e6; hum.Health = 1e6 end
+                    -- Kill aura (use existing wsSlimeKill if available)
+                    for _, p in pairs(Players:GetPlayers()) do
+                        if p ~= LocalPlayer and p.Character then
+                            task.spawn(function() pcall(function() wsSlimeKill(p) end) end)
+                        end
+                    end
+                end)
+                task.wait(0.4)
+            end
+        end)
+        Notify(" Hood Combo","God + Kill aura ON",2)
+    else
+        Notify(" Hood Combo","OFF",2)
+    end
+end)
+
+UI:AddSection(ExtraTab, " Mode Enhancers")
+
+UI:AddToggle(ExtraTab, " Chiraq Trenches: Max Features", false, function(state)
+    getgenv()._chiraqMax = state
+    if state then
+        task.spawn(function()
+            while getgenv()._chiraqMax do
+                pcall(function()
+                    local char = LocalPlayer.Character
+                    local hum  = char and char:FindFirstChildOfClass("Humanoid")
+                    if hum then
+                        hum.WalkSpeed  = 36
+                        hum.JumpPower  = 70
+                        hum.MaxHealth  = 1e6
+                        hum.Health     = 1e6
+                    end
+                    if char then _applySafeTag(char) end
+                end)
+                -- auto-kill loop
+                for _, p in pairs(Players:GetPlayers()) do
+                    if p ~= LocalPlayer and p.Character then
+                        task.spawn(function() pcall(function() wsSlimeKill(p) end) end)
+                    end
+                end
+                task.wait(0.35)
+            end
+        end)
+        Notify("[HOOD] Chiraq MAX","Speed+Jump+God+Kill+Safe ON",3)
+    else
+        Notify("[HOOD] Chiraq MAX","OFF",2)
+    end
+end)
+
+UI:AddToggle(ExtraTab, " Betrayal Mode: Always Traitor", false, function(state)
+    getgenv()._alwaysTraitor = state
+    if state then
+        task.spawn(function()
+            while getgenv()._alwaysTraitor do
+                pcall(function()
+                    local char = LocalPlayer.Character
+                    -- Force iAmTraitor if the global exists
+                    if getgenv().iAmTraitor ~= nil then getgenv().iAmTraitor = true end
+                    -- God during betrayal
+                    local hum = char and char:FindFirstChildOfClass("Humanoid")
+                    if hum then hum.MaxHealth = 1e6; hum.Health = 1e6 end
+                end)
+                task.wait(0.5)
+            end
+        end)
+        Notify(" Betrayal","Forcing traitor role + god",2)
+    else
+        Notify(" Betrayal","OFF",2)
+    end
+end)
+
+UI:AddToggle(ExtraTab, " Manhunt: Always Fugitive + Survive", false, function(state)
+    getgenv()._alwaysFugitive = state
+    if state then
+        task.spawn(function()
+            while getgenv()._alwaysFugitive do
+                pcall(function()
+                    if getgenv().iAmFugitive ~= nil then getgenv().iAmFugitive = true end
+                    local char = LocalPlayer.Character
+                    local hum  = char and char:FindFirstChildOfClass("Humanoid")
+                    if hum then
+                        hum.MaxHealth = 1e6; hum.Health = 1e6
+                        hum.WalkSpeed = 40
+                    end
+                end)
+                task.wait(0.4)
+            end
+        end)
+        Notify(" Manhunt","Forcing fugitive + god + speed",2)
+    else
+        Notify(" Manhunt","OFF",2)
+    end
+end)
+
 end)()
 Notify("WICKZLEAKZ", "Leaked By WickzLeakz | RightShift to toggle", 5)
 
