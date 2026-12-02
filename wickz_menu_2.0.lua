@@ -9,7 +9,7 @@
 -- ============================================================
 do
     -- CONFIG - replace with your actual Pastebin raw URL and Discord/purchase link
-    local WHITELIST_URL  = "https://gist.githubusercontent.com/Tone730/1fa4a49043109c79ad7ac90aa3ee00a0/raw/keys.txt"
+        local WHITELIST_URL  = "https://gist.githubusercontent.com/Tone730/1fa4a49043109c79ad7ac90aa3ee00a0/raw/keys.txt"
     local PURCHASE_LINK  = "https://discord.gg/wickzleakz"   -- update with your real sell link
     local SCRIPT_TITLE   = "WICKZ LEAKZ"
     local KEY_PREFIX     = "WICKZ-"  -- all valid keys start with this
@@ -1526,9 +1526,9 @@ do
     do
         local frames, acc = 0, 0
         RunService.RenderStepped:Connect(function(dt)
-            frames += 1 acc += dt
+            frames += 1 ; acc += dt
             if acc >= 1 then
-                local fps = frames frames, acc = 0, 0
+                local fps = frames; frames, acc = 0, 0
                 local ping = 0 pcall(function() ping = math.floor(LocalPlayer:GetNetworkPing()*1000) end)
                 local fc = (fps < 25 and T.Off) or (fps < 45 and T.Spark) or T.Accent
                 local pc = (ping >= 150 and T.Off) or (ping >= 80 and T.Spark) or T.Accent
