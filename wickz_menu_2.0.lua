@@ -3,18 +3,18 @@
 -- WickzLeakz Edition - Enhanced
 
 -- ============================================================
---  WICKZ KEY GATE — Premium access system
+--  WICKZ KEY GATE - Premium access system
 --  Keys are SOLD. Do NOT distribute for free.
 --  Whitelist checked via Pastebin on each load.
 -- ============================================================
 do
-    -- CONFIG — replace with your actual Pastebin raw URL and Discord/purchase link
+    -- CONFIG - replace with your actual Pastebin raw URL and Discord/purchase link
     local WHITELIST_URL  = "https://gist.githubusercontent.com/Tone730/1fa4a49043109c79ad7ac90aa3ee00a0/raw/keys.txt"
     local PURCHASE_LINK  = "https://discord.gg/wickzleakz"   -- update with your real sell link
     local SCRIPT_TITLE   = "WICKZ LEAKZ"
     local KEY_PREFIX     = "WICKZ-"  -- all valid keys start with this
 
-    -- ── CoreGui layer ──────────────────────────────────────────
+    -- -- CoreGui layer ------------------------------------------
     local cg   = game:GetService("CoreGui")
     local TwS  = game:GetService("TweenService")
     local UIS  = game:GetService("UserInputService")
@@ -30,7 +30,7 @@ do
     pcall(function() screenGui.Parent = cg end)
     if not screenGui.Parent then screenGui.Parent = game.Players.LocalPlayer.PlayerGui end
 
-    -- ── Background overlay ─────────────────────────────────────
+    -- -- Background overlay -------------------------------------
     local overlay = Instance.new("Frame")
     overlay.Size              = UDim2.new(1,0,1,0)
     overlay.BackgroundColor3  = Color3.fromRGB(8,8,12)
@@ -49,7 +49,7 @@ do
     gridImg.ZIndex            = 11
     gridImg.Parent            = overlay
 
-    -- ── Accent scan line animation ─────────────────────────────
+    -- -- Accent scan line animation -----------------------------
     local scanLine = Instance.new("Frame")
     scanLine.Size             = UDim2.new(1,0,0,2)
     scanLine.BackgroundColor3 = Color3.fromRGB(0,200,80)
@@ -68,7 +68,7 @@ do
         end
     end)
 
-    -- ── Main card ──────────────────────────────────────────────
+    -- -- Main card ----------------------------------------------
     local card = Instance.new("Frame")
     card.Size                 = UDim2.new(0,420,0,0)   -- height animates in
     card.Position             = UDim2.new(0.5,-210,0.5,0)
@@ -94,7 +94,7 @@ do
         Size = UDim2.new(0,420,0,340)
     }):Play()
 
-    -- ── Top accent bar ─────────────────────────────────────────
+    -- -- Top accent bar -----------------------------------------
     local topBar = Instance.new("Frame")
     topBar.Size               = UDim2.new(1,0,0,4)
     topBar.BackgroundColor3   = Color3.fromRGB(0,200,80)
@@ -102,12 +102,12 @@ do
     topBar.ZIndex             = 14
     topBar.Parent             = card
 
-    -- ── Logo / title ───────────────────────────────────────────
+    -- -- Logo / title -------------------------------------------
     local logo = Instance.new("TextLabel")
     logo.Size                 = UDim2.new(1,0,0,52)
     logo.Position             = UDim2.new(0,0,0,16)
     logo.BackgroundTransparency = 1
-    logo.Text                 = "⚡ "..SCRIPT_TITLE
+    logo.Text                 = "* "..SCRIPT_TITLE
     logo.TextColor3           = Color3.fromRGB(0,220,90)
     logo.Font                 = Enum.Font.GothamBold
     logo.TextSize             = 26
@@ -157,7 +157,7 @@ do
     instrLbl.ZIndex           = 14
     instrLbl.Parent           = card
 
-    -- ── Key input box ──────────────────────────────────────────
+    -- -- Key input box ------------------------------------------
     local inputBg = Instance.new("Frame")
     inputBg.Size              = UDim2.new(0.86,0,0,42)
     inputBg.Position          = UDim2.new(0.07,0,0,156)
@@ -198,7 +198,7 @@ do
         TwS:Create(inputStroke, TweenInfo.new(0.2), {Transparency=0.6}):Play()
     end)
 
-    -- ── Status label ───────────────────────────────────────────
+    -- -- Status label -------------------------------------------
     local statusLbl = Instance.new("TextLabel")
     statusLbl.Size            = UDim2.new(0.86,0,0,22)
     statusLbl.Position        = UDim2.new(0.07,0,0,204)
@@ -210,7 +210,7 @@ do
     statusLbl.ZIndex          = 14
     statusLbl.Parent          = card
 
-    -- ── Buttons row ────────────────────────────────────────────
+    -- -- Buttons row --------------------------------------------
     local function makeBtn(text, xPos, w, col)
         local btn = Instance.new("TextButton")
         btn.Size              = UDim2.new(0,w,0,38)
@@ -237,22 +237,22 @@ do
 
     local btnW       = 158
     local startX     = math.floor((420 - btnW*2 - 12) / 2)
-    local submitBtn  = makeBtn("✅  Activate Key", startX, btnW, Color3.fromRGB(0,180,70))
-    local getKeyBtn  = makeBtn("🔑  Get a Key", startX + btnW + 12, btnW, Color3.fromRGB(50,50,100))
+    local submitBtn  = makeBtn("[OK]  Activate Key", startX, btnW, Color3.fromRGB(0,180,70))
+    local getKeyBtn  = makeBtn("[KEY]  Get a Key", startX + btnW + 12, btnW, Color3.fromRGB(50,50,100))
 
-    -- ── Footer ─────────────────────────────────────────────────
+    -- -- Footer -------------------------------------------------
     local footer = Instance.new("TextLabel")
     footer.Size               = UDim2.new(1,0,0,28)
     footer.Position           = UDim2.new(0,0,0,290)
     footer.BackgroundTransparency = 1
-    footer.Text               = "© 2025 WickzLeakz  •  Keys are non-refundable"
+    footer.Text               = "(c) 2025 WickzLeakz  *  Keys are non-refundable"
     footer.TextColor3         = Color3.fromRGB(60,60,90)
     footer.Font               = Enum.Font.Gotham
     footer.TextSize           = 11
     footer.ZIndex             = 14
     footer.Parent             = card
 
-    -- ── Key validation logic ───────────────────────────────────
+    -- -- Key validation logic -----------------------------------
     local validated   = false
     local checking    = false
 
@@ -283,16 +283,16 @@ do
         if checking or validated then return end
         key = key:match("^%s*(.-)%s*$")  -- trim
         if key == "" then
-            setStatus("⚠  Please enter your key.")
+            setStatus("[!]  Please enter your key.")
             return
         end
         if not key:sub(1, #KEY_PREFIX) == KEY_PREFIX then
-            setStatus("✖  Invalid key format. Keys start with '"..KEY_PREFIX.."'")
+            setStatus("[X]  Invalid key format. Keys start with '"..KEY_PREFIX.."'")
             flashCard(false)
             return
         end
         checking = true
-        setStatus("🔄  Verifying key...", Color3.fromRGB(200,200,80))
+        setStatus("[~]  Verifying key...", Color3.fromRGB(200,200,80))
         submitBtn.Text = "Checking..."
         submitBtn.Active = false
 
@@ -305,9 +305,9 @@ do
             end)
             if not ok or not result or result.StatusCode ~= 200 then
                 -- If Pastebin unreachable, fail closed (security first)
-                setStatus("✖  Could not reach verification server. Try again.", Color3.fromRGB(220,80,80))
+                setStatus("[X]  Could not reach verification server. Try again.", Color3.fromRGB(220,80,80))
                 flashCard(false)
-                submitBtn.Text  = "✅  Activate Key"
+                submitBtn.Text  = "[OK]  Activate Key"
                 submitBtn.Active = true
                 checking = false
                 return
@@ -324,14 +324,14 @@ do
             end
             if found then
                 validated = true
-                setStatus("✔  Key accepted! Loading menu...", Color3.fromRGB(0,230,100))
+                setStatus("[OK]  Key accepted! Loading menu...", Color3.fromRGB(0,230,100))
                 flashCard(true)
                 task.wait(1.2)
                 dismissGate()
             else
-                setStatus("✖  Key not recognized. Purchase access at the link below.", Color3.fromRGB(220,80,80))
+                setStatus("[X]  Key not recognized. Purchase access at the link below.", Color3.fromRGB(220,80,80))
                 flashCard(false)
-                submitBtn.Text   = "✅  Activate Key"
+                submitBtn.Text   = "[OK]  Activate Key"
                 submitBtn.Active = true
                 checking = false
             end
@@ -348,7 +348,7 @@ do
     getKeyBtn.MouseButton1Click:Connect(function()
         -- open purchase/discord link via setclipboard since hyperlinks aren't possible in-game
         pcall(function() setclipboard(PURCHASE_LINK) end)
-        setStatus("🔗  Link copied! Join Discord for your key.", Color3.fromRGB(100,180,255))
+        setStatus("[>]  Link copied! Join Discord for your key.", Color3.fromRGB(100,180,255))
     end)
 
     -- Block until validated (the script below yields here)
@@ -357,7 +357,7 @@ do
     end
 end
 -- ============================================================
---  KEY GATE PASSED — menu loads below
+--  KEY GATE PASSED - menu loads below
 -- ============================================================
 
 local Players = game:GetService("Players")
@@ -433,40 +433,40 @@ task.spawn(function()
     end
 end)
 local locations = {
-    ["🏦 Bank"] = Vector3.new(-1216.5316162109375, 253.8797607421875, -3636.446044921875),
-    ["💵 Money Wash"] = Vector3.new(-977.1771, 253.6838, -692.5855),
-    ["💰 Pawn Shop"] = Vector3.new(-1049.6431, 253.5367, -814.2697),
-    ["🔐 Bank Vault"] = Vector3.new(-217.568359375, 373.7984924316406, -1216.20947265625),
-    ["🔫 GunShop 1"] = Vector3.new(92994.6640625, 122098.5078125, 17225.943359375),
-    ["🔫 GunShop 2"] = Vector3.new(66195.4453125, 123615.7109375, 5750.28271484375),
-    ["🔫 GunShop Lobby"] = Vector3.new(-224.3818359375, 283.8034362792969, -794.7174072265625),
-    ["🔫 GunShop 3"] = Vector3.new(60820.3086, 87609.1484, -351.4746),
-    ["🏢 Pent House"] = Vector3.new(-1482.804443359375, 463.39385986328125, -3690.70751953125),
-    ["🏠 Mini Mansion"] = Vector3.new(-791.5180053710938, 256.7944641113281, 1414.4248046875),
-    ["🎒 Backpack Shop"] = Vector3.new(-692.4142456054688, 253.78091430664062, -681.0672607421875),
-    ["💎 Frozen Shop"] = Vector3.new(-216.31436157226562, 284.031494140625, -1169.032470703125),
-    ["👕 Drip Store"] = Vector3.new(67462, 10489.21484375, 546.1941528320312),
-    ["🍗 Chicken Wings"] = Vector3.new(-957.9142, 253.5367, -815.9442),
-    ["🚗 Car Dealer"] = Vector3.new(-401.99371337890625, 253.4141082763672, -1248.8380126953125),
-    ["🐍 Exotic Dealer"] = Vector3.new(-1523.5654296875, 273.9729919433594, -990.6575317382812),
-    ["🚧 Construction"] = Vector3.new(-1731.8307, 370.8123, -1176.8387),
-    ["🚔 Prison"] = Vector3.new(-1135.0464, 254.7160, -3330.9954),
-    ["🏥 Hospital"] = Vector3.new(-1589.504150390625, 254.27223205566406, 17.6555233001709),
-    ["🏧 ATM 1"] = Vector3.new(-1011.9066162109375, 253.7509002685547, -1153.7340087890734),
-    ["🏧 ATM 2"] = Vector3.new(-739.9456176757812, 287.12518310546875, -793.5716552734375),
-    ["🏕️ TrailerPark"] = Vector3.new(-1522.76904296875, 253.16094970703125, 2344.95947265625),
-    ["🍳 Cook Spot"] = Vector3.new(-741.1889038085938, 262.9556579589844, -955.7835083007812),
-    ["🎨 Tattoo Shop"] = Vector3.new(-659.76806640625, 254.13262939453125, -461.2218322753906),
-    ["⛽ Gas Station"] = Vector3.new(-1412.353759765625, 254.7757110595703, 2892.250048828125),
-    ["💵 Dollar General"] = Vector3.new(-388.8291931152344, 253.8165283203125, -1036.4705810546875),
-    ["🛒 Bronx Market"] = Vector3.new(-428.1142578125, 334.32501220703125, -581.2235107421875),
-    ["🍟 McDonalds"] = Vector3.new(-1011.2984619140625, 253.9326629638672, -1147.4130859375),
-    ["⚔️ Striker Man"] = Vector3.new(-1427.686767578125, 254.2161865234375, 2777.208740234375),
-    ["🌸 Sell Seeds"] = Vector3.new(-1419.4013671875, 253.28067016601562, 2034.50341796875),
-    ["🌿 Grow Seeds"] = Vector3.new(-935.8598022460938, 267.469482421875, -1132.88818359375),
-    ["🌱 Buy Seeds"] = Vector3.new(51371.56640625, 21680.416015625, 21681.03759765625),
-    ["🏚️ Basement"] = Vector3.new(-194.34603881835938, 239.5054168701172, 1238.91845703125),
-    ["🏀 Court"] = Vector3.new(-1722.821533203125, 236.94708251953125, -589.066650390625),
+    ["[BANK] Bank"] = Vector3.new(-1216.5316162109375, 253.8797607421875, -3636.446044921875),
+    ["[CASH] Money Wash"] = Vector3.new(-977.1771, 253.6838, -692.5855),
+    ["[MONEY] Pawn Shop"] = Vector3.new(-1049.6431, 253.5367, -814.2697),
+    [" Bank Vault"] = Vector3.new(-217.568359375, 373.7984924316406, -1216.20947265625),
+    [" GunShop 1"] = Vector3.new(92994.6640625, 122098.5078125, 17225.943359375),
+    [" GunShop 2"] = Vector3.new(66195.4453125, 123615.7109375, 5750.28271484375),
+    [" GunShop Lobby"] = Vector3.new(-224.3818359375, 283.8034362792969, -794.7174072265625),
+    [" GunShop 3"] = Vector3.new(60820.3086, 87609.1484, -351.4746),
+    [" Pent House"] = Vector3.new(-1482.804443359375, 463.39385986328125, -3690.70751953125),
+    [" Mini Mansion"] = Vector3.new(-791.5180053710938, 256.7944641113281, 1414.4248046875),
+    [" Backpack Shop"] = Vector3.new(-692.4142456054688, 253.78091430664062, -681.0672607421875),
+    [" Frozen Shop"] = Vector3.new(-216.31436157226562, 284.031494140625, -1169.032470703125),
+    [" Drip Store"] = Vector3.new(67462, 10489.21484375, 546.1941528320312),
+    [" Chicken Wings"] = Vector3.new(-957.9142, 253.5367, -815.9442),
+    [" Car Dealer"] = Vector3.new(-401.99371337890625, 253.4141082763672, -1248.8380126953125),
+    [" Exotic Dealer"] = Vector3.new(-1523.5654296875, 273.9729919433594, -990.6575317382812),
+    [" Construction"] = Vector3.new(-1731.8307, 370.8123, -1176.8387),
+    [" Prison"] = Vector3.new(-1135.0464, 254.7160, -3330.9954),
+    [" Hospital"] = Vector3.new(-1589.504150390625, 254.27223205566406, 17.6555233001709),
+    [" ATM 1"] = Vector3.new(-1011.9066162109375, 253.7509002685547, -1153.7340087890734),
+    [" ATM 2"] = Vector3.new(-739.9456176757812, 287.12518310546875, -793.5716552734375),
+    [" TrailerPark"] = Vector3.new(-1522.76904296875, 253.16094970703125, 2344.95947265625),
+    [" Cook Spot"] = Vector3.new(-741.1889038085938, 262.9556579589844, -955.7835083007812),
+    [" Tattoo Shop"] = Vector3.new(-659.76806640625, 254.13262939453125, -461.2218322753906),
+    [" Gas Station"] = Vector3.new(-1412.353759765625, 254.7757110595703, 2892.250048828125),
+    ["[CASH] Dollar General"] = Vector3.new(-388.8291931152344, 253.8165283203125, -1036.4705810546875),
+    [" Bronx Market"] = Vector3.new(-428.1142578125, 334.32501220703125, -581.2235107421875),
+    [" McDonalds"] = Vector3.new(-1011.2984619140625, 253.9326629638672, -1147.4130859375),
+    [" Striker Man"] = Vector3.new(-1427.686767578125, 254.2161865234375, 2777.208740234375),
+    [" Sell Seeds"] = Vector3.new(-1419.4013671875, 253.28067016601562, 2034.50341796875),
+    [" Grow Seeds"] = Vector3.new(-935.8598022460938, 267.469482421875, -1132.88818359375),
+    [" Buy Seeds"] = Vector3.new(51371.56640625, 21680.416015625, 21681.03759765625),
+    ["[HOOD] Basement"] = Vector3.new(-194.34603881835938, 239.5054168701172, 1238.91845703125),
+    [" Court"] = Vector3.new(-1722.821533203125, 236.94708251953125, -589.066650390625),
 }
 local outfits = {
     ["Blue Spider"] = {
@@ -970,9 +970,9 @@ local function CreateNametag(char)
         end
     end)
 end
--- ══════════════════════════════════════════════════════
---  WICKZ LEAKZ — MATRIX LOADING SCREEN
--- ══════════════════════════════════════════════════════
+-- 
+--  WICKZ LEAKZ - MATRIX LOADING SCREEN
+-- 
 local LoadingScreen = Instance.new("ScreenGui")
 LoadingScreen.Name = "WickzLeakzLoading"
 LoadingScreen.IgnoreGuiInset = true
@@ -1004,7 +1004,7 @@ for i = 0, 60 do
 end
 
 -- Matrix rain container
-local matrixChars = "ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789ABCDEF"
+local matrixChars = "0123456789ABCDEF"
 local matrixCharsArray = {}
 for i = 1, #matrixChars do
     matrixCharsArray[i] = string.sub(matrixChars, i, i)
@@ -1144,7 +1144,7 @@ task.delay(0.8, function()
     end)
 end)
 
--- ── Corner accent decorations ──────────────────────────────
+-- -- Corner accent decorations ------------------------------
 local function makeCorner(xAnchor, yAnchor, rot)
     local c = Instance.new("Frame", CenterBox)
     c.Size = UDim2.new(0, 18, 0, 18)
@@ -1166,7 +1166,7 @@ local function makeCorner(xAnchor, yAnchor, rot)
 end
 makeCorner(0,0,0); makeCorner(1,0,90); makeCorner(0,1,270); makeCorner(1,1,180)
 
--- ── Particle burst helper ───────────────────────────────────
+-- -- Particle burst helper -----------------------------------
 local function spawnParticles(parent, count, cx, cy)
     for i = 1, count do
         local p = Instance.new("Frame", parent)
@@ -1189,7 +1189,7 @@ local function spawnParticles(parent, count, cx, cy)
     end
 end
 
--- ── Title — typewriter reveal ───────────────────────────────
+-- -- Title - typewriter reveal -------------------------------
 local TITLE_FULL = "WICKZ LEAKZ"
 local Title = Instance.new("TextLabel", CenterBox)
 Title.Size = UDim2.new(1, 0, 0, 44)
@@ -1244,7 +1244,7 @@ task.delay(0.55, function()
     end)
 end)
 
--- ── Subtitle — typewriter ───────────────────────────────────
+-- -- Subtitle - typewriter -----------------------------------
 local SUB_FULL = "[ SYSTEM INITIALIZING ]"
 local SubTitle = Instance.new("TextLabel", CenterBox)
 SubTitle.Size = UDim2.new(1, 0, 0, 16)
@@ -1264,7 +1264,7 @@ task.delay(1.65, function()
     end
 end)
 
--- ── Progress bar ────────────────────────────────────────────
+-- -- Progress bar --------------------------------------------
 local ProgBg = Instance.new("Frame", CenterBox)
 ProgBg.Size = UDim2.new(0.84, 0, 0, 4)
 ProgBg.AnchorPoint = Vector2.new(0.5, 0)
@@ -1300,7 +1300,7 @@ task.spawn(function()
     end
 end)
 
--- ── Status text ─────────────────────────────────────────────
+-- -- Status text ---------------------------------------------
 local StatusText = Instance.new("TextLabel", CenterBox)
 StatusText.Size = UDim2.new(1, 0, 0, 18)
 StatusText.Position = UDim2.new(0, 0, 0, 104)
@@ -1315,7 +1315,7 @@ task.delay(0.75, function()
     TweenService:Create(StatusText, TweenInfo.new(0.3), {TextTransparency = 0}):Play()
 end)
 
--- ── Hexcode animated counter ────────────────────────────────
+-- -- Hexcode animated counter --------------------------------
 local HexCounter = Instance.new("TextLabel", CenterBox)
 HexCounter.Size = UDim2.new(0.5, 0, 0, 12)
 HexCounter.Position = UDim2.new(0, 8, 1, -28)
@@ -1333,7 +1333,7 @@ task.spawn(function()
     end
 end)
 
--- ── Version tag ─────────────────────────────────────────────
+-- -- Version tag ---------------------------------------------
 local VerTag = Instance.new("TextLabel", CenterBox)
 VerTag.Size = UDim2.new(0.5, 0, 0, 14)
 VerTag.Position = UDim2.new(0.5, -4, 1, -18)
@@ -1347,14 +1347,14 @@ VerTag.TextXAlignment = Enum.TextXAlignment.Right
 VerTag.ZIndex = 7
 task.delay(0.85, function() TweenService:Create(VerTag, TweenInfo.new(0.3), {TextTransparency = 0}):Play() end)
 
--- ── Loading steps ────────────────────────────────────────────
+-- -- Loading steps --------------------------------------------
 local loadingSteps = {
     {text = "> HOOKING REMOTES...",       prog = 0.18, wait = 0.45},
     {text = "> BYPASSING ANTICHEAT...",   prog = 0.38, wait = 0.40},
     {text = "> INJECTING MODULES...",     prog = 0.57, wait = 0.42},
     {text = "> BUILDING UI...",           prog = 0.72, wait = 0.38},
     {text = "> LOADING GAME DATA...",     prog = 0.88, wait = 0.35},
-    {text = "> SYSTEM READY ✔",          prog = 1.00, wait = 0.30},
+    {text = "> SYSTEM READY [OK]",          prog = 1.00, wait = 0.30},
 }
 task.spawn(function()
     task.wait(0.9)
@@ -1491,7 +1491,7 @@ do
     create("TextLabel", { BackgroundTransparency = 1, Text = "M O D   M E N U", Font = T.FontBold, TextSize = 10, TextColor3 = T.Sub,
         TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 0, 0, 52), Size = UDim2.new(1, 0, 0, 12), Parent = header })
     -- Banner cycle button (top-right of header)
-    local bannerBtn = create("TextButton", { Text = "🖼", BackgroundTransparency = 1, Font = T.FontBold, TextSize = 14,
+    local bannerBtn = create("TextButton", { Text = "", BackgroundTransparency = 1, Font = T.FontBold, TextSize = 14,
         TextColor3 = T.Sub, Size = UDim2.new(0, 24, 0, 24), Position = UDim2.new(1, -28, 0, 6), Parent = header })
     bannerBtn.MouseButton1Click:Connect(function()
         _bannerIdx = (_bannerIdx % #BannerImages) + 1
@@ -1589,7 +1589,7 @@ do
             iconObj = create("ImageLabel", { BackgroundTransparency = 1, Image = "rbxassetid://" .. it.icon, ImageColor3 = T.Sub, Size = UDim2.new(0, 16, 0, 16), Position = UDim2.new(0, 12, 0.5, -8), Parent = btn })
             lx = 38
         end
-        local label = create("TextLabel", { BackgroundTransparency = 1, Text = (it.type == "back" and "‹  Back") or it.text,
+        local label = create("TextLabel", { BackgroundTransparency = 1, Text = (it.type == "back" and "  Back") or it.text,
             Font = T.FontMed, TextSize = 13, TextColor3 = T.Text, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
             Position = UDim2.new(0, lx, 0, 0), Size = UDim2.new(1, -lx - 150, 1, 0), Parent = btn })
 
@@ -1607,10 +1607,10 @@ do
             addGlyph(tostring(it.options[it.idx] or "-"), -150, 130, T.Spark, Enum.TextXAlignment.Right, true)
             addGlyph(">", -16, 12, T.Sub)
         elseif it.type == "slider" then
-            create("TextButton", { Text = "‹", AutoButtonColor = false, BackgroundTransparency = 1, Font = T.FontBold, TextSize = 16, TextColor3 = T.Sub,
+            create("TextButton", { Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Font = T.FontBold, TextSize = 16, TextColor3 = T.Sub,
                 Position = UDim2.new(1, -86, 0, 0), Size = UDim2.new(0, 18, 1, 0), Parent = btn }).MouseButton1Click:Connect(function() ctrl.index = i ctrl:updateHL() ctrl:adjust(-1) end)
             it._vlab = addGlyph(tostring(it.value), -68, 50, T.Spark)
-            create("TextButton", { Text = "›", AutoButtonColor = false, BackgroundTransparency = 1, Font = T.FontBold, TextSize = 16, TextColor3 = T.Sub,
+            create("TextButton", { Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Font = T.FontBold, TextSize = 16, TextColor3 = T.Sub,
                 Position = UDim2.new(1, -20, 0, 0), Size = UDim2.new(0, 18, 1, 0), Parent = btn }).MouseButton1Click:Connect(function() ctrl.index = i ctrl:updateHL() ctrl:adjust(1) end)
         elseif it.type == "textbox" then
             local boxf = create("Frame", { BackgroundColor3 = T.Element, BackgroundTransparency = 0.2, Size = UDim2.new(0, 90, 0, 22), Position = UDim2.new(1, -98, 0.5, -11), BorderSizePixel = 0, Parent = btn })
@@ -1639,7 +1639,7 @@ do
     function ctrl:render()
         for _, c in ipairs(list:GetChildren()) do if c:IsA("GuiButton") then c:Destroy() end end
         secLabel.Text = self.current.Name
-        crumb.Text = self.current.Parent and "‹ esc" or ""
+        crumb.Text = self.current.Parent and " esc" or ""
         local rows = {}
         if self.current.Parent then rows[#rows+1] = { type = "back" } end
         for _, it in ipairs(self.current.Items) do rows[#rows+1] = it end
@@ -1760,15 +1760,15 @@ do
 end
 
 ;(function()
-local MainTab = UI:AddTab("Main", "🏠", 1)
-local MoneyTab = UI:AddTab("Money/Bank", "💰", 2)
-local ExploitsTab = UI:AddTab("Exploits", "💀", 3)
-local FarmTab = UI:AddTab("Farm", "🌾", 4)
-local CombatTab = UI:AddTab("Combat", "⚔️", 5)
-local TrollingTab = UI:AddTab("Trolling", "😈", 6)
-local QuickBuysTab = UI:AddTab("Quick Buys", "🛒", 7)
-local SettingsTab = UI:AddTab("Settings", "⚙️", 9)
-local CreditsTab = UI:AddTab("Credits", "ℹ️", 10)
+local MainTab = UI:AddTab("Main", "", 1)
+local MoneyTab = UI:AddTab("Money/Bank", "[MONEY]", 2)
+local ExploitsTab = UI:AddTab("Exploits", "", 3)
+local FarmTab = UI:AddTab("Farm", "", 4)
+local CombatTab = UI:AddTab("Combat", "", 5)
+local TrollingTab = UI:AddTab("Trolling", "", 6)
+local QuickBuysTab = UI:AddTab("Quick Buys", "", 7)
+local SettingsTab = UI:AddTab("Settings", "", 9)
+local CreditsTab = UI:AddTab("Credits", "[i]", 10)
 local playerNames = {}
 local function refreshPlayerList()
     playerNames = {}
@@ -1783,7 +1783,7 @@ SelectedPlayer = playerNames[1]
 local playerDropdown, updatePlayerDropdown = UI:AddDropdown(MainTab, "Select Player", playerNames, playerNames[1], function(opt)
     SelectedPlayer = opt
 end)
-UI:AddButton(MainTab, "🔄 Refresh Players", function()
+UI:AddButton(MainTab, "[~] Refresh Players", function()
     local newList = refreshPlayerList()
     updatePlayerDropdown(newList)
     SelectedPlayer = newList[1] or nil
@@ -1934,7 +1934,7 @@ UI:AddToggle(MainTab, "Kill Loop (FAST)", false, function(state)
     end
 end)
 local knifeKillEnabled = false
-UI:AddToggle(MainTab, "🔪 Knife Kill Selected", false, function(state)
+UI:AddToggle(MainTab, " Knife Kill Selected", false, function(state)
     knifeKillEnabled = state
     getgenv()._wsKnifeRunning = state
     if not state then getgenv()._wsKnifeRunning=false; Notify("Knife","Stopped",2); return end
@@ -1979,7 +1979,7 @@ UI:AddToggle(MainTab, "🔪 Knife Kill Selected", false, function(state)
         if hf and origin then pcall(function() hf.CFrame = origin end) end
     end)
 end)
-UI:AddSection(MainTab, "🎮 Player Cheats")
+UI:AddSection(MainTab, " Player Cheats")
 local flyConnections = {}
 local flyVelocity = nil
 local flyGyro = nil
@@ -2004,9 +2004,9 @@ local function buildFlyMobileGui()
         b.Font=Enum.Font.GothamBold; b.BorderSizePixel=0; b.ZIndex=10; b.AutoButtonColor=false
         Instance.new("UICorner",b).CornerRadius=UDim.new(0.3,0); return b
     end
-    local fwdBtn=Btn("▲",0.15,-240); local backBtn=Btn("▼",0.15,-100)
-    local leftBtn=Btn("◄",0.08,-170); local rightBtn=Btn("►",0.22,-170)
-    local upBtn=Btn("🔼",0.88,-175,Color3.fromRGB(0,160,80)); local downBtn=Btn("🔽",0.88,-95,Color3.fromRGB(180,40,40))
+    local fwdBtn=Btn("",0.15,-240); local backBtn=Btn("",0.15,-100)
+    local leftBtn=Btn("",0.08,-170); local rightBtn=Btn("",0.22,-170)
+    local upBtn=Btn("",0.88,-175,Color3.fromRGB(0,160,80)); local downBtn=Btn("",0.88,-95,Color3.fromRGB(180,40,40))
     local function wire(btn,key)
         btn.InputBegan:Connect(function(i) if i.UserInputType==Enum.UserInputType.Touch then flyMobile[key]=true; btn.BackgroundTransparency=0.05 end end)
         btn.InputEnded:Connect(function(i) if i.UserInputType==Enum.UserInputType.Touch then flyMobile[key]=false; btn.BackgroundTransparency=0.2 end end)
@@ -2221,8 +2221,8 @@ local function buildCFMobile()
         b.BorderSizePixel=0; b.ZIndex=10; b.AutoButtonColor=false; Instance.new("UICorner",b).CornerRadius=UDim.new(0.3,0); return b
     end
     local T=Enum.UserInputType.Touch
-    local fB=Btn("▲",0.15,-240); local bB=Btn("▼",0.15,-100); local lB=Btn("◀",0.08,-170)
-    local rB=Btn("▶",0.22,-170); local uB=Btn("🔼",0.88,-175); local dB=Btn("🔽",0.88,-95)
+    local fB=Btn("",0.15,-240); local bB=Btn("",0.15,-100); local lB=Btn("",0.08,-170)
+    local rB=Btn("",0.22,-170); local uB=Btn("",0.88,-175); local dB=Btn("",0.88,-95)
     fB.InputBegan:Connect(function(i) if i.UserInputType==T then cfMFwd=true end end); fB.InputEnded:Connect(function(i) if i.UserInputType==T then cfMFwd=false end end)
     bB.InputBegan:Connect(function(i) if i.UserInputType==T then cfMBack=true end end); bB.InputEnded:Connect(function(i) if i.UserInputType==T then cfMBack=false end end)
     lB.InputBegan:Connect(function(i) if i.UserInputType==T then cfMLeft=true end end); lB.InputEnded:Connect(function(i) if i.UserInputType==T then cfMLeft=false end end)
@@ -2336,7 +2336,7 @@ UI:AddToggle(MainTab, "WalkSpeed (3s delay)", false, function(state)
     else getgenv().SwimMethod = false; Notify("WalkSpeed", "Disabled", 2) end
 end)
 UI:AddSlider(MainTab, "Walk Speed", 16, 500, 16, function(val) speed = val end)
-UI:AddSection(MainTab, "🔫 Gun Mods (Toggles)")
+UI:AddSection(MainTab, " Gun Mods (Toggles)")
 UI:AddButton(MainTab, "Infinite Ammo", function()
     local char = LocalPlayer.Character
     if not char then Notify("Ammo","No character!",2) return end
@@ -2355,9 +2355,9 @@ UI:AddButton(MainTab, "Infinite Ammo", function()
     if gunScript then
         pcall(function() debug.setupvalue(getsenv(gunScript).Reload, 3, 80000) end)
         pcall(function() debug.setupvalue(getsenv(gunScript).Reload, 5, 80000) end)
-        Notify("Ammo","✅ Infinite Ammo (80000) — press R to reload for max",2)
+        Notify("Ammo","[OK] Infinite Ammo (80000) - press R to reload for max",2)
     else
-        Notify("Ammo","✅ Ammo values set to 80000",2)
+        Notify("Ammo","[OK] Ammo values set to 80000",2)
     end
 end)
 local noRecoilEnabled = false
@@ -2390,9 +2390,9 @@ UI:AddToggle(MainTab, "No Jam", false, function(state)
     noJamEnabled = state
     if state then task.spawn(function() while noJamEnabled do local s=GetGunSettings(); if s then pcall(function() s.JamChance=0 end) end; task.wait(0.5) end end) end
 end)
-local gunColors = {"💖 Neon Pink", "💙 Neon Blue", "❤️ Neon Red", "💚 Neon Green", "💜 Neon Purple", "🤍 Neon White"}
+local gunColors = {" Neon Pink", " Neon Blue", " Neon Red", " Neon Green", " Neon Purple", " Neon White"}
 UI:AddDropdown(MainTab, "Gun Color (NEON)", gunColors, gunColors[1], function(opt)
-    local colorMap = {["💖 Neon Pink"]=Color3.fromRGB(255,105,180),["💙 Neon Blue"]=Color3.fromRGB(0,170,255),["❤️ Neon Red"]=Color3.fromRGB(255,0,0),["💚 Neon Green"]=Color3.fromRGB(0,255,0),["💜 Neon Purple"]=Color3.fromRGB(170,0,255),["🤍 Neon White"]=Color3.fromRGB(255,255,255)}
+    local colorMap = {[" Neon Pink"]=Color3.fromRGB(255,105,180),[" Neon Blue"]=Color3.fromRGB(0,170,255),[" Neon Red"]=Color3.fromRGB(255,0,0),[" Neon Green"]=Color3.fromRGB(0,255,0),[" Neon Purple"]=Color3.fromRGB(170,0,255),[" Neon White"]=Color3.fromRGB(255,255,255)}
     local char = LocalPlayer.Character; local tool = char and char:FindFirstChildOfClass("Tool")
     if tool and colorMap[opt] then
         for _, part in pairs(tool:GetDescendants()) do if part:IsA("BasePart") and part.Name ~= "Handle" then part.Color = colorMap[opt]; part.Material = Enum.Material.Neon end end
@@ -2452,7 +2452,7 @@ UI:AddToggle(MainTab, "Galaxy Skins", false, function(Value)
         end)
     end
 end)
-UI:AddSection(MoneyTab, "💰 Dirty Money")
+UI:AddSection(MoneyTab, "[MONEY] Dirty Money")
 local function GetGoodCleaner()
     local CounterInstance = nil
     local mapFolder = workspace:FindFirstChild("1# Map")
@@ -2510,14 +2510,14 @@ UI:AddButton(MoneyTab, "Count Dirty Money", function() task.spawn(function() pca
     BypassTp(OldCF)
     Notify("Auto Clean","Done! Money cleaned and deposited",3)
 end) end) end)
-UI:AddSection(MoneyTab, "🛒 Buy Items")
-local buyItemsOptions = {"🍉 FijiWater", "💧 FreshWater", "🍎 Ice-Fruit Bag", "🥤 Ice-Fruit Cupz"}
+UI:AddSection(MoneyTab, " Buy Items")
+local buyItemsOptions = {" FijiWater", " FreshWater", " Ice-Fruit Bag", " Ice-Fruit Cupz"}
 UI:AddDropdown(MoneyTab, "Buy Items", buyItemsOptions, buyItemsOptions[1], function(opt)
     pcall(function()
-        if opt == "🍉 FijiWater" then ReplicatedStorage.ExoticShopRemote:InvokeServer("FijiWater")
-        elseif opt == "💧 FreshWater" then ReplicatedStorage.ExoticShopRemote:InvokeServer("FreshWater")
-        elseif opt == "🍎 Ice-Fruit Bag" then ReplicatedStorage.ExoticShopRemote:InvokeServer("Ice-Fruit Bag")
-        elseif opt == "🥤 Ice-Fruit Cupz" then ReplicatedStorage.ExoticShopRemote:InvokeServer("Ice-Fruit Cupz") end
+        if opt == " FijiWater" then ReplicatedStorage.ExoticShopRemote:InvokeServer("FijiWater")
+        elseif opt == " FreshWater" then ReplicatedStorage.ExoticShopRemote:InvokeServer("FreshWater")
+        elseif opt == " Ice-Fruit Bag" then ReplicatedStorage.ExoticShopRemote:InvokeServer("Ice-Fruit Bag")
+        elseif opt == " Ice-Fruit Cupz" then ReplicatedStorage.ExoticShopRemote:InvokeServer("Ice-Fruit Cupz") end
     end)
     Notify("Bought", opt, 2)
 end)
@@ -2530,11 +2530,11 @@ UI:AddButton(MoneyTab, "Buy All Cooking Items", function()
     end)
     Notify("Buy", "All cooking items bought!", 3)
 end)
-UI:AddSection(MoneyTab, "🍳 Cooking & Selling")
-UI:AddButton(MoneyTab, "🍳 Go to Cook Spot", function()
+UI:AddSection(MoneyTab, " Cooking & Selling")
+UI:AddButton(MoneyTab, " Go to Cook Spot", function()
     BypassTp(CFrame.new(-741.19, 262.96, -955.78)); Notify("TP", "Cook Spot", 2)
 end)
-UI:AddButton(MoneyTab, "💸 Generate Dirty Money", function()
+UI:AddButton(MoneyTab, " Generate Dirty Money", function()
     local player = LocalPlayer
     local char = player.Character; if not char then return end
     local hrp = char:FindFirstChild("HumanoidRootPart"); if not hrp then return end
@@ -2613,7 +2613,7 @@ UI:AddToggle(MoneyTab, "Auto Withdraw $90k", false, function(state)
     autoWithdraw90k = state
     if state then task.spawn(function() while autoWithdraw90k do pcall(function() ReplicatedStorage.BankAction:FireServer("with", 90000) end); task.wait(0.5) end end) end
 end)
-UI:AddSection(MoneyTab, "💵 Money Tools")
+UI:AddSection(MoneyTab, "[CASH] Money Tools")
 local drop10kEnabled = false
 UI:AddToggle(MoneyTab, "Drop $10k (Loop)", false, function(state)
     drop10kEnabled = state
@@ -2638,8 +2638,8 @@ UI:AddButton(MoneyTab, "Show Cash Balance", function()
     Notify("Cash","$"..amt,4)
 end)
 
-UI:AddSection(MoneyTab, "💸 Advanced Money")
-UI:AddToggle(MoneyTab, "🔁 Auto Collect Cash Loop", false, function(state)
+UI:AddSection(MoneyTab, " Advanced Money")
+UI:AddToggle(MoneyTab, " Auto Collect Cash Loop", false, function(state)
     getgenv()._moneyCollectLoop = state
     if state then
         task.spawn(function()
@@ -2663,7 +2663,7 @@ UI:AddToggle(MoneyTab, "🔁 Auto Collect Cash Loop", false, function(state)
         Notify("Money","Auto collect ON",2)
     end
 end)
-UI:AddToggle(MoneyTab, "🏦 Auto Deposit All", false, function(state)
+UI:AddToggle(MoneyTab, "[BANK] Auto Deposit All", false, function(state)
     getgenv()._autoDepositAll = state
     if state then
         task.spawn(function()
@@ -2681,7 +2681,7 @@ UI:AddToggle(MoneyTab, "🏦 Auto Deposit All", false, function(state)
         Notify("Bank","Auto deposit ON",2)
     end
 end)
-UI:AddButton(MoneyTab, "💰 Deposit All Cash Now", function()
+UI:AddButton(MoneyTab, "[MONEY] Deposit All Cash Now", function()
     pcall(function()
         local cash = LocalPlayer.leaderstats and LocalPlayer.leaderstats:FindFirstChild("Cash")
         local amt = cash and cash.Value or 90000
@@ -2689,14 +2689,14 @@ UI:AddButton(MoneyTab, "💰 Deposit All Cash Now", function()
         Notify("Bank","Deposited $"..tostring(amt),3)
     end)
 end)
-UI:AddButton(MoneyTab, "💸 Withdraw All Now", function()
+UI:AddButton(MoneyTab, " Withdraw All Now", function()
     pcall(function()
         local bank = LocalPlayer.stored and LocalPlayer.stored.Bank and LocalPlayer.stored.Bank.Value or 90000
         ReplicatedStorage.BankProcessRemote:InvokeServer("Withdraw", bank)
         Notify("Bank","Withdrew $"..tostring(bank),3)
     end)
 end)
-UI:AddToggle(MoneyTab, "🚗 Auto Sell Loop", false, function(state)
+UI:AddToggle(MoneyTab, " Auto Sell Loop", false, function(state)
     getgenv()._autoSellLoop = state
     if state then
         task.spawn(function()
@@ -2718,7 +2718,7 @@ UI:AddToggle(MoneyTab, "🚗 Auto Sell Loop", false, function(state)
         Notify("Money","Auto sell loop ON",2)
     end
 end)
-UI:AddButton(MoneyTab, "💵 Spam Drop $1k x20", function()
+UI:AddButton(MoneyTab, "[CASH] Spam Drop $1k x20", function()
     task.spawn(function()
         for i = 1, 20 do
             pcall(function() ReplicatedStorage.BankProcessRemote:InvokeServer("Drop", 1000) end)
@@ -2727,7 +2727,7 @@ UI:AddButton(MoneyTab, "💵 Spam Drop $1k x20", function()
         Notify("Money","Dropped $20k total",3)
     end)
 end)
-UI:AddToggle(MoneyTab, "🏦 Bank Dupe Attempt", false, function(state)
+UI:AddToggle(MoneyTab, "[BANK] Bank Dupe Attempt", false, function(state)
     getgenv()._bankDupe = state
     if state then
         task.spawn(function()
@@ -2748,15 +2748,15 @@ UI:AddToggle(MoneyTab, "🏦 Bank Dupe Attempt", false, function(state)
     end
 end)
 
-UI:AddSection(ExploitsTab, "🗺️ Teleport")
+UI:AddSection(ExploitsTab, " Teleport")
 local locationNames = {}
 for name, _ in pairs(locations) do table.insert(locationNames, name) end
 table.sort(locationNames)
 local selectedLocation = locationNames[1]
-UI:AddDropdown(ExploitsTab, "📍 Select & Teleport", locationNames, locationNames[1], function(opt)
+UI:AddDropdown(ExploitsTab, " Select & Teleport", locationNames, locationNames[1], function(opt)
     if locations[opt] then BypassTp(CFrame.new(locations[opt])); Notify("TP", opt, 2) end
 end)
-UI:AddSection(ExploitsTab, "🎒 Drop Items")
+UI:AddSection(ExploitsTab, " Drop Items")
 local dropAllEnabled = false
 UI:AddToggle(ExploitsTab, "Drop All Items (Loop)", false, function(state)
     dropAllEnabled = state
@@ -2818,14 +2818,14 @@ UI:AddButton(ExploitsTab, "Pass to Nearest", function()
     pcall(function() ReplicatedStorage.DropRemote:FireServer("Drop") end)
     Notify("Items","Passed!",2)
 end)
-UI:AddSection(ExploitsTab, "🏷️ Nametag")
+UI:AddSection(ExploitsTab, " Nametag")
 UI:AddToggle(ExploitsTab, "Show Nametag", true, function(state)
     nametagEnabled = state
     local char = LocalPlayer.Character
     if char and char:FindFirstChild("Head") then local tag = char.Head:FindFirstChild("WickzLeakzTag"); if tag then tag.Enabled = state end end
     if state and char then CreateNametag(char) end
 end)
-UI:AddSection(ExploitsTab, "💰 Dupes & Exploits")
+UI:AddSection(ExploitsTab, "[MONEY] Dupes & Exploits")
 function GetSafe()
     local safe=nil
     pcall(function() safe=workspace:WaitForChild("HomeDoorSS",3):WaitForChild("HomeDoor",3):WaitForChild("Safe",3) end)
@@ -2886,7 +2886,7 @@ UI:AddButton(ExploitsTab, "TP to Safe", function()
         else task.spawn(function() BypassTp(CFrame.new(-450.44, 334.31, -545.12)) end); Notify("TP Safe","Teleported to market area.",2) end
     end)
 end)
-UI:AddSection(ExploitsTab, "🛡️ Bypasses & Anti-Cheat")
+UI:AddSection(ExploitsTab, " Bypasses & Anti-Cheat")
 UI:AddToggle(ExploitsTab, "Anti Fling", false, function(state)
     getgenv().antiFling = state
     Notify("Bypass", state and "Anti Fling ON" or "Anti Fling OFF", 2)
@@ -2894,7 +2894,7 @@ end)
 UI:AddToggle(ExploitsTab, "Anti Fall Damage", false, function(state) if state then pcall(function() local char=LocalPlayer.Character; local fd=char:FindFirstChild("FallDamageRagdoll"); if fd then fd:Destroy() end end); Notify("Bypass","Anti Fall ON",2) end end)
 UI:AddToggle(ExploitsTab, "Anti-Knockback", false, function(state) if state then pcall(function() local char=LocalPlayer.Character; for _,v in ipairs(char:GetDescendants()) do if v:IsA("BodyVelocity") or v:IsA("LinearVelocity") or v:IsA("VectorForce") then v:Destroy() end end; char.HumanoidRootPart.ChildAdded:Connect(function(v) if v:IsA("BodyVelocity") or v:IsA("LinearVelocity") or v:IsA("VectorForce") then v:Destroy() end end) end); Notify("Bypass","Anti-KB ON",2) end end)
 UI:AddToggle(ExploitsTab, "Noclip", false, function(state) if state then Noclipping=RunService.Stepped:Connect(function() setCollide(false) end); Notify("Bypass","Noclip ON",2) else if Noclipping then Noclipping:Disconnect(); Noclipping=nil end; setCollide(true) end end)
-UI:AddToggle(ExploitsTab, "🚗 Anti Car Knockback", false, function(state)
+UI:AddToggle(ExploitsTab, " Anti Car Knockback", false, function(state)
     getgenv()._antiCarKB = state
     if state then
         if not getgenv()._antiCarKBConn then
@@ -2925,7 +2925,7 @@ UI:AddToggle(ExploitsTab, "🚗 Anti Car Knockback", false, function(state)
 end)
 UI:AddToggle(ExploitsTab, "Instant Prompts", false, function(state) if state then for _,v in ipairs(workspace:GetDescendants()) do if v:IsA("ProximityPrompt") then v.HoldDuration=0; v.MaxActivationDistance=6 end end; Notify("Bypass","Instant Prompts ON",2) end end)
 UI:AddToggle(ExploitsTab, "Anti Lose Items", false, function(state) AntiLoseEnabled = state; if state then Notify("Bypass", "Anti Lose ON", 2) end end)
-UI:AddSection(ExploitsTab, "👤 Player Mods")
+UI:AddSection(ExploitsTab, " Player Mods")
 UI:AddToggle(ExploitsTab, "Infinite Stamina", false, function(state) staminaEnabled = state; if state then applyEffects() end end)
 UI:AddToggle(ExploitsTab, "Infinite Hunger", false, function(state) hungerEnabled = state; if state then applyEffects() end end)
 UI:AddToggle(ExploitsTab, "Infinite Sleep", false, function(state) sleepEnabled = state; if state then applyEffects() end end)
@@ -2999,7 +2999,7 @@ UI:AddToggle(ExploitsTab, "Faster Respawn", false, function(state)
 end)
 UI:AddToggle(ExploitsTab, "Respawn Where Died", false, function(state) getgenv().respawnWhereDied = state; if state then Notify("Respawn","Will respawn at death spot!",2) end end)
 -- ==================== NEW EXPLOITS ====================
-UI:AddSection(ExploitsTab, "⚡ Movement Exploits")
+UI:AddSection(ExploitsTab, "* Movement Exploits")
 UI:AddSlider(ExploitsTab, "Speed Hack", 16, 500, 16, function(val)
     pcall(function()
         local char = LocalPlayer.Character
@@ -3063,7 +3063,7 @@ UI:AddButton(ExploitsTab, "Fling Self Up (Sky Launch)", function()
         Notify("Launch","Sent into the sky!",2)
     end)
 end)
-UI:AddSection(ExploitsTab, "🎯 Combat Exploits")
+UI:AddSection(ExploitsTab, "[AIM] Combat Exploits")
 UI:AddToggle(ExploitsTab, "Silent Aim", false, function(state)
     getgenv()._silentAim = state
     if state then
@@ -3089,7 +3089,7 @@ UI:AddToggle(ExploitsTab, "Silent Aim", false, function(state)
                 end
             end)
         end)
-        Notify("SilentAim","ON — camera locks to nearest target",3)
+        Notify("SilentAim","ON - camera locks to nearest target",3)
     else
         if getgenv()._silentAimConn then getgenv()._silentAimConn:Disconnect(); getgenv()._silentAimConn = nil end
         Notify("SilentAim","OFF",2)
@@ -3133,7 +3133,7 @@ UI:AddToggle(ExploitsTab, "God Mode (Health Lock)", false, function(state)
                 end
             end)
         end)
-        Notify("GodMode","ON — health locked at max",2)
+        Notify("GodMode","ON - health locked at max",2)
     else
         if getgenv()._godConn then getgenv()._godConn:Disconnect(); getgenv()._godConn = nil end
         Notify("GodMode","OFF",2)
@@ -3160,7 +3160,7 @@ UI:AddToggle(ExploitsTab, "Auto Revive", false, function(state)
         Notify("AutoRevive","OFF",2)
     end
 end)
-UI:AddSection(ExploitsTab, "🌐 Remote Exploits")
+UI:AddSection(ExploitsTab, " Remote Exploits")
 UI:AddButton(ExploitsTab, "Scan & Log All Remotes", function()
     local found = {}
     pcall(function()
@@ -3170,7 +3170,7 @@ UI:AddButton(ExploitsTab, "Scan & Log All Remotes", function()
             end
         end
     end)
-    Notify("Remotes","Found "..#found.." remotes — check Output",4)
+    Notify("Remotes","Found "..#found.." remotes - check Output",4)
     for _, s in ipairs(found) do print(s) end
 end)
 UI:AddButton(ExploitsTab, "Fire All Kill Remotes", function()
@@ -3192,7 +3192,7 @@ UI:AddButton(ExploitsTab, "Fire All Kill Remotes", function()
     end)
     Notify("KillRemotes","Fired "..fired.." kill events",3)
 end)
-UI:AddButton(ExploitsTab, "Item Grab — Collect All Nearby", function()
+UI:AddButton(ExploitsTab, "Item Grab - Collect All Nearby", function()
     pcall(function()
         local char = LocalPlayer.Character
         if not char then return end
@@ -3218,7 +3218,7 @@ UI:AddButton(ExploitsTab, "Item Grab — Collect All Nearby", function()
         Notify("Grab","Grabbed "..grabbed.." items",3)
     end)
 end)
-UI:AddSection(ExploitsTab, "👁️ Player Exploits")
+UI:AddSection(ExploitsTab, " Player Exploits")
 UI:AddButton(ExploitsTab, "List All Players + Health", function()
     local info = {}
     pcall(function()
@@ -3272,7 +3272,7 @@ UI:AddToggle(ExploitsTab, "Anti AFK", false, function(state)
                 vps:ClickButton2(Vector2.new())
             end)
         end)
-        Notify("AntiAFK","ON — no auto-kick",2)
+        Notify("AntiAFK","ON - no auto-kick",2)
     else
         if getgenv()._afkConn then getgenv()._afkConn:Disconnect(); getgenv()._afkConn = nil end
         Notify("AntiAFK","OFF",2)
@@ -3293,11 +3293,11 @@ UI:AddButton(ExploitsTab, "Crash Server (Remote Spam)", function()
             end
             task.wait()
         end
-        Notify("Crash","Done — server may lag/crash",3)
+        Notify("Crash","Done - server may lag/crash",3)
     end)
 end)
 -- ==================== END NEW EXPLOITS ====================
--- ENHANCED Respawn Where Died — saves full CFrame, robust teleport with retry
+-- ENHANCED Respawn Where Died - saves full CFrame, robust teleport with retry
 LocalPlayer.CharacterAdded:Connect(function(char)
     local humanoid = char:WaitForChild("Humanoid", 10)
     if not humanoid then return end
@@ -3333,7 +3333,7 @@ LocalPlayer.CharacterAdded:Connect(function(char)
         end)
     end
 end)
-UI:AddSection(FarmTab, "🎬 Studio")
+UI:AddSection(FarmTab, " Studio")
 UI:AddButton(FarmTab, "Studio Rob", function()
     local char = LocalPlayer.Character; if not char then return end
     local rootPart = char:FindFirstChild("HumanoidRootPart"); if not rootPart then return end
@@ -3366,7 +3366,7 @@ UI:AddButton(FarmTab, "Reset Camera to Player", function()
     end)
 end)
 UI:AddButton(FarmTab, "TP to Studio", function() BypassTp(CFrame.new(93427.51,14484.90,566.67)); Notify("TP","Studio",2) end)
-UI:AddSection(FarmTab, "🏗️ Construction")
+UI:AddSection(FarmTab, " Construction")
 UI:AddButton(FarmTab, "TP to Construction", function() BypassTp(CFrame.new(-1731.83,370.81,-1176.83)); Notify("TP","Construction Site",2) end)
 local constructionRunning = false
 UI:AddToggle(FarmTab, "Auto Construction Farm", false, function(Value)
@@ -3453,7 +3453,7 @@ UI:AddToggle(FarmTab, "Auto Construction Farm", false, function(Value)
     end
     Notify("Construction", Value and "Farming..." or "Stopped", 2)
 end)
-UI:AddSection(FarmTab, "🗑️ Trashbags")
+UI:AddSection(FarmTab, " Trashbags")
 UI:AddButton(FarmTab, "Search Trashbags", function()
     task.spawn(function()
         local char=LocalPlayer.Character; if not char then return end
@@ -3477,7 +3477,7 @@ UI:AddButton(FarmTab, "Sell Trashbag Items", function()
     pcall(function() for _,tool in pairs(LocalPlayer.Backpack:GetChildren()) do if tool:IsA("Tool") then pcall(function() ReplicatedStorage.PawnRemote:FireServer(tool.Name) end); task.wait(0.1) end end end)
     Notify("Sell","Items sold!",2)
 end)
-UI:AddSection(FarmTab, "💵 Cash")
+UI:AddSection(FarmTab, "[CASH] Cash")
 UI:AddButton(FarmTab, "Collect Dropped Cash", function()
     local char=LocalPlayer.Character; local hrp=char and char:FindFirstChild("HumanoidRootPart"); if not hrp then return end
     local originalCFrame=hrp.CFrame
@@ -3485,7 +3485,7 @@ UI:AddButton(FarmTab, "Collect Dropped Cash", function()
     pcall(function() for _,v in pairs(workspace.Dollas:GetDescendants()) do if v:IsA("ProximityPrompt") then hrp.CFrame=v.Parent.CFrame; task.wait(0.25); fireproximityprompt(v); task.wait(0.25) end end end)
     hrp.CFrame=originalCFrame; Notify("Cash","Collected!",2)
 end)
-UI:AddSection(CombatTab, "💀 Kill Aura")
+UI:AddSection(CombatTab, " Kill Aura")
 UI:AddToggle(CombatTab, "Kill Aura", false, function(state)
     if state and not hasGunInHand() then BigGunNotify("nogun"); getgenv().auraenabled=false; return end
     getgenv().auraenabled = state
@@ -3551,7 +3551,7 @@ UI:AddButton(CombatTab, "Kill All (5 sec)", function()
         Notify("Kill All","Done",3)
     end)
 end)
-UI:AddSection(CombatTab, "🌀 Server Chaos")
+UI:AddSection(CombatTab, " Server Chaos")
 local bringAllRotation=0; local bringAllEnabled=false
 UI:AddToggle(CombatTab, "Bring All Players (Rotate)", false, function(state)
     bringAllEnabled = state
@@ -3573,7 +3573,7 @@ UI:AddToggle(CombatTab, "Bring All Players (Rotate)", false, function(state)
         Notify("Bring All","Rotating circle ON (bigger)",2)
     end
 end)
-UI:AddSection(CombatTab, "🎯 Hitbox")
+UI:AddSection(CombatTab, "[AIM] Hitbox")
 UI:AddToggle(CombatTab, "Hitbox Extender", false, function(state)
     hitboxextender = state
     if state then RunService:BindToRenderStep("Hitbox",0,function() for _,v in pairs(Players:GetPlayers()) do if v~=LocalPlayer and v.Character and v.Character:FindFirstChild("HumanoidRootPart") then pcall(function() local hrp=v.Character.HumanoidRootPart; hrp.Size=Vector3.new(Size,Size,Size); hrp.Transparency=Transparency; hrp.Color=HitboxColor end) end end end)
@@ -3585,21 +3585,21 @@ UI:AddToggle(CombatTab, "Rainbow Hitbox", false, function(state)
     rainbowHitbox = state
     if state then task.spawn(function() while rainbowHitbox do HitboxColor=Color3.fromHSV(tick()%1,1,1); task.wait(0.1) end end) end
 end)
--- ══════════════════════════════════════════════════════
--- AIMBOT — Full prediction + FOV + smoothing + silent
--- ══════════════════════════════════════════════════════
+-- 
+-- AIMBOT - Full prediction + FOV + smoothing + silent
+-- 
 local AimbotEnabled    = false
 local AimbotSilent     = false   -- fire without camera moving
 local AimbotPrediction = true    -- lead moving targets
 local AimbotFOV        = 180     -- degrees FOV gate (180 = full screen)
-local AimbotSmoothing  = 0       -- 0 = instant, 1–10 = frames to lerp
+local AimbotSmoothing  = 0       -- 0 = instant, 110 = frames to lerp
 local AimbotBone       = "Head"  -- target bone
 local AimbotTeamCheck  = false   -- skip same-team players (unused in Bronx)
 local AimbotVisFOVCirc = true    -- draw FOV circle
 local AimbotTrigger    = false   -- auto-fire when on target
 local aimbotFovGui = nil
 
--- FOV circle HUD (pre-builds segments, updates positions each frame — no per-frame Instance creation)
+-- FOV circle HUD (pre-builds segments, updates positions each frame - no per-frame Instance creation)
 local function AB_MakeFOVCircle()
     pcall(function() RunService:UnbindFromRenderStep("AB_FOV") end)
     if aimbotFovGui then pcall(function() aimbotFovGui:Destroy() end); aimbotFovGui=nil end
@@ -3701,7 +3701,7 @@ local function AB_Aim(target)
         pcall(function() KillGunMod(target, AimbotBone, math.huge) end)
         return
     end
-    -- camera steering — must be Scriptable or Roblox overrides CFrame every frame
+    -- camera steering - must be Scriptable or Roblox overrides CFrame every frame
     local prevType = cam.CameraType
     cam.CameraType = Enum.CameraType.Scriptable
     local targetCF = CFrame.new(cam.CFrame.Position, predictedPos)
@@ -3747,11 +3747,11 @@ local function AB_Stop()
     end
 end
 
--- ── AIMBOT UI on CombatTab ──
-UI:AddSection(CombatTab, "🎯 Aimbot")
+-- -- AIMBOT UI on CombatTab --
+UI:AddSection(CombatTab, "[AIM] Aimbot")
 UI:AddToggle(CombatTab, "Aimbot Enable", false, function(state)
     AimbotEnabled = state
-    if state then AB_Start(); Notify("Aimbot","ON — locking targets",2)
+    if state then AB_Start(); Notify("Aimbot","ON - locking targets",2)
     else AB_Stop(); Notify("Aimbot","OFF",2) end
 end)
 UI:AddToggle(CombatTab, "Silent Aim (No Camera Move)", false, function(state)
@@ -3761,7 +3761,7 @@ UI:AddToggle(CombatTab, "Bullet Prediction", true, function(state)
     AimbotPrediction = state
 end)
 UI:AddToggle(CombatTab, "Trigger Bot (Auto Fire)", false, function(state)
-    AimbotTrigger = state; Notify("Trigger Bot", state and "ON — firing automatically" or "OFF", 2)
+    AimbotTrigger = state; Notify("Trigger Bot", state and "ON - firing automatically" or "OFF", 2)
 end)
 UI:AddToggle(CombatTab, "Show FOV Circle", true, function(state)
     AimbotVisFOVCirc = state
@@ -3783,8 +3783,8 @@ UI:AddButton(CombatTab, "Force Lock Closest", function()
     else Notify("Aimbot","No target in FOV",2) end
 end)
 
--- ── ENHANCED COMBAT extras ──
-UI:AddSection(CombatTab, "⚡ Enhanced Combat")
+-- -- ENHANCED COMBAT extras --
+UI:AddSection(CombatTab, "* Enhanced Combat")
 local bulletTPEnabled = false
 UI:AddToggle(CombatTab, "Bullet TP Kill (Instant)", false, function(state)
     bulletTPEnabled = state
@@ -3798,7 +3798,7 @@ UI:AddToggle(CombatTab, "Bullet TP Kill (Instant)", false, function(state)
                 task.wait(0.15)
             end
         end)
-        Notify("Bullet TP","ON — instant kill loop",2)
+        Notify("Bullet TP","ON - instant kill loop",2)
     end
 end)
 
@@ -3830,7 +3830,7 @@ UI:AddToggle(CombatTab, "Anti-Aim (Random HRP Rot)", false, function(state)
                 task.wait(0.08)
             end
         end)
-        Notify("Anti-Aim","ON — spinning",2)
+        Notify("Anti-Aim","ON - spinning",2)
     end
 end)
 
@@ -3850,7 +3850,7 @@ UI:AddToggle(CombatTab, "God Mode (Infinite Health)", false, function(state)
             end
         end)
         Notify("God Mode","ON",2)
-    else Notify("God Mode","OFF — rejoin to restore",2) end
+    else Notify("God Mode","OFF - rejoin to restore",2) end
 end)
 
 UI:AddSlider(CombatTab, "Kill Aura Range Override", 10, 500, 70, function(val)
@@ -3864,17 +3864,17 @@ UI:AddButton(CombatTab, "Nuke Server (Kill All Instant)", function()
             task.spawn(function() pcall(function() wsSlimeKill(p) end) end)
         end
     end
-    Notify("💣 NUKE","Server wiped.",3)
+    Notify(" NUKE","Server wiped.",3)
 end)
 
--- ══════════════════════════════════════════════════════
+-- 
 -- MULTI-GAME SUPPORT TAB
--- Urban Reload · Outside · Revolver · 7M · + others
--- ══════════════════════════════════════════════════════
-local MultiGameTab = UI:AddTab("🌐 Multi-Game", "🎮", 11)
+-- Urban Reload  Outside  Revolver  7M  + others
+-- 
+local MultiGameTab = UI:AddTab(" Multi-Game", "", 11)
 
-UI:AddSection(MultiGameTab, "🎮 Active Game Detector")
-UI:AddButton(MultiGameTab, "🔍 Detect Current Game", function()
+UI:AddSection(MultiGameTab, " Active Game Detector")
+UI:AddButton(MultiGameTab, " Detect Current Game", function()
     local pid = tostring(game.PlaceId)
     local gname = "Unknown"
     pcall(function()
@@ -3883,9 +3883,9 @@ UI:AddButton(MultiGameTab, "🔍 Detect Current Game", function()
     Notify("Game Detected", gname .. " | ID: " .. pid, 5)
 end)
 
--- ── URBAN RELOAD ──
-UI:AddSection(MultiGameTab, "🏙️ Urban Reload")
-UI:AddButton(MultiGameTab, "UR — Instant Kill Loop", function()
+-- -- URBAN RELOAD --
+UI:AddSection(MultiGameTab, " Urban Reload")
+UI:AddButton(MultiGameTab, "UR - Instant Kill Loop", function()
     task.spawn(function()
         while true do
             for _, p in pairs(Players:GetPlayers()) do
@@ -3909,7 +3909,7 @@ UI:AddButton(MultiGameTab, "UR — Instant Kill Loop", function()
     end)
     Notify("Urban Reload","Kill loop started",3)
 end)
-UI:AddButton(MultiGameTab, "UR — Infinite Ammo", function()
+UI:AddButton(MultiGameTab, "UR - Infinite Ammo", function()
     pcall(function()
         local char = LocalPlayer.Character
         local tool = char and char:FindFirstChildOfClass("Tool")
@@ -3922,12 +3922,12 @@ UI:AddButton(MultiGameTab, "UR — Infinite Ammo", function()
     end)
     Notify("Urban Reload","Ammo maxed",2)
 end)
-UI:AddToggle(MultiGameTab, "UR — Speed Hack", false, function(state)
+UI:AddToggle(MultiGameTab, "UR - Speed Hack", false, function(state)
     local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
     if hum then hum.WalkSpeed = state and 80 or 16 end
     Notify("UR Speed", state and "ON (80)" or "OFF", 2)
 end)
-UI:AddToggle(MultiGameTab, "UR — No Recoil", false, function(state)
+UI:AddToggle(MultiGameTab, "UR - No Recoil", false, function(state)
     if state then task.spawn(function()
         while state do
             pcall(function()
@@ -3945,7 +3945,7 @@ UI:AddToggle(MultiGameTab, "UR — No Recoil", false, function(state)
     end) end
     Notify("UR No Recoil", state and "ON" or "OFF", 2)
 end)
-UI:AddButton(MultiGameTab, "UR — TP To Enemy", function()
+UI:AddButton(MultiGameTab, "UR - TP To Enemy", function()
     for _, p in pairs(Players:GetPlayers()) do
         if p ~= LocalPlayer and p.Character then
             local th = p.Character:FindFirstChild("HumanoidRootPart")
@@ -3957,9 +3957,9 @@ UI:AddButton(MultiGameTab, "UR — TP To Enemy", function()
     end
 end)
 
--- ── OUTSIDE (The Game) ──
-UI:AddSection(MultiGameTab, "🌃 Outside")
-UI:AddButton(MultiGameTab, "OUT — Kill All Players", function()
+-- -- OUTSIDE (The Game) --
+UI:AddSection(MultiGameTab, " Outside")
+UI:AddButton(MultiGameTab, "OUT - Kill All Players", function()
     task.spawn(function()
         for _, p in pairs(Players:GetPlayers()) do
             if p ~= LocalPlayer and p.Character then
@@ -3979,7 +3979,7 @@ UI:AddButton(MultiGameTab, "OUT — Kill All Players", function()
         Notify("Outside","Kill all done",3)
     end)
 end)
-UI:AddToggle(MultiGameTab, "OUT — Fly Mode", false, function(state)
+UI:AddToggle(MultiGameTab, "OUT - Fly Mode", false, function(state)
     if state then
         setupFly(); flyEnabled = true
         Notify("Outside","Fly ON",2)
@@ -3988,12 +3988,12 @@ UI:AddToggle(MultiGameTab, "OUT — Fly Mode", false, function(state)
         Notify("Outside","Fly OFF",2)
     end
 end)
-UI:AddToggle(MultiGameTab, "OUT — Speed Mode (WS60)", false, function(state)
+UI:AddToggle(MultiGameTab, "OUT - Speed Mode (WS60)", false, function(state)
     local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
     if hum then hum.WalkSpeed = state and 60 or 16 end
     Notify("Outside Speed", state and "ON" or "OFF", 2)
 end)
-UI:AddButton(MultiGameTab, "OUT — Auto Rob Loop", function()
+UI:AddButton(MultiGameTab, "OUT - Auto Rob Loop", function()
     task.spawn(function()
         while true do
             for _, pp in pairs(workspace:GetDescendants()) do
@@ -4007,7 +4007,7 @@ UI:AddButton(MultiGameTab, "OUT — Auto Rob Loop", function()
     end)
     Notify("Outside","Auto rob loop started",3)
 end)
-UI:AddButton(MultiGameTab, "OUT — Collect All Cash", function()
+UI:AddButton(MultiGameTab, "OUT - Collect All Cash", function()
     task.spawn(function()
         for _, v in pairs(workspace:GetDescendants()) do
             if v:IsA("BasePart") and (v.Name:lower():find("cash") or v.Name:lower():find("money") or v.Name:lower():find("bill")) then
@@ -4019,9 +4019,9 @@ UI:AddButton(MultiGameTab, "OUT — Collect All Cash", function()
     end)
 end)
 
--- ── REVOLVER (Game) ──
-UI:AddSection(MultiGameTab, "🔫 Revolver")
-UI:AddButton(MultiGameTab, "REV — Kill Nearest", function()
+-- -- REVOLVER (Game) --
+UI:AddSection(MultiGameTab, " Revolver")
+UI:AddButton(MultiGameTab, "REV - Kill Nearest", function()
     local best, bestD = nil, math.huge
     local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     for _, p in pairs(Players:GetPlayers()) do
@@ -4041,7 +4041,7 @@ UI:AddButton(MultiGameTab, "REV — Kill Nearest", function()
         Notify("Revolver","Fired at "..best.Name,2)
     else Notify("Revolver","No target found",2) end
 end)
-UI:AddToggle(MultiGameTab, "REV — Infinite Bullets", false, function(state)
+UI:AddToggle(MultiGameTab, "REV - Infinite Bullets", false, function(state)
     if state then task.spawn(function()
         while state do
             pcall(function()
@@ -4062,7 +4062,7 @@ UI:AddToggle(MultiGameTab, "REV — Infinite Bullets", false, function(state)
     end) end
     Notify("Revolver Bullets", state and "Infinite ON" or "OFF", 2)
 end)
-UI:AddToggle(MultiGameTab, "REV — No Reload", false, function(state)
+UI:AddToggle(MultiGameTab, "REV - No Reload", false, function(state)
     if state then task.spawn(function()
         while state do
             pcall(function()
@@ -4079,7 +4079,7 @@ UI:AddToggle(MultiGameTab, "REV — No Reload", false, function(state)
     end) end
     Notify("No Reload", state and "ON" or "OFF", 2)
 end)
-UI:AddButton(MultiGameTab, "REV — Kill All in Chamber", function()
+UI:AddButton(MultiGameTab, "REV - Kill All in Chamber", function()
     task.spawn(function()
         for _, p in pairs(Players:GetPlayers()) do
             if p ~= LocalPlayer and p.Character then
@@ -4094,9 +4094,9 @@ UI:AddButton(MultiGameTab, "REV — Kill All in Chamber", function()
     end)
 end)
 
--- ── 7M (SevenM / 7 Minutes) ──
-UI:AddSection(MultiGameTab, "⚡ 7M")
-UI:AddButton(MultiGameTab, "7M — Kill All", function()
+-- -- 7M (SevenM / 7 Minutes) --
+UI:AddSection(MultiGameTab, "* 7M")
+UI:AddButton(MultiGameTab, "7M - Kill All", function()
     task.spawn(function()
         for _, p in pairs(Players:GetPlayers()) do
             if p ~= LocalPlayer and p.Character then
@@ -4115,12 +4115,12 @@ UI:AddButton(MultiGameTab, "7M — Kill All", function()
         Notify("7M","Kill all done",3)
     end)
 end)
-UI:AddToggle(MultiGameTab, "7M — Speed Boost (WS100)", false, function(state)
+UI:AddToggle(MultiGameTab, "7M - Speed Boost (WS100)", false, function(state)
     local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
     if hum then hum.WalkSpeed = state and 100 or 16 end
     Notify("7M Speed", state and "ON (WS100)" or "OFF", 2)
 end)
-UI:AddToggle(MultiGameTab, "7M — Infinite Health", false, function(state)
+UI:AddToggle(MultiGameTab, "7M - Infinite Health", false, function(state)
     if state then task.spawn(function()
         while state do
             pcall(function()
@@ -4132,7 +4132,7 @@ UI:AddToggle(MultiGameTab, "7M — Infinite Health", false, function(state)
     end) end
     Notify("7M God Mode", state and "ON" or "OFF", 2)
 end)
-UI:AddButton(MultiGameTab, "7M — TP Behind Nearest", function()
+UI:AddButton(MultiGameTab, "7M - TP Behind Nearest", function()
     local best, bestD = nil, math.huge
     local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     for _, p in pairs(Players:GetPlayers()) do
@@ -4147,7 +4147,7 @@ UI:AddButton(MultiGameTab, "7M — TP Behind Nearest", function()
             Notify("7M","Behind "..best.Name,2) end
     end
 end)
-UI:AddButton(MultiGameTab, "7M — Scan All Remotes", function()
+UI:AddButton(MultiGameTab, "7M - Scan All Remotes", function()
     local found = {}
     for _, re in pairs(game:GetService("ReplicatedStorage"):GetDescendants()) do
         if re:IsA("RemoteEvent") or re:IsA("RemoteFunction") then
@@ -4157,7 +4157,7 @@ UI:AddButton(MultiGameTab, "7M — Scan All Remotes", function()
     local out = table.concat(found, ", ")
     Notify("7M Remotes", out:sub(1,120), 8)
 end)
-UI:AddToggle(MultiGameTab, "7M — Noclip Bypass", false, function(state)
+UI:AddToggle(MultiGameTab, "7M - Noclip Bypass", false, function(state)
     if state then
         getgenv()._7m_noclip = RunService.Stepped:Connect(function()
             pcall(function()
@@ -4178,7 +4178,7 @@ UI:AddToggle(MultiGameTab, "7M — Noclip Bypass", false, function(state)
         Notify("7M","Noclip OFF",2)
     end
 end)
-UI:AddToggle(MultiGameTab, "7M — Anti-Detection Loop", false, function(state)
+UI:AddToggle(MultiGameTab, "7M - Anti-Detection Loop", false, function(state)
     getgenv()._7m_antidetect = state
     if state then
         task.spawn(function()
@@ -4202,7 +4202,7 @@ UI:AddToggle(MultiGameTab, "7M — Anti-Detection Loop", false, function(state)
         Notify("7M","Anti-detect ON (WS pulse every 2s)",3)
     end
 end)
-UI:AddToggle(MultiGameTab, "7M — Server Kill Loop", false, function(state)
+UI:AddToggle(MultiGameTab, "7M - Server Kill Loop", false, function(state)
     getgenv()._7m_svrkillen = state
     if state then
         task.spawn(function()
@@ -4227,7 +4227,7 @@ UI:AddToggle(MultiGameTab, "7M — Server Kill Loop", false, function(state)
         Notify("7M","Server kill loop ON",3)
     end
 end)
-UI:AddButton(MultiGameTab, "7M — Fling All Players", function()
+UI:AddButton(MultiGameTab, "7M - Fling All Players", function()
     task.spawn(function()
         for _, p in pairs(Players:GetPlayers()) do
             if p ~= LocalPlayer and p.Character then
@@ -4247,11 +4247,11 @@ UI:AddButton(MultiGameTab, "7M — Fling All Players", function()
         Notify("7M","Fling all done",3)
     end)
 end)
-UI:AddToggle(MultiGameTab, "7M — Low Gravity", false, function(state)
+UI:AddToggle(MultiGameTab, "7M - Low Gravity", false, function(state)
     workspace.Gravity = state and 20 or 196.2
     Notify("7M","Low Gravity "..(state and "ON" or "OFF"),2)
 end)
-UI:AddButton(MultiGameTab, "7M — Freeze All Players", function()
+UI:AddButton(MultiGameTab, "7M - Freeze All Players", function()
     task.spawn(function()
         for _, p in pairs(Players:GetPlayers()) do
             if p ~= LocalPlayer and p.Character then
@@ -4272,9 +4272,9 @@ UI:AddButton(MultiGameTab, "7M — Freeze All Players", function()
     end)
 end)
 
--- ── OUTSIDE EXPANDED BYPASS ──
-UI:AddSection(MultiGameTab, "🌃 Outside — Bypass+")
-UI:AddToggle(MultiGameTab, "OUT — Fly (Undetected, Low WS)", false, function(state)
+-- -- OUTSIDE EXPANDED BYPASS --
+UI:AddSection(MultiGameTab, " Outside - Bypass+")
+UI:AddToggle(MultiGameTab, "OUT - Fly (Undetected, Low WS)", false, function(state)
     -- Keep WS at 16 while fly is on so server doesn't flag speed
     if state then
         setupFly(); flyEnabled = true
@@ -4288,7 +4288,7 @@ UI:AddToggle(MultiGameTab, "OUT — Fly (Undetected, Low WS)", false, function(s
         Notify("Outside","Fly OFF",2)
     end
 end)
-UI:AddToggle(MultiGameTab, "OUT — Speed (Pulsed, Bypass)", false, function(state)
+UI:AddToggle(MultiGameTab, "OUT - Speed (Pulsed, Bypass)", false, function(state)
     getgenv()._out_speedbypass = state
     if state then
         task.spawn(function()
@@ -4312,7 +4312,7 @@ UI:AddToggle(MultiGameTab, "OUT — Speed (Pulsed, Bypass)", false, function(sta
         end)
     end
 end)
-UI:AddToggle(MultiGameTab, "OUT — Infinite Cash Loop", false, function(state)
+UI:AddToggle(MultiGameTab, "OUT - Infinite Cash Loop", false, function(state)
     getgenv()._out_cashloop = state
     if state then
         task.spawn(function()
@@ -4336,7 +4336,7 @@ UI:AddToggle(MultiGameTab, "OUT — Infinite Cash Loop", false, function(state)
         Notify("Outside","Cash loop ON",2)
     end
 end)
-UI:AddToggle(MultiGameTab, "OUT — Auto Rob (Smart Loop)", false, function(state)
+UI:AddToggle(MultiGameTab, "OUT - Auto Rob (Smart Loop)", false, function(state)
     getgenv()._out_autorobok = state
     if state then
         task.spawn(function()
@@ -4358,7 +4358,7 @@ UI:AddToggle(MultiGameTab, "OUT — Auto Rob (Smart Loop)", false, function(stat
         Notify("Outside","Smart auto-rob ON",2)
     end
 end)
-UI:AddButton(MultiGameTab, "OUT — TP to Nearest Rob Point", function()
+UI:AddButton(MultiGameTab, "OUT - TP to Nearest Rob Point", function()
     local best, bestDist = nil, math.huge
     local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     if not hrp then Notify("Outside","No character",2); return end
@@ -4378,7 +4378,7 @@ UI:AddButton(MultiGameTab, "OUT — TP to Nearest Rob Point", function()
         Notify("Outside","No rob points found",2)
     end
 end)
-UI:AddToggle(MultiGameTab, "OUT — God Mode Loop", false, function(state)
+UI:AddToggle(MultiGameTab, "OUT - God Mode Loop", false, function(state)
     getgenv()._out_god = state
     if state then
         task.spawn(function()
@@ -4394,9 +4394,9 @@ UI:AddToggle(MultiGameTab, "OUT — God Mode Loop", false, function(state)
     end
 end)
 
--- ── GENERIC GAME TOOLS ──
-UI:AddSection(MultiGameTab, "🔧 Universal Tools (Any Game)")
-UI:AddButton(MultiGameTab, "🌐 Kill All (Health=0)", function()
+-- -- GENERIC GAME TOOLS --
+UI:AddSection(MultiGameTab, " Universal Tools (Any Game)")
+UI:AddButton(MultiGameTab, " Kill All (Health=0)", function()
     for _, p in pairs(Players:GetPlayers()) do
         if p ~= LocalPlayer and p.Character then
             pcall(function()
@@ -4407,7 +4407,7 @@ UI:AddButton(MultiGameTab, "🌐 Kill All (Health=0)", function()
     end
     Notify("Universal","Kill all done",3)
 end)
-UI:AddToggle(MultiGameTab, "🌐 Anti Kill (Lock Health)", false, function(state)
+UI:AddToggle(MultiGameTab, " Anti Kill (Lock Health)", false, function(state)
     if state then task.spawn(function()
         while state do
             pcall(function()
@@ -4419,7 +4419,7 @@ UI:AddToggle(MultiGameTab, "🌐 Anti Kill (Lock Health)", false, function(state
     end) end
     Notify("Anti Kill", state and "ON" or "OFF", 2)
 end)
-UI:AddButton(MultiGameTab, "🌐 Fire All Damage Remotes", function()
+UI:AddButton(MultiGameTab, " Fire All Damage Remotes", function()
     task.spawn(function()
         for _, p in pairs(Players:GetPlayers()) do
             if p == LocalPlayer then continue end
@@ -4435,7 +4435,7 @@ UI:AddButton(MultiGameTab, "🌐 Fire All Damage Remotes", function()
         Notify("Universal","All damage remotes fired",3)
     end)
 end)
-UI:AddButton(MultiGameTab, "🌐 Dump All RemoteEvents", function()
+UI:AddButton(MultiGameTab, " Dump All RemoteEvents", function()
     local list = {}
     for _, v in pairs(game:GetService("ReplicatedStorage"):GetDescendants()) do
         if v:IsA("RemoteEvent") or v:IsA("RemoteFunction") then
@@ -4445,28 +4445,28 @@ UI:AddButton(MultiGameTab, "🌐 Dump All RemoteEvents", function()
     setclipboard(table.concat(list, "\n"))
     Notify("Remote Dump", #list .. " remotes copied to clipboard", 4)
 end)
-UI:AddToggle(MultiGameTab, "🌐 Universal Speed (WS50)", false, function(state)
+UI:AddToggle(MultiGameTab, " Universal Speed (WS50)", false, function(state)
     local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
     if hum then hum.WalkSpeed = state and 50 or 16 end
     Notify("Universal Speed", state and "ON" or "OFF", 2)
 end)
-UI:AddToggle(MultiGameTab, "🌐 Universal Fly", false, function(state)
+UI:AddToggle(MultiGameTab, " Universal Fly", false, function(state)
     flyEnabled = state
     if state then setupFly() else cleanupFly() end
     Notify("Universal Fly", state and "ON" or "OFF", 2)
 end)
-UI:AddToggle(MultiGameTab, "🌐 Universal Noclip", false, function(state)
+UI:AddToggle(MultiGameTab, " Universal Noclip", false, function(state)
     setCollide(not state)
     Notify("Universal Noclip", state and "ON" or "OFF", 2)
 end)
 
--- ══════════════════════════════════════════════════════
+-- 
 -- POKE HAVEN
--- ══════════════════════════════════════════════════════
-UI:AddSection(MultiGameTab, "🎮 Poke Haven")
+-- 
+UI:AddSection(MultiGameTab, " Poke Haven")
 
 local PH_killLoop = false
-UI:AddToggle(MultiGameTab, "PH — Kill Aura Loop", false, function(state)
+UI:AddToggle(MultiGameTab, "PH - Kill Aura Loop", false, function(state)
     PH_killLoop = state
     if state then
         task.spawn(function()
@@ -4501,7 +4501,7 @@ UI:AddToggle(MultiGameTab, "PH — Kill Aura Loop", false, function(state)
     end
 end)
 
-UI:AddToggle(MultiGameTab, "PH — Speed Hack (WS60)", false, function(state)
+UI:AddToggle(MultiGameTab, "PH - Speed Hack (WS60)", false, function(state)
     local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
     if hum then hum.WalkSpeed = state and 60 or 16 end
     if state then
@@ -4515,7 +4515,7 @@ UI:AddToggle(MultiGameTab, "PH — Speed Hack (WS60)", false, function(state)
     Notify("PH Speed", state and "ON 60" or "OFF", 2)
 end)
 
-UI:AddToggle(MultiGameTab, "PH — God Mode", false, function(state)
+UI:AddToggle(MultiGameTab, "PH - God Mode", false, function(state)
     if state then
         task.spawn(function()
             while state do
@@ -4530,13 +4530,13 @@ UI:AddToggle(MultiGameTab, "PH — God Mode", false, function(state)
     Notify("PH God Mode", state and "ON" or "OFF", 2)
 end)
 
-UI:AddToggle(MultiGameTab, "PH — Fly Mode", false, function(state)
+UI:AddToggle(MultiGameTab, "PH - Fly Mode", false, function(state)
     flyEnabled = state
     if state then setupFly() else cleanupFly() end
     Notify("PH Fly", state and "ON" or "OFF", 2)
 end)
 
-UI:AddButton(MultiGameTab, "PH — Collect All Items", function()
+UI:AddButton(MultiGameTab, "PH - Collect All Items", function()
     task.spawn(function()
         local collected = 0
         for _, v in pairs(workspace:GetDescendants()) do
@@ -4552,7 +4552,7 @@ UI:AddButton(MultiGameTab, "PH — Collect All Items", function()
     end)
 end)
 
-UI:AddButton(MultiGameTab, "PH — TP To Nearest Player", function()
+UI:AddButton(MultiGameTab, "PH - TP To Nearest Player", function()
     local best, bestD = nil, math.huge
     local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     for _, p in pairs(Players:GetPlayers()) do
@@ -4571,13 +4571,13 @@ UI:AddButton(MultiGameTab, "PH — TP To Nearest Player", function()
     else Notify("PH TP", "No player found", 2) end
 end)
 
-UI:AddButton(MultiGameTab, "PH — Noclip Toggle", function()
+UI:AddButton(MultiGameTab, "PH - Noclip Toggle", function()
     setCollide(false)
     task.delay(10, function() setCollide(true) end)
     Notify("PH Noclip", "ON for 10s", 2)
 end)
 
-UI:AddButton(MultiGameTab, "PH — Dump Remotes to Clipboard", function()
+UI:AddButton(MultiGameTab, "PH - Dump Remotes to Clipboard", function()
     local list = {}
     for _, v in pairs(game:GetService("ReplicatedStorage"):GetDescendants()) do
         if v:IsA("RemoteEvent") or v:IsA("RemoteFunction") then
@@ -4588,13 +4588,13 @@ UI:AddButton(MultiGameTab, "PH — Dump Remotes to Clipboard", function()
     Notify("PH Remotes", #list .. " remotes copied", 4)
 end)
 
--- ══════════════════════════════════════════════════════
+-- 
 -- DRILL CITY CHICAGO
--- ══════════════════════════════════════════════════════
-UI:AddSection(MultiGameTab, "🏙️ Drill City Chicago")
+-- 
+UI:AddSection(MultiGameTab, " Drill City Chicago")
 
 local DC_killLoop = false
-UI:AddToggle(MultiGameTab, "DC — Kill Aura (All Players)", false, function(state)
+UI:AddToggle(MultiGameTab, "DC - Kill Aura (All Players)", false, function(state)
     DC_killLoop = state
     if state then
         task.spawn(function()
@@ -4621,11 +4621,11 @@ UI:AddToggle(MultiGameTab, "DC — Kill Aura (All Players)", false, function(sta
                 task.wait(0.1)
             end
         end)
-        Notify("Drill City", "Kill aura ON — drilling", 2)
+        Notify("Drill City", "Kill aura ON - drilling", 2)
     else Notify("Drill City", "Kill aura OFF", 2) end
 end)
 
-UI:AddToggle(MultiGameTab, "DC — Speed Drill (WS80)", false, function(state)
+UI:AddToggle(MultiGameTab, "DC - Speed Drill (WS80)", false, function(state)
     local function setSpd(s)
         pcall(function()
             local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
@@ -4642,7 +4642,7 @@ UI:AddToggle(MultiGameTab, "DC — Speed Drill (WS80)", false, function(state)
     Notify("DC Speed", state and "ON 80" or "OFF", 2)
 end)
 
-UI:AddToggle(MultiGameTab, "DC — God Mode", false, function(state)
+UI:AddToggle(MultiGameTab, "DC - God Mode", false, function(state)
     if state then
         task.spawn(function()
             while state do
@@ -4657,13 +4657,13 @@ UI:AddToggle(MultiGameTab, "DC — God Mode", false, function(state)
     Notify("DC God Mode", state and "ON" or "OFF", 2)
 end)
 
-UI:AddToggle(MultiGameTab, "DC — Fly Mode", false, function(state)
+UI:AddToggle(MultiGameTab, "DC - Fly Mode", false, function(state)
     flyEnabled = state
     if state then setupFly() else cleanupFly() end
     Notify("DC Fly", state and "ON" or "OFF", 2)
 end)
 
-UI:AddToggle(MultiGameTab, "DC — Infinite Ammo (Tool Scan)", false, function(state)
+UI:AddToggle(MultiGameTab, "DC - Infinite Ammo (Tool Scan)", false, function(state)
     if state then
         task.spawn(function()
             while state do
@@ -4688,7 +4688,7 @@ UI:AddToggle(MultiGameTab, "DC — Infinite Ammo (Tool Scan)", false, function(s
     Notify("DC Ammo", state and "Infinite ON" or "OFF", 2)
 end)
 
-UI:AddToggle(MultiGameTab, "DC — No Recoil", false, function(state)
+UI:AddToggle(MultiGameTab, "DC - No Recoil", false, function(state)
     if state then
         task.spawn(function()
             while state do
@@ -4711,7 +4711,7 @@ UI:AddToggle(MultiGameTab, "DC — No Recoil", false, function(state)
     Notify("DC Recoil", state and "OFF" or "Normal", 2)
 end)
 
-UI:AddButton(MultiGameTab, "DC — TP To Enemy", function()
+UI:AddButton(MultiGameTab, "DC - TP To Enemy", function()
     local best, bestD = nil, math.huge
     local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     for _, p in pairs(Players:GetPlayers()) do
@@ -4726,7 +4726,7 @@ UI:AddButton(MultiGameTab, "DC — TP To Enemy", function()
     else Notify("DC TP","No target",2) end
 end)
 
-UI:AddButton(MultiGameTab, "DC — Spray All Remotes", function()
+UI:AddButton(MultiGameTab, "DC - Spray All Remotes", function()
     task.spawn(function()
         local fired = 0
         for _, p in pairs(Players:GetPlayers()) do
@@ -4745,7 +4745,7 @@ UI:AddButton(MultiGameTab, "DC — Spray All Remotes", function()
     end)
 end)
 
-UI:AddButton(MultiGameTab, "DC — Auto Rob / Collect", function()
+UI:AddButton(MultiGameTab, "DC - Auto Rob / Collect", function()
     task.spawn(function()
         local n = 0
         for _, v in pairs(workspace:GetDescendants()) do
@@ -4761,7 +4761,7 @@ UI:AddButton(MultiGameTab, "DC — Auto Rob / Collect", function()
     end)
 end)
 
-UI:AddButton(MultiGameTab, "DC — Dump Remotes", function()
+UI:AddButton(MultiGameTab, "DC - Dump Remotes", function()
     local list = {}
     for _, v in pairs(game:GetService("ReplicatedStorage"):GetDescendants()) do
         if v:IsA("RemoteEvent") or v:IsA("RemoteFunction") then
@@ -4772,13 +4772,13 @@ UI:AddButton(MultiGameTab, "DC — Dump Remotes", function()
     Notify("DC Remotes", #list .. " copied to clipboard", 4)
 end)
 
--- ══════════════════════════════════════════════════════
+-- 
 -- HOOD CITY (Generic Hood Game Support)
--- ══════════════════════════════════════════════════════
-UI:AddSection(MultiGameTab, "🏘️ Hood City (Generic)")
+-- 
+UI:AddSection(MultiGameTab, " Hood City (Generic)")
 
 local HC_active = false
-UI:AddToggle(MultiGameTab, "HC — Universal Kill Aura", false, function(state)
+UI:AddToggle(MultiGameTab, "HC - Universal Kill Aura", false, function(state)
     HC_active = state
     if state then
         task.spawn(function()
@@ -4806,7 +4806,7 @@ UI:AddToggle(MultiGameTab, "HC — Universal Kill Aura", false, function(state)
     else Notify("Hood City", "OFF", 2) end
 end)
 
-UI:AddToggle(MultiGameTab, "HC — Max Speed + Jump", false, function(state)
+UI:AddToggle(MultiGameTab, "HC - Max Speed + Jump", false, function(state)
     local function apply()
         pcall(function()
             local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
@@ -4823,7 +4823,7 @@ UI:AddToggle(MultiGameTab, "HC — Max Speed + Jump", false, function(state)
     Notify("HC Speed/Jump", state and "MAX" or "Normal", 2)
 end)
 
-UI:AddToggle(MultiGameTab, "HC — God Mode (Health Lock)", false, function(state)
+UI:AddToggle(MultiGameTab, "HC - God Mode (Health Lock)", false, function(state)
     if state then task.spawn(function()
         while state do
             pcall(function()
@@ -4836,13 +4836,13 @@ UI:AddToggle(MultiGameTab, "HC — God Mode (Health Lock)", false, function(stat
     Notify("HC God Mode", state and "ON" or "OFF", 2)
 end)
 
-UI:AddToggle(MultiGameTab, "HC — Fly", false, function(state)
+UI:AddToggle(MultiGameTab, "HC - Fly", false, function(state)
     flyEnabled = state
     if state then setupFly() else cleanupFly() end
     Notify("HC Fly", state and "ON" or "OFF", 2)
 end)
 
-UI:AddToggle(MultiGameTab, "HC — Noclip", false, function(state)
+UI:AddToggle(MultiGameTab, "HC - Noclip", false, function(state)
     setCollide(not state)
     if state then
         local c; c = LocalPlayer.CharacterAdded:Connect(function()
@@ -4853,7 +4853,7 @@ UI:AddToggle(MultiGameTab, "HC — Noclip", false, function(state)
     Notify("HC Noclip", state and "ON" or "OFF", 2)
 end)
 
-UI:AddButton(MultiGameTab, "HC — TP To Nearest Enemy", function()
+UI:AddButton(MultiGameTab, "HC - TP To Nearest Enemy", function()
     local best, bestD = nil, math.huge
     local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     for _, p in pairs(Players:GetPlayers()) do
@@ -4868,7 +4868,7 @@ UI:AddButton(MultiGameTab, "HC — TP To Nearest Enemy", function()
     else Notify("HC TP","No target",2) end
 end)
 
-UI:AddButton(MultiGameTab, "HC — TP All Players To Me", function()
+UI:AddButton(MultiGameTab, "HC - TP All Players To Me", function()
     local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     if not h then Notify("HC","No character",2); return end
     local brought = 0
@@ -4884,7 +4884,7 @@ UI:AddButton(MultiGameTab, "HC — TP All Players To Me", function()
     Notify("HC Bring", brought .. " players brought", 2)
 end)
 
-UI:AddButton(MultiGameTab, "HC — Mass Kill Instant", function()
+UI:AddButton(MultiGameTab, "HC - Mass Kill Instant", function()
     task.spawn(function()
         for _, p in pairs(Players:GetPlayers()) do
             if p ~= LocalPlayer and p.Character then
@@ -4898,7 +4898,7 @@ UI:AddButton(MultiGameTab, "HC — Mass Kill Instant", function()
     end)
 end)
 
-UI:AddButton(MultiGameTab, "HC — Auto Collect All Money", function()
+UI:AddButton(MultiGameTab, "HC - Auto Collect All Money", function()
     task.spawn(function()
         local n = 0
         for _, v in pairs(workspace:GetDescendants()) do
@@ -4921,13 +4921,13 @@ UI:AddButton(MultiGameTab, "HC — Auto Collect All Money", function()
     end)
 end)
 
--- ══════════════════════════════════════════════════════
+-- 
 -- CHICAGO STREET LIFE (Generic Chicago Hood Game)
--- ══════════════════════════════════════════════════════
-UI:AddSection(MultiGameTab, "🌆 Chicago Street Life")
+-- 
+UI:AddSection(MultiGameTab, " Chicago Street Life")
 
 local CSL_killActive = false
-UI:AddToggle(MultiGameTab, "CSL — Kill Loop", false, function(state)
+UI:AddToggle(MultiGameTab, "CSL - Kill Loop", false, function(state)
     CSL_killActive = state
     if state then
         task.spawn(function()
@@ -4955,7 +4955,7 @@ UI:AddToggle(MultiGameTab, "CSL — Kill Loop", false, function(state)
     else Notify("Chicago", "OFF", 2) end
 end)
 
-UI:AddToggle(MultiGameTab, "CSL — Street Speed (WS70)", false, function(state)
+UI:AddToggle(MultiGameTab, "CSL - Street Speed (WS70)", false, function(state)
     pcall(function()
         local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
         if hum then hum.WalkSpeed = state and 70 or 16 end
@@ -4963,7 +4963,7 @@ UI:AddToggle(MultiGameTab, "CSL — Street Speed (WS70)", false, function(state)
     Notify("CSL Speed", state and "ON 70" or "OFF", 2)
 end)
 
-UI:AddToggle(MultiGameTab, "CSL — Infinite Health", false, function(state)
+UI:AddToggle(MultiGameTab, "CSL - Infinite Health", false, function(state)
     if state then task.spawn(function()
         while state do
             pcall(function()
@@ -4976,7 +4976,7 @@ UI:AddToggle(MultiGameTab, "CSL — Infinite Health", false, function(state)
     Notify("CSL Health", state and "ON" or "OFF", 2)
 end)
 
-UI:AddButton(MultiGameTab, "CSL — Stick Up All Players", function()
+UI:AddButton(MultiGameTab, "CSL - Stick Up All Players", function()
     local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     if not h then return end
     task.spawn(function()
@@ -4997,7 +4997,7 @@ UI:AddButton(MultiGameTab, "CSL — Stick Up All Players", function()
     end)
 end)
 
-UI:AddButton(MultiGameTab, "CSL — Escape Police (WS+Fly)", function()
+UI:AddButton(MultiGameTab, "CSL - Escape Police (WS+Fly)", function()
     pcall(function()
         local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
         if hum then hum.WalkSpeed = 100 end
@@ -5014,13 +5014,13 @@ UI:AddButton(MultiGameTab, "CSL — Escape Police (WS+Fly)", function()
     Notify("CSL Escape","Fly + WS100 for 15s",3)
 end)
 
--- ══════════════════════════════════════════════════════
+-- 
 -- THE STREETS (Roblox hood game)
--- ══════════════════════════════════════════════════════
-UI:AddSection(MultiGameTab, "🛣️ The Streets")
+-- 
+UI:AddSection(MultiGameTab, " The Streets")
 
 local TS_active = false
-UI:AddToggle(MultiGameTab, "TS — Kill Aura", false, function(state)
+UI:AddToggle(MultiGameTab, "TS - Kill Aura", false, function(state)
     TS_active = state
     if state then
         task.spawn(function()
@@ -5048,7 +5048,7 @@ UI:AddToggle(MultiGameTab, "TS — Kill Aura", false, function(state)
     else Notify("The Streets", "OFF", 2) end
 end)
 
-UI:AddToggle(MultiGameTab, "TS — Infinite Health", false, function(state)
+UI:AddToggle(MultiGameTab, "TS - Infinite Health", false, function(state)
     if state then task.spawn(function()
         while state do
             pcall(function()
@@ -5061,7 +5061,7 @@ UI:AddToggle(MultiGameTab, "TS — Infinite Health", false, function(state)
     Notify("TS Health", state and "ON" or "OFF", 2)
 end)
 
-UI:AddToggle(MultiGameTab, "TS — Speed (WS60)", false, function(state)
+UI:AddToggle(MultiGameTab, "TS - Speed (WS60)", false, function(state)
     pcall(function()
         local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
         if hum then hum.WalkSpeed = state and 60 or 16 end
@@ -5069,7 +5069,7 @@ UI:AddToggle(MultiGameTab, "TS — Speed (WS60)", false, function(state)
     Notify("TS Speed", state and "ON" or "OFF", 2)
 end)
 
-UI:AddButton(MultiGameTab, "TS — Mass Kill All", function()
+UI:AddButton(MultiGameTab, "TS - Mass Kill All", function()
     task.spawn(function()
         for _, p in pairs(Players:GetPlayers()) do
             if p ~= LocalPlayer and p.Character then
@@ -5083,7 +5083,7 @@ UI:AddButton(MultiGameTab, "TS — Mass Kill All", function()
     end)
 end)
 
-UI:AddButton(MultiGameTab, "TS — Loot Everything", function()
+UI:AddButton(MultiGameTab, "TS - Loot Everything", function()
     task.spawn(function()
         local n = 0
         for _, v in pairs(workspace:GetDescendants()) do
@@ -5096,13 +5096,13 @@ UI:AddButton(MultiGameTab, "TS — Loot Everything", function()
     end)
 end)
 
--- ══════════════════════════════════════════════════════
+-- 
 -- BROOKLYN BEEF
--- ══════════════════════════════════════════════════════
-UI:AddSection(MultiGameTab, "🌉 Brooklyn Beef")
+-- 
+UI:AddSection(MultiGameTab, " Brooklyn Beef")
 
 local BB_active = false
-UI:AddToggle(MultiGameTab, "BB — Kill Aura", false, function(state)
+UI:AddToggle(MultiGameTab, "BB - Kill Aura", false, function(state)
     BB_active = state
     if state then
         task.spawn(function()
@@ -5122,7 +5122,7 @@ UI:AddToggle(MultiGameTab, "BB — Kill Aura", false, function(state)
     else Notify("Brooklyn Beef", "OFF", 2) end
 end)
 
-UI:AddToggle(MultiGameTab, "BB — God + Speed Combo", false, function(state)
+UI:AddToggle(MultiGameTab, "BB - God + Speed Combo", false, function(state)
     if state then
         task.spawn(function()
             while state do
@@ -5142,7 +5142,7 @@ UI:AddToggle(MultiGameTab, "BB — God + Speed Combo", false, function(state)
     Notify("BB God+Speed", state and "ON" or "OFF", 2)
 end)
 
-UI:AddButton(MultiGameTab, "BB — TP Behind Closest", function()
+UI:AddButton(MultiGameTab, "BB - TP Behind Closest", function()
     local best, bestD = nil, math.huge
     local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     for _, p in pairs(Players:GetPlayers()) do
@@ -5157,13 +5157,13 @@ UI:AddButton(MultiGameTab, "BB — TP Behind Closest", function()
     else Notify("BB","No target",2) end
 end)
 
--- ══════════════════════════════════════════════════════
+-- 
 -- COMPTON LIFE / SOUTH CENTRAL (Generic)
--- ══════════════════════════════════════════════════════
-UI:AddSection(MultiGameTab, "☀️ Compton Life / South Central")
+-- 
+UI:AddSection(MultiGameTab, " Compton Life / South Central")
 
 local CL_active = false
-UI:AddToggle(MultiGameTab, "CL — Kill Everyone Loop", false, function(state)
+UI:AddToggle(MultiGameTab, "CL - Kill Everyone Loop", false, function(state)
     CL_active = state
     if state then
         task.spawn(function()
@@ -5191,7 +5191,7 @@ UI:AddToggle(MultiGameTab, "CL — Kill Everyone Loop", false, function(state)
     else Notify("Compton Life", "OFF", 2) end
 end)
 
-UI:AddToggle(MultiGameTab, "CL — God + Max Speed", false, function(state)
+UI:AddToggle(MultiGameTab, "CL - God + Max Speed", false, function(state)
     if state then
         task.spawn(function()
             while state do
@@ -5211,7 +5211,7 @@ UI:AddToggle(MultiGameTab, "CL — God + Max Speed", false, function(state)
     Notify("CL God+Speed", state and "ON 90" or "OFF", 2)
 end)
 
-UI:AddButton(MultiGameTab, "CL — Drive-By All Players", function()
+UI:AddButton(MultiGameTab, "CL - Drive-By All Players", function()
     local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     if not h then return end
     task.spawn(function()
@@ -5233,10 +5233,10 @@ UI:AddButton(MultiGameTab, "CL — Drive-By All Players", function()
     end)
 end)
 
--- ══════════════════════════════════════════════════════
+-- 
 -- RITUAL SACRIFICE (Multi-Game)
--- ══════════════════════════════════════════════════════
-UI:AddSection(MultiGameTab, "🕯️ Ritual Sacrifice")
+-- 
+UI:AddSection(MultiGameTab, " Ritual Sacrifice")
 
 local ritualTarget = nil
 local _ritualTargetNames = {}
@@ -5245,19 +5245,19 @@ for _, p in pairs(Players:GetPlayers()) do
 end
 if #_ritualTargetNames == 0 then _ritualTargetNames = {"(none)"} end
 
-UI:AddDropdown(MultiGameTab, "🎯 Ritual Target", _ritualTargetNames, _ritualTargetNames[1], function(name)
+UI:AddDropdown(MultiGameTab, "[AIM] Ritual Target", _ritualTargetNames, _ritualTargetNames[1], function(name)
     ritualTarget = Players:FindFirstChild(name)
 end)
 
-UI:AddButton(MultiGameTab, "🔄 Refresh Target List", function()
+UI:AddButton(MultiGameTab, "[~] Refresh Target List", function()
     _ritualTargetNames = {}
     for _, p in pairs(Players:GetPlayers()) do
         if p ~= LocalPlayer then table.insert(_ritualTargetNames, p.Name) end
     end
-    Notify("Ritual","Target list refreshed — re-select",2)
+    Notify("Ritual","Target list refreshed - re-select",2)
 end)
 
-UI:AddButton(MultiGameTab, "🕯️ Perform Ritual Sacrifice", function()
+UI:AddButton(MultiGameTab, " Perform Ritual Sacrifice", function()
     task.spawn(function()
         local target = ritualTarget
         if not target or not target.Character then
@@ -5279,7 +5279,7 @@ UI:AddButton(MultiGameTab, "🕯️ Perform Ritual Sacrifice", function()
         end
 
         if #candlePrompts == 0 then
-            Notify("Ritual","No candle prompts found — trying generic sacrifice",2)
+            Notify("Ritual","No candle prompts found - trying generic sacrifice",2)
             -- fallback: bring target to self and kill via remotes
             local selfHRP = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
             if selfHRP then
@@ -5296,7 +5296,7 @@ UI:AddButton(MultiGameTab, "🕯️ Perform Ritual Sacrifice", function()
                     end
                 end
             end
-            Notify("Ritual Sacrifice","⚰️ Done (generic method)",3)
+            Notify("Ritual Sacrifice"," Done (generic method)",3)
             return
         end
 
@@ -5354,13 +5354,13 @@ UI:AddButton(MultiGameTab, "🕯️ Perform Ritual Sacrifice", function()
             end
         end
 
-        Notify("🕯️ Ritual Complete", lit.." candles lit — "..(target.Name).." sacrificed", 5)
+        Notify(" Ritual Complete", lit.." candles lit - "..(target.Name).." sacrificed", 5)
     end)
 end)
 
--- ══════════════════════════════════════════════════════
--- HOOD GAME MODES V5 — 15 New Modes
--- ══════════════════════════════════════════════════════
+-- 
+-- HOOD GAME MODES V5 - 15 New Modes
+-- 
 
 function MODE_MurderBlock()
     GM.mode = "MurderBlock"
@@ -5373,9 +5373,9 @@ function MODE_MurderBlock()
         end
     end
     local kills=0; local blocksCleaned=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🔪 MURDER THE BLOCK")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" MURDER THE BLOCK")
     GM_PrepGun(); _G.respawn=true
-    Notify("🔪 Murder The Block","Run the whole block. No survivors.",4)
+    Notify(" Murder The Block","Run the whole block. No survivors.",4)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _,p in pairs(Players:GetPlayers()) do
@@ -5391,7 +5391,7 @@ function MODE_MurderBlock()
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🔪 Block cleared\n💀 Kills: %d\n♻️ Respawn: ON",kills)
+            scoreLbl.Text=string.format(" Block cleared\n Kills: %d\n Respawn: ON",kills)
         end
     end)
 end
@@ -5403,8 +5403,8 @@ function MODE_ShotCaller()
     for i=#queue,2,-1 do local j=math.random(i); queue[i],queue[j]=queue[j],queue[i] end
     local qIdx=1; local calls=0; local callTimer=0
     local curCall=queue[qIdx] or ""; qIdx+=1
-    Notify("📢 Shot Caller","Calling shots: "..curCall,3)
-    local _, timerLbl, scoreLbl = GM_MakeHUD("📢 SHOT CALLER")
+    Notify(" Shot Caller","Calling shots: "..curCall,3)
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" SHOT CALLER")
     GM_PrepGun()
     local loop=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
@@ -5413,7 +5413,7 @@ function MODE_ShotCaller()
             callTimer=0
             if qIdx>#queue then qIdx=1 end
             curCall=queue[qIdx] or ""; qIdx+=1
-            Notify("📢 New Call",curCall,2)
+            Notify(" New Call",curCall,2)
         end
         local t=curCall and Players:FindFirstChild(curCall)
         if t and t.Character then
@@ -5427,7 +5427,7 @@ function MODE_ShotCaller()
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("📢 Target: %s\n✅ Calls: %d\n🗡️ Kills: %d",curCall,calls,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format(" Target: %s\n[OK] Calls: %d\n Kills: %d",curCall,calls,GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
@@ -5438,13 +5438,13 @@ function MODE_GraveShift()
     setCollide(false); AimbotEnabled=true; AimbotFOV=360; AB_Start()
     _G.respawn=true
     local kills=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🌙 GRAVE SHIFT")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" GRAVE SHIFT")
     GM_PrepGun()
     pcall(function()
         local hum=LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
         if hum then hum.WalkSpeed=50;hum.MaxHealth=math.huge;hum.Health=math.huge end
     end)
-    Notify("🌙 Grave Shift","Noclip. Aimbot. God. The whole shift.",4)
+    Notify(" Grave Shift","Noclip. Aimbot. God. The whole shift.",4)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         setCollide(false)
@@ -5467,7 +5467,7 @@ function MODE_GraveShift()
     table.insert(GM.conn,sw)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🌙 Night ops\n👻 Noclip:ON\n🤖 Aimbot:ON\n💀 %d",kills)
+            scoreLbl.Text=string.format(" Night ops\n Noclip:ON\n Aimbot:ON\n %d",kills)
         end
     end)
 end
@@ -5486,9 +5486,9 @@ function MODE_BlockAnnihilator()
     end
     task.wait(0.3)
     local kills=0; local wave=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("💥 BLOCK ANNIHILATOR")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" BLOCK ANNIHILATOR")
     GM_PrepGun(); _G.respawn=true
-    Notify("💥 Block Annihilator","Everyone brought. Begin.",3)
+    Notify(" Block Annihilator","Everyone brought. Begin.",3)
     local bringTimer=0
     local loop=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
@@ -5510,7 +5510,7 @@ function MODE_BlockAnnihilator()
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("💥 Wave: %d\n💀 Kills: %d\n♻️ Respawn: ON",wave,kills)
+            scoreLbl.Text=string.format(" Wave: %d\n Kills: %d\n Respawn: ON",wave,kills)
         end
     end)
 end
@@ -5524,9 +5524,9 @@ function MODE_KingPinRun()
     end)
     _G.respawn=true; getgenv().auraenabled=true
     local kills=0; local startTime=tick()
-    local _, timerLbl, scoreLbl = GM_MakeHUD("👑 KING PIN RUN")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" KING PIN RUN")
     GM_PrepGun()
-    Notify("👑 King Pin Run","You run this. Everyone else folds.",4)
+    Notify(" King Pin Run","You run this. Everyone else folds.",4)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         pcall(function()
@@ -5549,7 +5549,7 @@ function MODE_KingPinRun()
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
             local elapsed=math.floor(tick()-startTime)
-            scoreLbl.Text=string.format("👑 KingPin run\n⏱ Time: %ds\n💀 Kills: %d\n👟 WS: 80",elapsed,kills)
+            scoreLbl.Text=string.format(" KingPin run\n Time: %ds\n Kills: %d\n WS: 80",elapsed,kills)
         end
     end)
 end
@@ -5558,9 +5558,9 @@ function MODE_AllEyesOnMe()
     GM.mode = "AllEyesOnMe"
     -- Bring every player toward you every 3s, kill them all
     local kills=0; local bringTimer=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("👁️ ALL EYES ON ME")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" ALL EYES ON ME")
     GM_PrepGun()
-    Notify("👁️ All Eyes On Me","They all come to you. Stack the bodies.",4)
+    Notify(" All Eyes On Me","They all come to you. Stack the bodies.",4)
     local loop=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         bringTimer+=dt
@@ -5582,18 +5582,18 @@ function MODE_AllEyesOnMe()
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("👁️ All Eyes\n⏳ Bring: %.0fs\n💀 Kills: %d",math.max(0,3-bringTimer),kills)
+            scoreLbl.Text=string.format(" All Eyes\n Bring: %.0fs\n Kills: %d",math.max(0,3-bringTimer),kills)
         end
     end)
 end
 
 function MODE_OutsideOpps()
     GM.mode = "OutsideOpps"
-    -- Kill anyone who isn't near a structure — hunt in the open
+    -- Kill anyone who isn't near a structure - hunt in the open
     local kills=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🌳 OUTSIDE OPPS")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" OUTSIDE OPPS")
     GM_PrepGun()
-    Notify("🌳 Outside Opps","Hunt anyone caught outside. No cover saves them.",4)
+    Notify(" Outside Opps","Hunt anyone caught outside. No cover saves them.",4)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _,p in pairs(Players:GetPlayers()) do
@@ -5602,7 +5602,7 @@ function MODE_OutsideOpps()
                 local hum=p.Character:FindFirstChildOfClass("Humanoid")
                 local h=LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
                 if hum and hum.Health>0 and th and h then
-                    -- check if player is "outside" — low Y or far from known buildings
+                    -- check if player is "outside" - low Y or far from known buildings
                     local isOutside=th.Position.Y < 300 -- crude outdoor check
                     if isOutside and (h.Position-th.Position).Magnitude<120 then
                         pcall(function() KillGunMod(p,"Head",math.huge); kills+=1; GM_KillTick(LocalPlayer.Name) end)
@@ -5613,19 +5613,19 @@ function MODE_OutsideOpps()
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🌳 Outside Opps\n🗡️ Kills: %d",kills)
+            scoreLbl.Text=string.format(" Outside Opps\n Kills: %d",kills)
         end
     end)
 end
 
 function MODE_NightShift()
     GM.mode = "NightShift"
-    -- Silent movement + noclip + kill aura — stealth assassin mode
+    -- Silent movement + noclip + kill aura - stealth assassin mode
     setCollide(false)
     local kills=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🌑 NIGHT SHIFT")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" NIGHT SHIFT")
     GM_PrepGun()
-    Notify("🌑 Night Shift","Silent. Noclip. Ghost through the map. Leave no witnesses.",4)
+    Notify(" Night Shift","Silent. Noclip. Ghost through the map. Leave no witnesses.",4)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         setCollide(false)
@@ -5635,7 +5635,7 @@ function MODE_NightShift()
                 local th=p.Character:FindFirstChild("HumanoidRootPart")
                 local h=LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
                 if hum and hum.Health>0 and th and h and (h.Position-th.Position).Magnitude<40 then
-                    pcall(function() wsSlimeKill(p); kills+=1; GM_KillTick(LocalPlayer.Name); Notify("🌑 Silenced",p.Name,1) end)
+                    pcall(function() wsSlimeKill(p); kills+=1; GM_KillTick(LocalPlayer.Name); Notify(" Silenced",p.Name,1) end)
                 end
             end
         end
@@ -5644,7 +5644,7 @@ function MODE_NightShift()
     table.insert(GM.conn,sw)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🌑 Night Shift\n👻 Noclip:ON\n🗡️ Silenced:%d",kills)
+            scoreLbl.Text=string.format(" Night Shift\n Noclip:ON\n Silenced:%d",kills)
         end
     end)
 end
@@ -5657,23 +5657,23 @@ function MODE_StreetRoulette()
         local all=GM_GetAll(true)
         if #all>0 then
             marked=all[math.random(#all)].Name
-            Notify("🎰 Roulette","MARKED: "..marked.." — first kill gets 5pts!",4)
+            Notify(" Roulette","MARKED: "..marked.." - first kill gets 5pts!",4)
         end
     end
     pickMarked()
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🎰 STREET ROULETTE")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" STREET ROULETTE")
     GM_PrepGun()
     local loop=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         rouletteTimer+=dt
-        timerLbl.Text=string.format("🎰 Mark: %.0fs — %s",math.max(0,rouletteMax-rouletteTimer),marked or "?")
+        timerLbl.Text=string.format(" Mark: %.0fs - %s",math.max(0,rouletteMax-rouletteTimer),marked or "?")
         if rouletteTimer>=rouletteMax then rouletteTimer=0; rounds+=1; pickMarked() end
         if marked then
             local t=Players:FindFirstChild(marked)
             if t and t.Character then
                 if GM_KillNear(t,300) then
                     GM_KillTick(LocalPlayer.Name,5)
-                    Notify("🎰 FIRST KILL!","Got "..marked.." — 5pts!",3)
+                    Notify(" FIRST KILL!","Got "..marked.." - 5pts!",3)
                     rouletteTimer=rouletteMax; rounds+=1; task.wait(0.5); pickMarked()
                 end
             else
@@ -5690,7 +5690,7 @@ function MODE_StreetRoulette()
     local sc=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🎰 Rounds: %d\n🗡️ Kills: %d\n⭐ Marked pts×5",rounds,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format(" Rounds: %d\n Kills: %d\n Marked pts5",rounds,GM.kills[LocalPlayer.Name] or 0)
         end
     end); table.insert(GM.conn,sc)
 end
@@ -5703,13 +5703,13 @@ function MODE_Blackout()
     setCollide(false)
     for i=1,5 do pcall(function() ReplicatedStorage.CallPolice:FireServer() end); task.wait(0.03) end
     local kills=0; local blackoutTime=90; local btLeft=90
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🌑 BLACKOUT")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" BLACKOUT")
     GM_PrepGun()
     pcall(function()
         local hum=LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
         if hum then hum.WalkSpeed=60;hum.MaxHealth=math.huge;hum.Health=math.huge end
     end)
-    Notify("🌑 BLACKOUT","90 seconds. Everything on. No mercy.",5)
+    Notify(" BLACKOUT","90 seconds. Everything on. No mercy.",5)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         setCollide(false)
@@ -5732,9 +5732,9 @@ function MODE_Blackout()
     local tConn=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         btLeft-=dt
-        if timerLbl and timerLbl.Parent then timerLbl.Text=string.format("🌑 BLACKOUT: %.0fs",math.max(0,btLeft)) end
+        if timerLbl and timerLbl.Parent then timerLbl.Text=string.format(" BLACKOUT: %.0fs",math.max(0,btLeft)) end
         if btLeft<=0 then
-            Notify("🌅 Blackout Over","Lights back on.",4); GM_Stop()
+            Notify(" Blackout Over","Lights back on.",4); GM_Stop()
         end
     end); table.insert(GM.conn,tConn)
     local sw=RunService.Heartbeat:Connect(function()
@@ -5746,7 +5746,7 @@ function MODE_Blackout()
     local sc=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🌑 ALL SYSTEMS ON\n💀 Bodies: %d\n🤖 Aimbot:ON\n👻 Noclip:ON",kills)
+            scoreLbl.Text=string.format(" ALL SYSTEMS ON\n Bodies: %d\n Aimbot:ON\n Noclip:ON",kills)
         end
     end); table.insert(GM.conn,sc)
 end
@@ -5760,10 +5760,10 @@ function MODE_GunShop()
         local gun=gunList[math.min(gIdx,#gunList)]; gIdx+=1
         pcall(function() ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer(gun) end)
         task.wait(0.3); GM_PrepGun()
-        Notify("🛒 Gun Shop","Equip: "..gun.." — kill "..needed,2)
+        Notify(" Gun Shop","Equip: "..gun.." - kill "..needed,2)
     end
     nextGun()
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🛒 GUN SHOP")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" GUN SHOP")
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _,p in pairs(Players:GetPlayers()) do
@@ -5772,7 +5772,7 @@ function MODE_GunShop()
                 if killsThisGun>=needed then
                     killsThisGun=0; needed+=1
                     if gIdx>#gunList then
-                        Notify("🛒 Done!","All guns purchased and cleared!",5); GM_Stop(); return
+                        Notify(" Done!","All guns purchased and cleared!",5); GM_Stop(); return
                     end
                     task.spawn(nextGun)
                 end
@@ -5781,7 +5781,7 @@ function MODE_GunShop()
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🛒 Gun %d/%d\n✅ %d/%d kills\n🗡️ Total: %d",
+            scoreLbl.Text=string.format(" Gun %d/%d\n[OK] %d/%d kills\n Total: %d",
                 math.min(gIdx-1,#gunList),#gunList,killsThisGun,needed,totalKills)
         end
     end)
@@ -5792,15 +5792,15 @@ function MODE_SurvivalArena2()
     -- Enhanced survival: waves spawn near, god mode off (fair survival)
     _G.respawn=false
     local kills=0; local wave=0; local waveSize=0; local betweenWave=5; local bwTimer=0; local waveActive=false
-    local _, timerLbl, scoreLbl = GM_MakeHUD("⚔️ SURVIVAL ARENA II")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" SURVIVAL ARENA II")
     GM_PrepGun()
-    Notify("⚔️ Survival Arena II","Fair survival. No god mode. Survive.",4)
+    Notify(" Survival Arena II","Fair survival. No god mode. Survive.",4)
     local loop=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         bwTimer+=dt
         if not waveActive and bwTimer>=betweenWave then
             waveActive=true; bwTimer=0; wave+=1; waveSize=#Players:GetPlayers()-1
-            Notify("🌊 Wave "..wave,"Enemies incoming!",2)
+            Notify(" Wave "..wave,"Enemies incoming!",2)
             -- Bring all players close
             local h=LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
             for _,p in pairs(Players:GetPlayers()) do
@@ -5821,44 +5821,44 @@ function MODE_SurvivalArena2()
             end
             if aliveEnemies==0 and waveActive then
                 waveActive=false; bwTimer=0
-                Notify("✅ Wave "..wave.." done","Catch your breath...",2)
+                Notify("[OK] Wave "..wave.." done","Catch your breath...",2)
             end
         end
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
             local c=0; for _,p in pairs(Players:GetPlayers()) do if p~=LocalPlayer and p.Character then local h2=p.Character:FindFirstChildOfClass("Humanoid"); if h2 and h2.Health>0 then c+=1 end end end
-            scoreLbl.Text=string.format("⚔️ Wave: %d\n👥 Enemies: %d\n%s\n🗡️ Kills: %d",
-                wave,c,waveActive and "⚔️ WAVE ACTIVE" or string.format("⏳ Next: %.0fs",math.max(0,betweenWave-bwTimer)),kills)
+            scoreLbl.Text=string.format(" Wave: %d\n Enemies: %d\n%s\n Kills: %d",
+                wave,c,waveActive and " WAVE ACTIVE" or string.format(" Next: %.0fs",math.max(0,betweenWave-bwTimer)),kills)
         end
     end)
 end
 
 function MODE_OperationClean()
     GM.mode = "OpClean"
-    -- Eliminate EVERY player in the server exactly once — no repeats
+    -- Eliminate EVERY player in the server exactly once - no repeats
     local targets={}; local done={}
     for _,p in pairs(Players:GetPlayers()) do if p~=LocalPlayer then table.insert(targets,p.Name) end end
     for i=#targets,2,-1 do local j=math.random(i); targets[i],targets[j]=targets[j],targets[i] end
     local tIdx=1; local cleaned=0; local opTimer=0
     local curTarget=targets[tIdx]; tIdx+=1
-    Notify("🧹 Op Clean","First target: "..tostring(curTarget),3)
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🧹 OPERATION CLEAN")
+    Notify(" Op Clean","First target: "..tostring(curTarget),3)
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" OPERATION CLEAN")
     GM_PrepGun()
     local loop=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         opTimer+=dt
-        timerLbl.Text=string.format("🧹 Target: %s — %.0fs",tostring(curTarget),opTimer)
+        timerLbl.Text=string.format(" Target: %s - %.0fs",tostring(curTarget),opTimer)
         if tIdx>#targets+1 then
-            Notify("🧹 Op Complete","Server cleaned. "..cleaned.." eliminated.",5); GM_Stop(); return
+            Notify(" Op Complete","Server cleaned. "..cleaned.." eliminated.",5); GM_Stop(); return
         end
         local t=curTarget and Players:FindFirstChild(curTarget)
         if t and t.Character and not done[curTarget] then
             if GM_KillNear(t,300) then
                 done[curTarget]=true; cleaned+=1; GM_KillTick(LocalPlayer.Name,2)
-                Notify("🧹 Cleaned",curTarget.." done.",2)
+                Notify(" Cleaned",curTarget.." done.",2)
                 if tIdx<=#targets then curTarget=targets[tIdx]; tIdx+=1
-                    opTimer=0; Notify("🧹 Next",curTarget,2)
+                    opTimer=0; Notify(" Next",curTarget,2)
                 else curTarget=nil end
             end
         elseif not t then
@@ -5871,17 +5871,17 @@ function MODE_OperationClean()
     local sc=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🧹 Cleaned: %d/%d\n🗡️ Kills: %d",cleaned,#targets,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format(" Cleaned: %d/%d\n Kills: %d",cleaned,#targets,GM.kills[LocalPlayer.Name] or 0)
         end
     end); table.insert(GM.conn,sc)
 end
 
--- ══════════════════════════════════════════════════════
--- WEAPONS TAB — enhanced gun management
--- ══════════════════════════════════════════════════════
-local WeaponsTab = UI:AddTab("🔫 Weapons", "💣", 12)
+-- 
+-- WEAPONS TAB - enhanced gun management
+-- 
+local WeaponsTab = UI:AddTab(" Weapons", "", 12)
 
-UI:AddSection(WeaponsTab, "🔫 Gun Modifiers")
+UI:AddSection(WeaponsTab, " Gun Modifiers")
 UI:AddToggle(WeaponsTab, "Infinite Ammo", false, function(state)
     if state then task.spawn(function()
         while state do
@@ -5945,7 +5945,7 @@ UI:AddSlider(WeaponsTab, "Walk Speed While Shooting", 0, 60, 16, function(val)
     end)
 end)
 
-UI:AddSection(WeaponsTab, "🏪 Quick Buy (Bronx)")
+UI:AddSection(WeaponsTab, " Quick Buy (Bronx)")
 local bronxGuns = {"Draco","Glock17","ARPistol","Glock22","SpringField XD","HPBrowning Ext","ClearMagDrac","223Tan","Mac10","AK47","M4A1"}
 UI:AddDropdown(WeaponsTab, "Quick Buy Gun", bronxGuns, bronxGuns[1], function(opt)
     task.spawn(function()
@@ -5955,7 +5955,7 @@ UI:AddDropdown(WeaponsTab, "Quick Buy Gun", bronxGuns, bronxGuns[1], function(op
         Notify("Bought", opt, 2)
     end)
 end)
-UI:AddButton(WeaponsTab, "🔫 Buy + Equip + Max Ammo", function()
+UI:AddButton(WeaponsTab, " Buy + Equip + Max Ammo", function()
     task.spawn(function()
         checkgun()
         task.wait(0.2)
@@ -5963,7 +5963,7 @@ UI:AddButton(WeaponsTab, "🔫 Buy + Equip + Max Ammo", function()
         Notify("Weapons","Gun maxed: inf ammo, no recoil, one shot, full auto",3)
     end)
 end)
-UI:AddButton(WeaponsTab, "⚡ God Gun (All Modifiers)", function()
+UI:AddButton(WeaponsTab, "* God Gun (All Modifiers)", function()
     task.spawn(function()
         checkgun(); task.wait(0.2)
         pcall(function()
@@ -5979,11 +5979,11 @@ UI:AddButton(WeaponsTab, "⚡ God Gun (All Modifiers)", function()
                 s.PenetrateWalls=true; s.WalkSpeedWhileShooting=16
             end
         end)
-        Notify("⚡ GOD GUN","All weapon modifiers applied",3)
+        Notify("* GOD GUN","All weapon modifiers applied",3)
     end)
 end)
 
-UI:AddSection(WeaponsTab, "💊 Ammo Types (Bronx)")
+UI:AddSection(WeaponsTab, "[PILL] Ammo Types (Bronx)")
 local bronxAmmo = {"7.62","9mm","5.56","12 Gauge","45 ACP"}
 for _, ammoType in ipairs(bronxAmmo) do
     UI:AddButton(WeaponsTab, "Buy " .. ammoType, function()
@@ -5992,10 +5992,10 @@ for _, ammoType in ipairs(bronxAmmo) do
     end)
 end
 
--- ══════════════════════════════════════════════════════
--- HOOD & SHOOTING PACK V4 — 15 New Game Modes
+-- 
+-- HOOD & SHOOTING PACK V4 - 15 New Game Modes
 -- (defined here, registered in modeList below)
--- ══════════════════════════════════════════════════════
+-- 
 function MODE_AimbotDuel()
     GM.mode = "AimbotDuel"
     if not SelectedPlayer then Notify("Aimbot Duel","Select a player first",3); GM_Stop(); return end
@@ -6003,8 +6003,8 @@ function MODE_AimbotDuel()
     if not target then Notify("Aimbot Duel","Player not found",2); GM_Stop(); return end
     AimbotEnabled = true; AB_Start()
     local myKills = 0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🎯 AIMBOT DUEL")
-    Notify("🎯 Aimbot Duel","1v1 vs "..SelectedPlayer.." — aimbot active",4)
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[AIM] AIMBOT DUEL")
+    Notify("[AIM] Aimbot Duel","1v1 vs "..SelectedPlayer.." - aimbot active",4)
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         if target.Character then
@@ -6017,7 +6017,7 @@ function MODE_AimbotDuel()
     table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🎯 vs %s\n🗡️ Kills: %d\n🤖 Aimbot: ON",SelectedPlayer,myKills)
+            scoreLbl.Text=string.format("[AIM] vs %s\n Kills: %d\n Aimbot: ON",SelectedPlayer,myKills)
         end
     end)
 end
@@ -6025,8 +6025,8 @@ end
 function MODE_SilentAimFFA()
     GM.mode = "SilentAimFFA"
     AimbotEnabled=true; AimbotSilent=true; AB_Start()
-    local _, timerLbl, scoreLbl = GM_MakeHUD("👻 SILENT AIM FFA")
-    Notify("👻 Silent Aim FFA","Silent aimbot on. Nobody sees you coming.",4)
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" SILENT AIM FFA")
+    Notify(" Silent Aim FFA","Silent aimbot on. Nobody sees you coming.",4)
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _,p in pairs(Players:GetPlayers()) do
@@ -6042,9 +6042,9 @@ end
 function MODE_NeckBreaker()
     GM.mode = "NeckBreaker"
     local neckKills=0; local neckTimer=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("💀 NECK BREAKER")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" NECK BREAKER")
     GM_PrepGun()
-    Notify("💀 Neck Breaker","Head shot only. Snap necks. Stack bodies.",4)
+    Notify(" Neck Breaker","Head shot only. Snap necks. Stack bodies.",4)
     local loop = RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         neckTimer+=dt
@@ -6064,19 +6064,19 @@ function MODE_NeckBreaker()
     table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("💀 Neck breaks: %d\n⏱ Time: %.0fs",neckKills,GM.roundMax-(neckTimer or 0))
+            scoreLbl.Text=string.format(" Neck breaks: %d\n Time: %.0fs",neckKills,GM.roundMax-(neckTimer or 0))
         end
     end)
 end
 
 function MODE_AKOnly()
     GM.mode = "AKOnly"
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🔫 AK ONLY WAR")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" AK ONLY WAR")
     task.spawn(function()
         pcall(function() ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("AK47") end)
         task.wait(0.3); GM_PrepGun()
     end)
-    Notify("🔫 AK Only","AK bought. Run it.",3)
+    Notify(" AK Only","AK bought. Run it.",3)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _,p in pairs(Players:GetPlayers()) do if p~=LocalPlayer and GM_KillNear(p,100) then GM_KillTick(LocalPlayer.Name) end end
@@ -6086,12 +6086,12 @@ end
 
 function MODE_GlockFight()
     GM.mode = "GlockFight"
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🔫 GLOCK FIGHT")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" GLOCK FIGHT")
     task.spawn(function()
         pcall(function() ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("Glock17") end)
         task.wait(0.3); GM_PrepGun()
     end)
-    Notify("🔫 Glock Fight","Glock only. Quick clips only.",3)
+    Notify(" Glock Fight","Glock only. Quick clips only.",3)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _,p in pairs(Players:GetPlayers()) do if p~=LocalPlayer and GM_KillNear(p,60) then GM_KillTick(LocalPlayer.Name) end end
@@ -6110,8 +6110,8 @@ function MODE_RunFromPolice()
         task.wait(0.3)
         pcall(function() local hum=char:FindFirstChildOfClass("Humanoid"); if hum then hum.WalkSpeed=50 end end)
     end); 
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🚔 RUN FROM POLICE")
-    Notify("🚔 Run from Police","Stay free. Speed 50. Police calling every 3s.",4)
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" RUN FROM POLICE")
+    Notify(" Run from Police","Stay free. Speed 50. Police calling every 3s.",4)
     local loop=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         survived+=dt; policeTimer+=dt
@@ -6124,7 +6124,7 @@ function MODE_RunFromPolice()
     table.insert(GM.conn,caConn)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🚔 Police called\n⏱ Survived: %.0fs\n👟 Speed: 50",survived)
+            scoreLbl.Text=string.format(" Police called\n Survived: %.0fs\n Speed: 50",survived)
         end
     end)
 end
@@ -6132,8 +6132,8 @@ end
 function MODE_GlassHouse()
     GM.mode = "GlassHouse"
     local broken=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🪟 GLASS HOUSE")
-    Notify("🪟 Glass House","Break every window. Keep breaking.",3)
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" GLASS HOUSE")
+    Notify(" Glass House","Break every window. Keep breaking.",3)
     -- cache glass parts once, re-scan every 3s for new ones
     local glassCache = {}
     local scanTimer = 0
@@ -6160,7 +6160,7 @@ function MODE_GlassHouse()
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🪟 Glass broken: %d",broken)
+            scoreLbl.Text=string.format(" Glass broken: %d",broken)
         end
     end)
 end
@@ -6174,16 +6174,16 @@ function MODE_HostageNegotiator()
     -- anchor the hostage
     if hp and hp.Character then GM_AnchorPlayer(hp,true) end
     local demands=0; local demandTimer=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🤝 HOSTAGE")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" HOSTAGE")
     GM_PrepGun()
-    Notify("🤝 Hostage","Anchored "..hostage..". Kill anyone who tries to rescue.",4)
+    Notify(" Hostage","Anchored "..hostage..". Kill anyone who tries to rescue.",4)
     local loop=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         demandTimer+=dt
         if demandTimer>=20 then
             demandTimer=0; demands+=1
             pcall(function() ReplicatedStorage.CallPolice:FireServer() end)
-            Notify("📢 Demand #"..demands,"Stand back!",2)
+            Notify(" Demand #"..demands,"Stand back!",2)
         end
         for _,p in pairs(Players:GetPlayers()) do
             if p==LocalPlayer or p.Name==hostage then continue end
@@ -6194,7 +6194,7 @@ function MODE_HostageNegotiator()
     table.insert(GM.conn,stopW)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🤝 Hostage: %s\n📢 Demands: %d\n🗡️ Kills: %d",hostage,demands,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format(" Hostage: %s\n Demands: %d\n Kills: %d",hostage,demands,GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
@@ -6203,19 +6203,19 @@ function MODE_HoodOlympics()
     GM.mode = "Olympics"
     local events={"Most Kills","Fastest Kill","Farthest Kill","Most Police Called","Most Money Stolen"}
     local evtIdx=1; local evtTimer=60; local evtLeft=evtTimer; local evtScore=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🏅 HOOD OLYMPICS")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" HOOD OLYMPICS")
     GM_PrepGun()
-    Notify("🏅 Hood Olympics","Event 1: "..events[1],4)
+    Notify(" Hood Olympics","Event 1: "..events[1],4)
     local firstKillTimer=nil; local farthestDist=0
     local policeCalls=0; local policeTimer=0
     local loop=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         evtLeft-=dt; policeTimer+=dt
-        timerLbl.Text=string.format("🏅 Event %d: %.0fs",evtIdx,math.max(0,evtLeft))
+        timerLbl.Text=string.format(" Event %d: %.0fs",evtIdx,math.max(0,evtLeft))
         if evtLeft<=0 then
             evtIdx+=1; evtLeft=evtTimer; evtScore=0
-            if evtIdx>#events then Notify("🏅 Olympics","Complete! You're a legend.",5); GM_Stop(); return end
-            Notify("🏅 Event "..evtIdx,events[evtIdx],3)
+            if evtIdx>#events then Notify(" Olympics","Complete! You're a legend.",5); GM_Stop(); return end
+            Notify(" Event "..evtIdx,events[evtIdx],3)
         end
         if evtIdx==1 then -- Most Kills
             for _,p in pairs(Players:GetPlayers()) do if p~=LocalPlayer and GM_KillNear(p,80) then evtScore+=1; GM_KillTick(LocalPlayer.Name) end end
@@ -6224,7 +6224,7 @@ function MODE_HoodOlympics()
             for _,p in pairs(Players:GetPlayers()) do
                 if p~=LocalPlayer and GM_KillNear(p,80) then
                     local elapsed=tick()-firstKillTimer
-                    Notify("⚡ Fast Kill","In "..string.format("%.1f",elapsed).."s!",3)
+                    Notify("* Fast Kill","In "..string.format("%.1f",elapsed).."s!",3)
                     evtScore+=1; GM_KillTick(LocalPlayer.Name); firstKillTimer=tick()
                 end
             end
@@ -6237,7 +6237,7 @@ function MODE_HoodOlympics()
                     if h and th and hum and hum.Health>0 then
                         local dist=(h.Position-th.Position).Magnitude
                         if dist>farthestDist then
-                            pcall(function() KillGunMod(p,"Head",math.huge); farthestDist=dist; evtScore+=1; GM_KillTick(LocalPlayer.Name); Notify("📏 Far Kill","From "..math.floor(dist).."m!",2) end)
+                            pcall(function() KillGunMod(p,"Head",math.huge); farthestDist=dist; evtScore+=1; GM_KillTick(LocalPlayer.Name); Notify(" Far Kill","From "..math.floor(dist).."m!",2) end)
                         end
                     end
                 end
@@ -6254,7 +6254,7 @@ function MODE_HoodOlympics()
     local sc=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🏅 %s\nScore: %d\n🗡️ Total: %d",events[math.min(evtIdx,#events)],evtScore,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format(" %s\nScore: %d\n Total: %d",events[math.min(evtIdx,#events)],evtScore,GM.kills[LocalPlayer.Name] or 0)
         end
     end); table.insert(GM.conn,sc)
 end
@@ -6270,10 +6270,10 @@ function MODE_Overpowered()
         if hum then hum.WalkSpeed=60; hum.JumpHeight=25; hum.MaxHealth=math.huge; hum.Health=math.huge end
     end)
     setCollide(false)
-    local _, timerLbl, scoreLbl = GM_MakeHUD("⚡ OVERPOWERED")
+    local _, timerLbl, scoreLbl = GM_MakeHUD("* OVERPOWERED")
     GM_PrepGun()
     pcall(function() local s=GetGunSettings(); if s then s.LimitedAmmoEnabled=false;s.Ammo=99999;s.Auto=true;s.FireRate=0;s.BaseDamage=9e9;s.Recoil=0;s.Spread=0 end end)
-    Notify("⚡ OVERPOWERED","Aimbot + KA + Noclip + Speed + God Gun + Respawn. ALL ON.",5)
+    Notify("* OVERPOWERED","Aimbot + KA + Noclip + Speed + God Gun + Respawn. ALL ON.",5)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         pcall(function()
@@ -6310,10 +6310,10 @@ function MODE_GunRunner()
         local gun=gunList[gunIdx]; gunIdx=gunIdx%#gunList+1
         pcall(function() ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer(gun) end)
         task.wait(0.3); GM_PrepGun()
-        Notify("🔄 Gun Runner","Now running: "..gun,2)
+        Notify("[~] Gun Runner","Now running: "..gun,2)
     end
     equipNext()
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🔄 GUN RUNNER")
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[~] GUN RUNNER")
     local loop=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         gunTimer+=dt
@@ -6322,7 +6322,7 @@ function MODE_GunRunner()
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🔄 Cycling guns\nNext: %.0fs\n🗡️ Kills: %d",math.max(0,gunInterval-gunTimer),kills)
+            scoreLbl.Text=string.format("[~] Cycling guns\nNext: %.0fs\n Kills: %d",math.max(0,gunInterval-gunTimer),kills)
         end
     end)
 end
@@ -6332,9 +6332,9 @@ function MODE_GhostRide()
     Config.TheBronx.carfly=true; Config.TheBronx.carflyspeed=250
     setCollide(false)
     local kills=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("👻 GHOST RIDE")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" GHOST RIDE")
     GM_PrepGun()
-    Notify("👻 Ghost Ride","Car fly + noclip. Fly through everything.",4)
+    Notify(" Ghost Ride","Car fly + noclip. Fly through everything.",4)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         setCollide(false)
@@ -6353,7 +6353,7 @@ function MODE_GhostRide()
     table.insert(GM.conn,stopW)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("👻 Ghost Ride\n🚗 Car fly: ON\n🔮 Noclip: ON\n🗡️ %d",kills)
+            scoreLbl.Text=string.format(" Ghost Ride\n Car fly: ON\n Noclip: ON\n %d",kills)
         end
     end)
 end
@@ -6364,14 +6364,14 @@ function MODE_SniperNest()
     local nestPos=Vector3.new(-1482.8,600.0,-3690.7)
     pcall(function() BypassTp(CFrame.new(nestPos)) end)
     local kills=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🎯 SNIPER NEST")
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[AIM] SNIPER NEST")
     task.spawn(function()
         pcall(function() ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("Draco") end)
         task.wait(0.3); GM_PrepGun()
     end)
     -- Enable aimbot with high FOV for sniping
     AimbotEnabled=true; AimbotFOV=360; AimbotSmoothing=3; AimbotBone="Head"; AB_Start()
-    Notify("🎯 Sniper Nest","At height. Aimbot on. Full FOV. Picking targets.",4)
+    Notify("[AIM] Sniper Nest","At height. Aimbot on. Full FOV. Picking targets.",4)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _,p in pairs(Players:GetPlayers()) do
@@ -6391,12 +6391,12 @@ function MODE_SniperNest()
         if scoreLbl and scoreLbl.Parent then
             local h=LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
             local alt=h and math.floor(h.Position.Y) or 0
-            scoreLbl.Text=string.format("🎯 Nest height: %dm\n🤖 Aimbot: ON\n🗡️ Kills: %d",alt,kills)
+            scoreLbl.Text=string.format("[AIM] Nest height: %dm\n Aimbot: ON\n Kills: %d",alt,kills)
         end
     end)
 end
 
-UI:AddSection(TrollingTab, "📞 Spam")
+UI:AddSection(TrollingTab, " Spam")
 local spamPoliceEnabled = false
 UI:AddToggle(TrollingTab, "Spam Call Police", false, function(state)
     spamPoliceEnabled = state
@@ -6411,20 +6411,20 @@ UI:AddToggle(TrollingTab, "Spam Tweet (Every 4s)", false, function(state)
     spamTweetEnabled = state
     if state then task.spawn(function() while spamTweetEnabled do pcall(function() ReplicatedStorage.Resources["#Phone"].Main:FireServer("Tweet",{"CreateTweet","WickzLeakz on top"}) end); task.wait(4) end end); Notify("Tweet","Spamming tweets!",2) end
 end)
-UI:AddSection(TrollingTab, "📢 Megaphone")
-UI:AddButton(TrollingTab, "🚔 PULL OVER NOW!", function() pcall(function() ReplicatedStorage.MegaphoneRemote:FireServer("PULL OVER NOW!") end); Notify("Megaphone","Sent!",2) end)
-UI:AddButton(TrollingTab, "🚨 Move it FOLKS!", function() pcall(function() ReplicatedStorage.MegaphoneRemote:FireServer("Move it FOLKS!") end); Notify("Megaphone","Sent!",2) end)
-UI:AddButton(TrollingTab, "👮 Driver Pull Over!", function() pcall(function() ReplicatedStorage.MegaphoneRemote:FireServer("Driver Pull Over!") end); Notify("Megaphone","Sent!",2) end)
-UI:AddButton(TrollingTab, "✋ Hands UP!", function() pcall(function() ReplicatedStorage.MegaphoneRemote:FireServer("Hands UP!") end); Notify("Megaphone","Sent!",2) end)
-UI:AddSection(TrollingTab, "🎭 Animations")
+UI:AddSection(TrollingTab, " Megaphone")
+UI:AddButton(TrollingTab, " PULL OVER NOW!", function() pcall(function() ReplicatedStorage.MegaphoneRemote:FireServer("PULL OVER NOW!") end); Notify("Megaphone","Sent!",2) end)
+UI:AddButton(TrollingTab, " Move it FOLKS!", function() pcall(function() ReplicatedStorage.MegaphoneRemote:FireServer("Move it FOLKS!") end); Notify("Megaphone","Sent!",2) end)
+UI:AddButton(TrollingTab, " Driver Pull Over!", function() pcall(function() ReplicatedStorage.MegaphoneRemote:FireServer("Driver Pull Over!") end); Notify("Megaphone","Sent!",2) end)
+UI:AddButton(TrollingTab, " Hands UP!", function() pcall(function() ReplicatedStorage.MegaphoneRemote:FireServer("Hands UP!") end); Notify("Megaphone","Sent!",2) end)
+UI:AddSection(TrollingTab, " Animations")
 local trollTrack, trollTrack2, trollTrack4
-UI:AddToggle(TrollingTab, "🚶 Carrying Animation", false, function(state)
+UI:AddToggle(TrollingTab, " Carrying Animation", false, function(state)
     pcall(function() if state then local anim=ReplicatedStorage:FindFirstChild("BeingCarried"); if anim and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then trollTrack=LocalPlayer.Character.Humanoid:LoadAnimation(anim); trollTrack:Play() end elseif trollTrack then trollTrack:Stop() end end)
 end)
-UI:AddToggle(TrollingTab, "🤕 Low HP Animation", false, function(state)
+UI:AddToggle(TrollingTab, " Low HP Animation", false, function(state)
     pcall(function() if state then local anim=ReplicatedStorage:FindFirstChild("LowHealthAnim"); if anim and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then trollTrack2=LocalPlayer.Character.Humanoid:LoadAnimation(anim); trollTrack2:Play() end elseif trollTrack2 then trollTrack2:Stop() end end)
 end)
-UI:AddToggle(TrollingTab, "🔗 Cuffing Animation", false, function(state)
+UI:AddToggle(TrollingTab, "[>] Cuffing Animation", false, function(state)
     pcall(function() if state then local anim=ReplicatedStorage:FindFirstChild("cuffed"); if anim and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then trollTrack4=LocalPlayer.Character.Humanoid:LoadAnimation(anim); trollTrack4:Play() end elseif trollTrack4 then trollTrack4:Stop() end end)
 end)
 do
@@ -6459,16 +6459,16 @@ do
         end
     end)
 end
-UI:AddSection(TrollingTab, "👔 Outfits")
+UI:AddSection(TrollingTab, " Outfits")
 local outfitNames = {}
 for name, _ in pairs(outfits) do table.insert(outfitNames, name) end
 local selectedOutfit = outfitNames[1]
 UI:AddDropdown(TrollingTab, "Outfit", outfitNames, outfitNames[1], function(opt) selectedOutfit = opt end)
 UI:AddButton(TrollingTab, "Equip Outfit", function() equipOutfit(selectedOutfit); Notify("Outfit", selectedOutfit, 3) end)
 
--- ── NEW TROLLING FEATURES ──
-UI:AddSection(TrollingTab, "💫 Player Chaos")
-UI:AddButton(TrollingTab, "🌀 Fling Nearest Player", function()
+-- -- NEW TROLLING FEATURES --
+UI:AddSection(TrollingTab, " Player Chaos")
+UI:AddButton(TrollingTab, " Fling Nearest Player", function()
     local best, bestD = nil, math.huge
     local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     for _, p in pairs(Players:GetPlayers()) do
@@ -6491,7 +6491,7 @@ UI:AddButton(TrollingTab, "🌀 Fling Nearest Player", function()
         end)
     else Notify("Troll","No target",2) end
 end)
-UI:AddButton(TrollingTab, "🌀 Fling ALL Players", function()
+UI:AddButton(TrollingTab, " Fling ALL Players", function()
     task.spawn(function()
         for _, p in pairs(Players:GetPlayers()) do
             if p ~= LocalPlayer and p.Character then
@@ -6511,7 +6511,7 @@ UI:AddButton(TrollingTab, "🌀 Fling ALL Players", function()
         Notify("Troll","Flung everyone!",3)
     end)
 end)
-UI:AddToggle(TrollingTab, "❄️ Freeze Nearest Player", false, function(state)
+UI:AddToggle(TrollingTab, " Freeze Nearest Player", false, function(state)
     getgenv()._troll_freeze = state
     if state then
         task.spawn(function()
@@ -6551,7 +6551,7 @@ UI:AddToggle(TrollingTab, "❄️ Freeze Nearest Player", false, function(state)
         Notify("Troll","Freeze ON",2)
     end
 end)
-UI:AddToggle(TrollingTab, "🔁 Loop Bring Nearest", false, function(state)
+UI:AddToggle(TrollingTab, " Loop Bring Nearest", false, function(state)
     getgenv()._troll_bring = state
     if state then
         task.spawn(function()
@@ -6576,13 +6576,13 @@ UI:AddToggle(TrollingTab, "🔁 Loop Bring Nearest", false, function(state)
         Notify("Troll","Loop bring ON",2)
     end
 end)
-UI:AddSection(TrollingTab, "💬 Chat Spam")
+UI:AddSection(TrollingTab, " Chat Spam")
 local _chatspam = false
-UI:AddToggle(TrollingTab, "💬 Chat Spam (Custom)", false, function(state)
+UI:AddToggle(TrollingTab, " Chat Spam (Custom)", false, function(state)
     _chatspam = state
     if state then
         task.spawn(function()
-            local msgs = {"WICKZ LEAKZ 🟢","FREE SCRIPT AT WICKZLEAKZ","I RAN THAT!","BOT DIFF!","L + RATIO","WICKZ ON TOP 🏆","STAY MAD 😂","Ez clap WICKZLEAKZ"}
+            local msgs = {"WICKZ LEAKZ [G]","FREE SCRIPT AT WICKZLEAKZ","I RAN THAT!","BOT DIFF!","L + RATIO","WICKZ ON TOP ","STAY MAD ","Ez clap WICKZLEAKZ"}
             local idx = 1
             while _chatspam do
                 pcall(function()
@@ -6605,17 +6605,17 @@ UI:AddToggle(TrollingTab, "💬 Chat Spam (Custom)", false, function(state)
         Notify("Troll","Chat spam OFF",2)
     end
 end)
-UI:AddButton(TrollingTab, "💬 Yell WickzLeakz Once", function()
+UI:AddButton(TrollingTab, " Yell WickzLeakz Once", function()
     pcall(function()
         local chatSrv = game:GetService("TextChatService")
         local channel = chatSrv:FindFirstChild("TextChannels") and chatSrv.TextChannels:FindFirstChild("RBXGeneral")
-        if channel then channel:SendAsync("WICKZ LEAKZ 🟢 FREE MENU")
-        else game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer("WICKZ LEAKZ 🟢 FREE MENU","All") end
+        if channel then channel:SendAsync("WICKZ LEAKZ [G] FREE MENU")
+        else game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer("WICKZ LEAKZ [G] FREE MENU","All") end
     end)
     Notify("Troll","Sent!",2)
 end)
-UI:AddSection(TrollingTab, "🎵 Sound Troll")
-UI:AddButton(TrollingTab, "🔊 Play Loud Sound (Local)", function()
+UI:AddSection(TrollingTab, " Sound Troll")
+UI:AddButton(TrollingTab, " Play Loud Sound (Local)", function()
     pcall(function()
         local s = Instance.new("Sound", workspace)
         s.SoundId = "rbxassetid://131961136" -- classic oof + alert
@@ -6626,7 +6626,7 @@ UI:AddButton(TrollingTab, "🔊 Play Loud Sound (Local)", function()
     end)
     Notify("Troll","Loud sound played!",2)
 end)
-UI:AddToggle(TrollingTab, "🎶 Earrape Loop (Local)", false, function(state)
+UI:AddToggle(TrollingTab, " Earrape Loop (Local)", false, function(state)
     getgenv()._earrapeOn = state
     if state then
         task.spawn(function()
@@ -6647,8 +6647,8 @@ UI:AddToggle(TrollingTab, "🎶 Earrape Loop (Local)", false, function(state)
         Notify("Troll","Earrape OFF",2)
     end
 end)
-UI:AddSection(TrollingTab, "🎬 Visual Troll")
-UI:AddToggle(TrollingTab, "🌈 Rainbow Body", false, function(state)
+UI:AddSection(TrollingTab, " Visual Troll")
+UI:AddToggle(TrollingTab, "[RB] Rainbow Body", false, function(state)
     getgenv()._rbodyOn = state
     if state then
         task.spawn(function()
@@ -6672,7 +6672,7 @@ UI:AddToggle(TrollingTab, "🌈 Rainbow Body", false, function(state)
         Notify("Troll","Rainbow body ON",2)
     else Notify("Troll","Rainbow body OFF",2) end
 end)
-UI:AddToggle(TrollingTab, "⚡ Seizure Walk (Random TP)", false, function(state)
+UI:AddToggle(TrollingTab, "* Seizure Walk (Random TP)", false, function(state)
     getgenv()._seizureOn = state
     if state then
         task.spawn(function()
@@ -6689,13 +6689,13 @@ UI:AddToggle(TrollingTab, "⚡ Seizure Walk (Random TP)", false, function(state)
         Notify("Troll","Seizure walk ON (toggled again to stop)",2)
     end
 end)
-UI:AddButton(TrollingTab, "💀 Fake Kill Feed (Chat)", function()
+UI:AddButton(TrollingTab, " Fake Kill Feed (Chat)", function()
     task.spawn(function()
         local targets = {}
         for _, p in pairs(Players:GetPlayers()) do if p ~= LocalPlayer then table.insert(targets, p.Name) end end
         if #targets == 0 then Notify("Troll","Need other players",2); return end
         local victim = targets[math.random(1, #targets)]
-        local msg = "☠️ "..LocalPlayer.Name.." eliminated "..victim.." • WICKZLEAKZ"
+        local msg = " "..LocalPlayer.Name.." eliminated "..victim.." * WICKZLEAKZ"
         pcall(function()
             local chatSrv = game:GetService("TextChatService")
             local channel = chatSrv:FindFirstChild("TextChannels") and chatSrv.TextChannels:FindFirstChild("RBXGeneral")
@@ -6705,7 +6705,7 @@ UI:AddButton(TrollingTab, "💀 Fake Kill Feed (Chat)", function()
         Notify("Troll","Fake kill feed sent!",2)
     end)
 end)
-UI:AddButton(TrollingTab, "🚀 Launch Self Into Sky", function()
+UI:AddButton(TrollingTab, " Launch Self Into Sky", function()
     pcall(function()
         local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
         if hrp then
@@ -6718,27 +6718,27 @@ UI:AddButton(TrollingTab, "🚀 Launch Self Into Sky", function()
     end)
 end)
 
-UI:AddSection(SettingsTab, "⚙️ GUI Settings")
+UI:AddSection(SettingsTab, " GUI Settings")
 UI:AddButton(SettingsTab, "Copy Discord Link", function() pcall(function() setclipboard("https://discord.gg/cD42ETQ9jd") end); Notify("Discord","Copied!",2) end)
 UI:AddButton(SettingsTab, "Reset GUI Position", function() MainFrame.Position=UDim2.new(0.5,-currentWidth/2,0.5,-currentHeight/2); Notify("GUI","Position reset!",2) end)
 UI:AddButton(SettingsTab, "Rejoin Server", function() pcall(function() game:GetService("TeleportService"):Teleport(game.PlaceId,LocalPlayer) end) end)
 UI:AddButton(SettingsTab, "Leave Game", function() pcall(function() LocalPlayer:Kick("Left via WickzLeakz") end) end)
-UI:AddButton(SettingsTab, "🔀 Server Hop", function() pcall(function() loadstring(game:HttpGet("https://[Log in to view URL]"))() end); Notify("Server","Hopping...",2) end)
-UI:AddSection(SettingsTab, "🎨 Theme & Colors")
+UI:AddButton(SettingsTab, " Server Hop", function() pcall(function() loadstring(game:HttpGet("https://[Log in to view URL]"))() end); Notify("Server","Hopping...",2) end)
+UI:AddSection(SettingsTab, " Theme & Colors")
 do
     local themeColors = {
-        {name="🟢 Green (Default)", a=Color3.fromRGB(0,200,80),   b=Color3.fromRGB(60,255,140)},
-        {name="🟣 Purple",          a=Color3.fromRGB(180,0,255),  b=Color3.fromRGB(220,80,255)},
-        {name="🔵 Blue",            a=Color3.fromRGB(0,180,255),  b=Color3.fromRGB(80,220,255)},
-        {name="🟡 Yellow",          a=Color3.fromRGB(255,220,0),  b=Color3.fromRGB(255,240,80)},
-        {name="🔴 Red",             a=Color3.fromRGB(255,50,80),  b=Color3.fromRGB(255,120,120)},
-        {name="🟠 Orange",          a=Color3.fromRGB(255,140,0),  b=Color3.fromRGB(255,180,80)},
-        {name="🩷 Pink",             a=Color3.fromRGB(255,0,180),  b=Color3.fromRGB(255,100,220)},
-        {name="🩵 Cyan",             a=Color3.fromRGB(0,255,230),  b=Color3.fromRGB(80,255,245)},
-        {name="⬜ White",            a=Color3.fromRGB(240,240,255),b=Color3.fromRGB(255,255,255)},
-        {name="🔥 Blood Red",       a=Color3.fromRGB(180,0,0),    b=Color3.fromRGB(255,30,30)},
-        {name="💜 Deep Violet",     a=Color3.fromRGB(100,0,200),  b=Color3.fromRGB(160,80,255)},
-        {name="🌊 Teal",            a=Color3.fromRGB(0,180,160),  b=Color3.fromRGB(0,230,210)},
+        {name="[G] Green (Default)", a=Color3.fromRGB(0,200,80),   b=Color3.fromRGB(60,255,140)},
+        {name="[P] Purple",          a=Color3.fromRGB(180,0,255),  b=Color3.fromRGB(220,80,255)},
+        {name="[B] Blue",            a=Color3.fromRGB(0,180,255),  b=Color3.fromRGB(80,220,255)},
+        {name="[Y] Yellow",          a=Color3.fromRGB(255,220,0),  b=Color3.fromRGB(255,240,80)},
+        {name="[R] Red",             a=Color3.fromRGB(255,50,80),  b=Color3.fromRGB(255,120,120)},
+        {name="[O] Orange",          a=Color3.fromRGB(255,140,0),  b=Color3.fromRGB(255,180,80)},
+        {name="[PK] Pink",             a=Color3.fromRGB(255,0,180),  b=Color3.fromRGB(255,100,220)},
+        {name=" Cyan",             a=Color3.fromRGB(0,255,230),  b=Color3.fromRGB(80,255,245)},
+        {name=" White",            a=Color3.fromRGB(240,240,255),b=Color3.fromRGB(255,255,255)},
+        {name="[FIRE] Blood Red",       a=Color3.fromRGB(180,0,0),    b=Color3.fromRGB(255,30,30)},
+        {name=" Deep Violet",     a=Color3.fromRGB(100,0,200),  b=Color3.fromRGB(160,80,255)},
+        {name=" Teal",            a=Color3.fromRGB(0,180,160),  b=Color3.fromRGB(0,230,210)},
     }
     -- helper: apply accent color to all UI strokes and accent elements
     local function applyTheme(col)
@@ -6754,7 +6754,7 @@ do
         end)
     end
     local themeIdx = 1
-    local themeBtn = UI:AddButton(SettingsTab, "🎨 Cycle Color Theme", function()
+    local themeBtn = UI:AddButton(SettingsTab, " Cycle Color Theme", function()
         themeIdx = (themeIdx % #themeColors) + 1
         local t = themeColors[themeIdx]
         applyTheme(t.a)
@@ -6776,7 +6776,7 @@ do
         end
     end)
     -- Custom RGB via sliders
-    UI:AddSection(SettingsTab, "🖌️ Custom RGB Theme")
+    UI:AddSection(SettingsTab, " Custom RGB Theme")
     local customR, customG, customB = 0, 200, 80
     UI:AddSlider(SettingsTab, "Red", 0, 255, customR, function(v)
         customR = v
@@ -6790,12 +6790,12 @@ do
         customB = v
         applyTheme(Color3.fromRGB(customR, customG, customB))
     end)
-    UI:AddButton(SettingsTab, "✅ Apply Custom RGB", function()
+    UI:AddButton(SettingsTab, "[OK] Apply Custom RGB", function()
         applyTheme(Color3.fromRGB(customR, customG, customB))
         Notify("Theme","Custom RGB applied: "..customR..","..customG..","..customB,3)
     end)
     -- GUI transparency
-    UI:AddSection(SettingsTab, "🪟 GUI Transparency")
+    UI:AddSection(SettingsTab, " GUI Transparency")
     UI:AddSlider(SettingsTab, "Menu Opacity %", 0, 100, 100, function(v)
         pcall(function()
             MainFrame.BackgroundTransparency = 1 - (v / 100)
@@ -6811,7 +6811,7 @@ do
         end)
     end)
 end
-UI:AddSection(SettingsTab, "⌨️ Keybinds")
+UI:AddSection(SettingsTab, " Keybinds")
 do
     local keyNames = {"None","Y","U","I","O","P","G","H","J","K","L","Z","X","C","V","B","N","M","F","T","R","E","Q"}
     local keyMap = {}
@@ -6840,40 +6840,40 @@ do
         if getgenv().wsCarFlyKeybind and inp.KeyCode == getgenv().wsCarFlyKeybind then UI:Fire("Car Fly") end
     end)
 end
-UI:AddSection(SettingsTab, "🛡️ Extra Features")
-UI:AddToggle(SettingsTab, "🛡️ Anti AFK", false, function(enabled)
+UI:AddSection(SettingsTab, " Extra Features")
+UI:AddToggle(SettingsTab, " Anti AFK", false, function(enabled)
     getgenv().AntiAFK = enabled
     if enabled then local vu=game:GetService("VirtualUser"); LocalPlayer.Idled:Connect(function() if getgenv().AntiAFK then vu:CaptureController(); vu:ClickButton2(Vector2.new()); Notify("Anti-AFK","Triggered!",2) end end); Notify("Anti-AFK","Enabled",2) end
 end)
-UI:AddToggle(SettingsTab, "⚡ FPS Booster", false, function(enabled)
+UI:AddToggle(SettingsTab, "* FPS Booster", false, function(enabled)
     if enabled then settings().Rendering.QualityLevel=Enum.QualityLevel.Level01; for _,v in pairs(workspace:GetDescendants()) do if v:IsA("Part") or v:IsA("MeshPart") then v.Material=Enum.Material.SmoothPlastic; v.Reflectance=0 elseif v:IsA("ParticleEmitter") or v:IsA("Trail") then v.Enabled=false end end; Notify("FPS","Boost Applied!",2) end
 end)
-UI:AddToggle(SettingsTab, "☀️ Lock to Day", false, function(enabled) if enabled then game:GetService("Lighting").ClockTime=12; Notify("Time","Locked to day!",2) end end)
-UI:AddToggle(SettingsTab, "🌙 Lock to Night", false, function(enabled) if enabled then game:GetService("Lighting").ClockTime=0; Notify("Time","Locked to night!",2) end end)
-UI:AddButton(SettingsTab, "⚡ Load Admin Commands", function() pcall(function() loadstring(game:HttpGet('https://[Log in to view URL]'))() end); Notify("Loaded","Admin Commands!",2) end)
-UI:AddButton(SettingsTab, "🔍 Load Dex Explorer", function() pcall(function() loadstring(game:HttpGet("https://[Log in to view URL]"))() end); Notify("Loaded","Dex Explorer!",2) end)
-UI:AddSection(QuickBuysTab, "🔫 Guns & Ammo")
-local quickBuyGuns = {"🔫 Draco + 7.62","🔫 Clear Mag Drac + 7.62","🔫 AR Pistol + 5.56","🔫 223 Tan + 5.56","🔫 HP Browning Ext","🔫 Glock 17 Ext","🔫 Glock 22 Ext","🔫 Springfield XD Ext"}
+UI:AddToggle(SettingsTab, " Lock to Day", false, function(enabled) if enabled then game:GetService("Lighting").ClockTime=12; Notify("Time","Locked to day!",2) end end)
+UI:AddToggle(SettingsTab, " Lock to Night", false, function(enabled) if enabled then game:GetService("Lighting").ClockTime=0; Notify("Time","Locked to night!",2) end end)
+UI:AddButton(SettingsTab, "* Load Admin Commands", function() pcall(function() loadstring(game:HttpGet('https://[Log in to view URL]'))() end); Notify("Loaded","Admin Commands!",2) end)
+UI:AddButton(SettingsTab, " Load Dex Explorer", function() pcall(function() loadstring(game:HttpGet("https://[Log in to view URL]"))() end); Notify("Loaded","Dex Explorer!",2) end)
+UI:AddSection(QuickBuysTab, " Guns & Ammo")
+local quickBuyGuns = {" Draco + 7.62"," Clear Mag Drac + 7.62"," AR Pistol + 5.56"," 223 Tan + 5.56"," HP Browning Ext"," Glock 17 Ext"," Glock 22 Ext"," Springfield XD Ext"}
 UI:AddDropdown(QuickBuysTab, "Buy Guns", quickBuyGuns, quickBuyGuns[1], function(val)
     pcall(function()
-        if val=="🔫 Draco + 7.62" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("Draco"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer("7.62")
-        elseif val=="🔫 Clear Mag Drac + 7.62" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("ClearMagDrac"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer("7.62")
-        elseif val=="🔫 AR Pistol + 5.56" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("ARPistol"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer("5.56")
-        elseif val=="🔫 223 Tan + 5.56" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("223Tan"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer("5.56")
-        elseif val=="🔫 HP Browning Ext" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("HPBrowning Ext"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer(".Extended")
-        elseif val=="🔫 Glock 17 Ext" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("Glock17"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer(".Extended")
-        elseif val=="🔫 Glock 22 Ext" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("Glock22"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer(".Extended")
-        elseif val=="🔫 Springfield XD Ext" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("SpringField XD"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer(".Extended")
+        if val==" Draco + 7.62" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("Draco"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer("7.62")
+        elseif val==" Clear Mag Drac + 7.62" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("ClearMagDrac"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer("7.62")
+        elseif val==" AR Pistol + 5.56" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("ARPistol"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer("5.56")
+        elseif val==" 223 Tan + 5.56" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("223Tan"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer("5.56")
+        elseif val==" HP Browning Ext" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("HPBrowning Ext"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer(".Extended")
+        elseif val==" Glock 17 Ext" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("Glock17"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer(".Extended")
+        elseif val==" Glock 22 Ext" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("Glock22"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer(".Extended")
+        elseif val==" Springfield XD Ext" then ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("SpringField XD"); task.wait(0.1); ReplicatedStorage.ExoticShopRemote:InvokeServer(".Extended")
         end
     end)
     Notify("Bought", val, 2)
 end)
 local exoticItems = {"FakeCard","Ice-Fruit Bag","Ice-Fruit Cupz","FijiWater","FreshWater","G26","Lemonade","Sledge Hammer","Screw","Bandage"}
-UI:AddDropdown(QuickBuysTab, "🐍 Exotic Items", exoticItems, exoticItems[1], function(val) pcall(function() ReplicatedStorage.ExoticShopRemote:InvokeServer(val) end); Notify("Bought",val,2) end)
-UI:AddSection(QuickBuysTab, "🛍️ Main Shop")
+UI:AddDropdown(QuickBuysTab, " Exotic Items", exoticItems, exoticItems[1], function(val) pcall(function() ReplicatedStorage.ExoticShopRemote:InvokeServer(val) end); Notify("Bought",val,2) end)
+UI:AddSection(QuickBuysTab, " Main Shop")
 local quickBuyShop = {"Shiesty","BluGloves","WhiteGloves","BlackGloves","Water","YelloCamoGloves","RedCamoGloves","PurpleCamoGloves","RawChicken","RawSteak","WhiteShiesty"}
 UI:AddDropdown(QuickBuysTab, "Shop Items", quickBuyShop, quickBuyShop[1], function(val) pcall(function() ReplicatedStorage:WaitForChild("ShopRemote"):InvokeServer(val) end); Notify("Bought",val,2) end)
-UI:AddSection(QuickBuysTab, "📦 Ammo & Mags")
+UI:AddSection(QuickBuysTab, " Ammo & Mags")
 local ammoItems = {"Extended Mag","Drum Mag","10mm Ammo","FN Mag","9mm Ammo","7.62 Ammo","5.56 Ammo"}
 UI:AddDropdown(QuickBuysTab, "Ammo/Mags", ammoItems, ammoItems[1], function(val)
     pcall(function()
@@ -6887,11 +6887,11 @@ UI:AddDropdown(QuickBuysTab, "Ammo/Mags", ammoItems, ammoItems[1], function(val)
     end)
     Notify("Bought", val, 2)
 end)
-UI:AddSection(QuickBuysTab, "🎒 Bags")
+UI:AddSection(QuickBuysTab, " Bags")
 local bagItems = {}
 pcall(function() if ReplicatedStorage:FindFirstChild("BACKPACK_HATS") and ReplicatedStorage.BACKPACK_HATS:FindFirstChild("Accessories") then for _,item in ipairs(ReplicatedStorage.BACKPACK_HATS.Accessories:GetChildren()) do table.insert(bagItems,item.Name) end end end)
 if #bagItems == 0 then bagItems = {"SmallBag","MediumBag","LargeBag"} end
-UI:AddDropdown(QuickBuysTab, "🎒 Buy Bags", bagItems, bagItems[1], function(val)
+UI:AddDropdown(QuickBuysTab, " Buy Bags", bagItems, bagItems[1], function(val)
     task.spawn(function()
         local char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
         local hrp = char:WaitForChild("HumanoidRootPart", 5)
@@ -6917,10 +6917,10 @@ UI:AddDropdown(QuickBuysTab, "🎒 Buy Bags", bagItems, bagItems[1], function(va
         task.wait(0.3)
         hrp.CFrame = orig
         getgenv().SwimMethod = false
-        Notify("✅ Bought", val, 2)
+        Notify("[OK] Bought", val, 2)
     end)
 end)
-UI:AddSection(QuickBuysTab, "🔫 Other Items")
+UI:AddSection(QuickBuysTab, " Other Items")
 local otherItems = {}
 pcall(function()
     local seen={}; local gunsFolder=workspace:FindFirstChild("GUNS"); local source=gunsFolder and gunsFolder:GetChildren() or workspace:GetChildren()
@@ -6928,7 +6928,7 @@ pcall(function()
     table.sort(otherItems)
 end)
 if #otherItems == 0 then otherItems = {"Draco","Glock17","ARPistol"} end
-UI:AddDropdown(QuickBuysTab, "🔫 Other Items", otherItems, otherItems[1], function(val)
+UI:AddDropdown(QuickBuysTab, " Other Items", otherItems, otherItems[1], function(val)
     task.spawn(function()
         local char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
         local hrp = char:WaitForChild("HumanoidRootPart", 5)
@@ -6955,34 +6955,34 @@ UI:AddDropdown(QuickBuysTab, "🔫 Other Items", otherItems, otherItems[1], func
         task.wait(0.3)
         hrp.CFrame = orig
         getgenv().SwimMethod = false
-        Notify("✅ Bought", val, 2)
+        Notify("[OK] Bought", val, 2)
     end)
 end)
-UI:AddSection(CreditsTab, "⚙️ UI Settings & Info")
+UI:AddSection(CreditsTab, " UI Settings & Info")
 local deviceInfo = ExecutorSupport.Mobile and "Mobile (Touch)" or "Desktop"
-UI:AddButton(CreditsTab, "📱 Device: " .. deviceInfo, function() end)
-UI:AddButton(CreditsTab, "⚡ Executor: " .. ExecutorSupport.Executor, function() end)
+UI:AddButton(CreditsTab, " Device: " .. deviceInfo, function() end)
+UI:AddButton(CreditsTab, "* Executor: " .. ExecutorSupport.Executor, function() end)
 UI:AddButton(CreditsTab, "Press RightShift to toggle GUI", function() end)
-UI:AddButton(CreditsTab, "📋 Copy Discord Link", function() pcall(function() setclipboard("https://discord.gg/cD42ETQ9jd") end); Notify("Discord","Link copied!",2) end)
-UI:AddButton(CreditsTab, "🏷️ Remove Name Tag", function()
+UI:AddButton(CreditsTab, " Copy Discord Link", function() pcall(function() setclipboard("https://discord.gg/cD42ETQ9jd") end); Notify("Discord","Link copied!",2) end)
+UI:AddButton(CreditsTab, " Remove Name Tag", function()
     pcall(function() local head=LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Head"); if head then local tag=head:FindFirstChild("WickzLeakzTag"); if tag then tag:Destroy() end end end)
     Notify("Tag","Removed!",2)
 end)
-UI:AddSection(CreditsTab, "🔄 Server")
-UI:AddButton(CreditsTab, "🔄 Rejoin Server", function() game:GetService("TeleportService"):TeleportToPlaceInstance(game.PlaceId,game.JobId) end)
-UI:AddButton(CreditsTab, "🔀 Server Hop", function() pcall(function() loadstring(game:HttpGet("https://[Log in to view URL]"))() end); Notify("Server","Hopping...",2) end)
-UI:AddButton(CreditsTab, "❌ Leave Game", function() pcall(function() LocalPlayer:Kick("Left via WickzLeakz") end) end)
-UI:AddSection(CreditsTab, "📝 Credits")
+UI:AddSection(CreditsTab, "[~] Server")
+UI:AddButton(CreditsTab, "[~] Rejoin Server", function() game:GetService("TeleportService"):TeleportToPlaceInstance(game.PlaceId,game.JobId) end)
+UI:AddButton(CreditsTab, " Server Hop", function() pcall(function() loadstring(game:HttpGet("https://[Log in to view URL]"))() end); Notify("Server","Hopping...",2) end)
+UI:AddButton(CreditsTab, " Leave Game", function() pcall(function() LocalPlayer:Kick("Left via WickzLeakz") end) end)
+UI:AddSection(CreditsTab, " Credits")
 UI:AddButton(CreditsTab, "Leaked By WickzLeakz", function() pcall(function() setclipboard("https://discord.gg/cD42ETQ9jd") end); Notify("WickzLeakz","Link copied!",2) end)
 UI:AddButton(CreditsTab, "Join the Discord for the key", function() pcall(function() setclipboard("https://discord.gg/cD42ETQ9jd") end); Notify("WickzLeakz","Link copied!",2) end)
 UI:AddButton(CreditsTab, "discord.gg/cD42ETQ9jd", function() pcall(function() setclipboard("https://discord.gg/cD42ETQ9jd") end); Notify("Discord","Link copied!",2) end)
 
 -- ============================================================
--- GAME MODES TAB — WickzLeakz Enhanced | 15 Working Modes
+-- GAME MODES TAB - WickzLeakz Enhanced | 15 Working Modes
 -- ============================================================
-local GameModesTab = UI:AddTab("Game Modes", "🎮", 8)
+local GameModesTab = UI:AddTab("Game Modes", "", 8)
 
--- ═══ Shared State ═══
+--  Shared State 
 local GM = {
     active   = false,
     mode     = nil,
@@ -7039,7 +7039,7 @@ local function GM_Stop()
     Notify("Game Mode", "Stopped", 2)
 end
 
--- ═══ HUD Builder ═══
+--  HUD Builder 
 local function GM_MakeHUD(title)
     if GM.hud then pcall(function() GM.hud:Destroy() end) end
     local parent = (gethui and gethui()) or CoreGui
@@ -7066,7 +7066,7 @@ local function GM_MakeHUD(title)
 
     local hdrLbl = Instance.new("TextLabel", hdr)
     hdrLbl.Size = UDim2.new(1, -10, 1, 0); hdrLbl.Position = UDim2.new(0, 8, 0, 0)
-    hdrLbl.BackgroundTransparency = 1; hdrLbl.Text = "🎮  " .. title
+    hdrLbl.BackgroundTransparency = 1; hdrLbl.Text = "  " .. title
     hdrLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
     hdrLbl.Font = Enum.Font.GothamBold; hdrLbl.TextSize = 12
     hdrLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -7074,7 +7074,7 @@ local function GM_MakeHUD(title)
     local timerLbl = Instance.new("TextLabel", frame)
     timerLbl.Name = "Timer"; timerLbl.Size = UDim2.new(1, -12, 0, 18)
     timerLbl.Position = UDim2.new(0, 6, 0, 34); timerLbl.BackgroundTransparency = 1
-    timerLbl.Text = "⏱  05:00"; timerLbl.TextColor3 = Color3.fromRGB(0, 220, 100)
+    timerLbl.Text = "  05:00"; timerLbl.TextColor3 = Color3.fromRGB(0, 220, 100)
     timerLbl.Font = Enum.Font.GothamMedium; timerLbl.TextSize = 12
     timerLbl.TextXAlignment = Enum.TextXAlignment.Left
 
@@ -7090,7 +7090,7 @@ local function GM_MakeHUD(title)
     return sg, timerLbl, scoreLbl
 end
 
--- ═══ Timer Loop ═══
+--  Timer Loop 
 local function GM_Timer(timerLbl, scoreFn)
     local remaining = GM.roundMax
     local conn = RunService.Heartbeat:Connect(function(dt)
@@ -7100,7 +7100,7 @@ local function GM_Timer(timerLbl, scoreFn)
         local m = math.floor(remaining / 60)
         local s = math.floor(remaining % 60)
         if timerLbl and timerLbl.Parent then
-            timerLbl.Text = string.format("⏱  %02d:%02d", m, s)
+            timerLbl.Text = string.format("  %02d:%02d", m, s)
         end
         if scoreFn then pcall(scoreFn) end
         if remaining <= 0 then GM_Stop() end
@@ -7108,7 +7108,7 @@ local function GM_Timer(timerLbl, scoreFn)
     table.insert(GM.conn, conn)
 end
 
--- ═══ Scoreboard updater ═══
+--  Scoreboard updater 
 local function GM_Scoreboard(scoreLbl)
     return function()
         if not scoreLbl or not scoreLbl.Parent then return end
@@ -7124,7 +7124,7 @@ local function GM_Scoreboard(scoreLbl)
     end
 end
 
--- ═══ Helpers ═══
+--  Helpers 
 local function GM_KillTick(playerName, bonus)
     GM.kills[playerName] = (GM.kills[playerName] or 0) + (bonus or 1)
 end
@@ -7175,9 +7175,9 @@ local function GM_KillNear(p, range)
     return false
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 01: FFA DEATHMATCH
--- ═══════════════════════════════════════
+-- 
 function MODE_FFA()
     GM.mode = "FFA"
     for _, p in pairs(Players:GetPlayers()) do GM.kills[p.Name] = 0 end
@@ -7195,9 +7195,9 @@ function MODE_FFA()
     GM_Timer(timerLbl, GM_Scoreboard(scoreLbl))
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 02: TEAM DEATHMATCH
--- ═══════════════════════════════════════
+-- 
 function MODE_TeamDeathmatch()
     GM.mode = "TDM"
     local all = Players:GetPlayers()
@@ -7214,7 +7214,7 @@ function MODE_TeamDeathmatch()
     local myTeam  = inT1[LocalPlayer.Name] and 1 or 2
     local kills1, kills2 = 0, 0
     local _, timerLbl, scoreLbl = GM_MakeHUD("TEAM DEATHMATCH")
-    Notify("🎮 TDM", (myTeam == 1 and "🔴 You are RED" or "🔵 You are BLUE"), 4)
+    Notify(" TDM", (myTeam == 1 and "[R] You are RED" or "[B] You are BLUE"), 4)
     GM_PrepGun()
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
@@ -7231,23 +7231,23 @@ function MODE_TeamDeathmatch()
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
             scoreLbl.Text = string.format(
-                "🔴 RED: %d kills\n🔵 BLUE: %d kills\n\nYou: %s",
-                kills1, kills2, myTeam == 1 and "🔴 RED" or "🔵 BLUE"
+                "[R] RED: %d kills\n[B] BLUE: %d kills\n\nYou: %s",
+                kills1, kills2, myTeam == 1 and "[R] RED" or "[B] BLUE"
             )
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 03: JUGGERNAUT
--- ═══════════════════════════════════════
+-- 
 function MODE_Juggernaut()
     GM.mode = "Juggernaut"
     local all = GM_GetAll(false)
     if #all < 2 then Notify("Game Mode","Need 2+ players",2); return end
     GM.juggernaut = all[math.random(#all)].Name
     local _, timerLbl, scoreLbl = GM_MakeHUD("JUGGERNAUT")
-    Notify("👑 Juggernaut", GM.juggernaut .. " is the Juggernaut!", 5)
+    Notify(" Juggernaut", GM.juggernaut .. " is the Juggernaut!", 5)
     GM_PrepGun()
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
@@ -7267,15 +7267,15 @@ function MODE_Juggernaut()
     table.insert(GM.conn, loop)
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text = "👑 Juggernaut:\n  " .. GM.juggernaut ..
-                "\n\n🗡️ Kills: " .. (GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text = " Juggernaut:\n  " .. GM.juggernaut ..
+                "\n\n Kills: " .. (GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 04: LAST MAN STANDING
--- ═══════════════════════════════════════
+-- 
 function MODE_LastManStanding()
     GM.mode = "LMS"
     local _, timerLbl, scoreLbl = GM_MakeHUD("LAST MAN STANDING")
@@ -7291,7 +7291,7 @@ function MODE_LastManStanding()
         end
         if #living <= 1 then
             local winner = living[1] and living[1].Name or "Nobody"
-            Notify("🏆 LMS Winner!", winner .. " wins!", 6)
+            Notify(" LMS Winner!", winner .. " wins!", 6)
             GM_Stop(); return
         end
         for _, p in pairs(Players:GetPlayers()) do
@@ -7310,14 +7310,14 @@ function MODE_LastManStanding()
                     if h and h.Health > 0 then c += 1 end
                 end
             end
-            scoreLbl.Text = "👥 Alive: " .. c .. "\n🗡️ Kills: " .. (GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text = " Alive: " .. c .. "\n Kills: " .. (GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 05: KING OF THE HILL
--- ═══════════════════════════════════════
+-- 
 function MODE_KingOfHill()
     GM.mode = "KotH"
     local hillPos = Vector3.new(0, 0, 0)
@@ -7358,19 +7358,19 @@ function MODE_KingOfHill()
             local sorted = {}
             for n, s in pairs(hillPoints) do table.insert(sorted, {name=n, s=s}) end
             table.sort(sorted, function(a, b) return a.s > b.s end)
-            local lines = {"⛰️ Hill Time:"}
+            local lines = {" Hill Time:"}
             for i, e in ipairs(sorted) do
                 if i > 5 then break end
-                table.insert(lines, string.format("%d. %s — %.0fs", i, e.name:sub(1,9), e.s))
+                table.insert(lines, string.format("%d. %s - %.0fs", i, e.name:sub(1,9), e.s))
             end
             scoreLbl.Text = table.concat(lines, "\n")
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 06: HOT POTATO
--- ═══════════════════════════════════════
+-- 
 function MODE_HotPotato()
     GM.mode = "HotPotato"
     local all = GM_GetAll(false)
@@ -7379,17 +7379,17 @@ function MODE_HotPotato()
     local countdown = 15
     local countdownLeft = countdown
     local passTimer = 0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🥔 HOT POTATO")
-    Notify("🥔 Hot Potato", potatoHolder .. " has the potato!", 3)
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" HOT POTATO")
+    Notify(" Hot Potato", potatoHolder .. " has the potato!", 3)
     local loop = RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         countdownLeft = countdownLeft - dt
         passTimer     = passTimer + dt
         if timerLbl and timerLbl.Parent then
-            timerLbl.Text = string.format("💣 Explodes: %.0fs", math.max(0, countdownLeft))
+            timerLbl.Text = string.format(" Explodes: %.0fs", math.max(0, countdownLeft))
         end
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text = "🥔 Holder:\n  " .. potatoHolder
+            scoreLbl.Text = " Holder:\n  " .. potatoHolder
         end
         -- pass to nearest every 3 seconds
         if passTimer >= 3 then
@@ -7409,19 +7409,19 @@ function MODE_HotPotato()
                 end
                 if closestP then
                     potatoHolder = closestP.Name
-                    Notify("🥔 Passed!", closestP.Name .. " now has it!", 1)
+                    Notify(" Passed!", closestP.Name .. " now has it!", 1)
                 end
             end
         end
         if countdownLeft <= 0 then
-            Notify("💥 BOOM!", potatoHolder .. " exploded!", 4)
+            Notify(" BOOM!", potatoHolder .. " exploded!", 4)
             local target = Players:FindFirstChild(potatoHolder)
             if target then pcall(function() wsSlimeKill(target) end) end
             local survivors = GM_GetAll(false)
             if #survivors > 0 then
                 potatoHolder = survivors[math.random(#survivors)].Name
                 countdownLeft = countdown
-                Notify("🥔 New Potato", potatoHolder .. " got it!", 2)
+                Notify(" New Potato", potatoHolder .. " got it!", 2)
             else
                 GM_Stop()
             end
@@ -7430,9 +7430,9 @@ function MODE_HotPotato()
     table.insert(GM.conn, loop)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 07: ZOMBIE APOCALYPSE
--- ═══════════════════════════════════════
+-- 
 function MODE_ZombieApocalypse()
     GM.mode = "Zombies"
     local zombies = {}
@@ -7440,8 +7440,8 @@ function MODE_ZombieApocalypse()
     if #all > 0 then
         zombies[all[math.random(#all)].Name] = true
     end
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🧟 ZOMBIE APOCALYPSE")
-    Notify("🧟 Zombie Mode", "Patient zero is loose!", 4)
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" ZOMBIE APOCALYPSE")
+    Notify(" Zombie Mode", "Patient zero is loose!", 4)
     GM_PrepGun()
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
@@ -7463,7 +7463,7 @@ function MODE_ZombieApocalypse()
                             local zh = zp.Character:FindFirstChild("HumanoidRootPart")
                             if zh and (zh.Position - th.Position).Magnitude < 8 then
                                 zombies[p.Name] = true
-                                Notify("🧟 Turned!", p.Name .. " is now a zombie!", 2)
+                                Notify(" Turned!", p.Name .. " is now a zombie!", 2)
                             end
                         end
                     end
@@ -7475,21 +7475,21 @@ function MODE_ZombieApocalypse()
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
             local zc = 0; for _ in pairs(zombies) do zc += 1 end
-            scoreLbl.Text = string.format("🧟 Zombies: %d\n🔫 Kills: %d", zc, GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text = string.format(" Zombies: %d\n Kills: %d", zc, GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 08: GUN GAME
--- ═══════════════════════════════════════
+-- 
 function MODE_GunGame()
     GM.mode = "GunGame"
     local guns  = {"Draco","Glock17","ARPistol","Glock22","SpringField XD","HPBrowning Ext","ClearMagDrac","223Tan"}
     local ammos = {"7.62","9mm","5.56","9mm","9mm","9mm","7.62","5.56"}
     local myLevel = 1
     local killsThisGun = 0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🔫 GUN GAME")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" GUN GAME")
     local function equipLevel(lvl)
         local gun  = guns[math.min(lvl, #guns)]
         local ammo = ammos[math.min(lvl, #ammos)]
@@ -7498,7 +7498,7 @@ function MODE_GunGame()
         pcall(function() ReplicatedStorage.ExoticShopRemote:InvokeServer(ammo) end)
         task.wait(0.1)
         GM_PrepGun()
-        Notify("🔫 Level " .. lvl, gun, 2)
+        Notify(" Level " .. lvl, gun, 2)
     end
     equipLevel(myLevel)
     local loop = RunService.Heartbeat:Connect(function()
@@ -7511,7 +7511,7 @@ function MODE_GunGame()
                     killsThisGun = 0
                     myLevel += 1
                     if myLevel > #guns then
-                        Notify("🏆 Gun Game", "All guns completed! You win!", 6)
+                        Notify(" Gun Game", "All guns completed! You win!", 6)
                         GM_Stop(); return
                     end
                     task.spawn(function() equipLevel(myLevel) end)
@@ -7531,16 +7531,16 @@ function MODE_GunGame()
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 09: VIP PROTECTOR
--- ═══════════════════════════════════════
+-- 
 function MODE_VIPProtector()
     GM.mode = "VIP"
     local all = GM_GetAll(false)
     if #all < 1 then Notify("Game Mode","Need 1+ other players",2); return end
     GM.vip = all[math.random(#all)].Name
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🛡️ VIP PROTECTOR")
-    Notify("🛡️ VIP Mode", GM.vip .. " is the VIP! Protect them!", 5)
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" VIP PROTECTOR")
+    Notify(" VIP Mode", GM.vip .. " is the VIP! Protect them!", 5)
     GM_PrepGun()
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
@@ -7569,19 +7569,19 @@ function MODE_VIPProtector()
                 end
             end)
             if not vipAlive then
-                Notify("💀 VIP Dead!", "Mission failed!", 4); GM_Stop(); return
+                Notify(" VIP Dead!", "Mission failed!", 4); GM_Stop(); return
             end
-            scoreLbl.Text = string.format("VIP: %s\n✅ ALIVE\n\n🛡️ Saves: %d", GM.vip, GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text = string.format("VIP: %s\n[OK] ALIVE\n\n Saves: %d", GM.vip, GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 10: SPEED HUNTER
--- ═══════════════════════════════════════
+-- 
 function MODE_SpeedHunter()
     GM.mode = "SpeedHunter"
-    local _, timerLbl, scoreLbl = GM_MakeHUD("⚡ SPEED HUNTER")
+    local _, timerLbl, scoreLbl = GM_MakeHUD("* SPEED HUNTER")
     GM_PrepGun()
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
@@ -7598,9 +7598,9 @@ function MODE_SpeedHunter()
     GM_Timer(timerLbl, GM_Scoreboard(scoreLbl))
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 11: SNIPER DUEL
--- ═══════════════════════════════════════
+-- 
 function MODE_SniperDuel()
     GM.mode = "SniperDuel"
     if not SelectedPlayer then Notify("Sniper Duel","Select a player first (Main tab)!",3); GM_Stop(); return end
@@ -7617,8 +7617,8 @@ function MODE_SniperDuel()
     pcall(function() ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("Draco"); task.wait(0.3) end)
     GM_PrepGun()
     local myKills = 0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🎯 SNIPER DUEL")
-    Notify("🎯 Sniper Duel", "vs " .. SelectedPlayer .. " — Fight!", 3)
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[AIM] SNIPER DUEL")
+    Notify("[AIM] Sniper Duel", "vs " .. SelectedPlayer .. " - Fight!", 3)
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         if GM_KillNear(target, 300) then
@@ -7633,12 +7633,12 @@ function MODE_SniperDuel()
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 12: CHAOS MODE
--- ═══════════════════════════════════════
+-- 
 function MODE_ChaosMode()
     GM.mode = "Chaos"
-    local _, timerLbl, scoreLbl = GM_MakeHUD("💥 CHAOS MODE")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" CHAOS MODE")
     GM_PrepGun()
     local loop = task.spawn(function()
         while GM.active do
@@ -7670,20 +7670,20 @@ function MODE_ChaosMode()
     local timerConn = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text = "💥 CHAOS\n🗡️ Kills: " .. (GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text = " CHAOS\n Kills: " .. (GM.kills[LocalPlayer.Name] or 0)
         end
     end)
     table.insert(GM.conn, timerConn)
     GM_Timer(timerLbl, nil)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 13: INFINITE RESPAWN ARENA
--- ═══════════════════════════════════════
+-- 
 function MODE_InfiniteRespawnArena()
     GM.mode = "Arena"
     _G.respawn = true
-    local _, timerLbl, scoreLbl = GM_MakeHUD("⚔️ INFINITE ARENA")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" INFINITE ARENA")
     GM_PrepGun()
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
@@ -7697,17 +7697,17 @@ function MODE_InfiniteRespawnArena()
     GM_Timer(timerLbl, GM_Scoreboard(scoreLbl))
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 14: BATTLE ROYALE LITE
--- ═══════════════════════════════════════
+-- 
 function MODE_BattleRoyale()
     GM.mode = "BR"
     local center = Vector3.new(0, 0, 0)
     pcall(function() center = LocalPlayer.Character.HumanoidRootPart.Position end)
     local radius = 200
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🔵 BATTLE ROYALE")
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[B] BATTLE ROYALE")
     GM_PrepGun()
-    Notify("🔵 Battle Royale", string.format("Zone: %.0fm — shrinking!", radius), 3)
+    Notify("[B] Battle Royale", string.format("Zone: %.0fm - shrinking!", radius), 3)
     local loop = RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         radius = math.max(28, radius - dt * 1.8)
@@ -7739,14 +7739,14 @@ function MODE_BattleRoyale()
                     if h and h.Health > 0 then c += 1 end
                 end
             end
-            scoreLbl.Text = string.format("🔵 Zone: %.0fm\n👥 Alive: %d\n🗡️ Kills: %d", radius, c, GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text = string.format("[B] Zone: %.0fm\n Alive: %d\n Kills: %d", radius, c, GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 15: BETRAYAL (TTT-style)
--- ═══════════════════════════════════════
+-- 
 function MODE_Betrayal()
     GM.mode = "Betrayal"
     local all = Players:GetPlayers()
@@ -7754,11 +7754,11 @@ function MODE_Betrayal()
     local shuffled = {}; for _, p in ipairs(all) do table.insert(shuffled, p) end
     local traitor = shuffled[math.random(#shuffled)].Name
     local iAmTraitor = traitor == LocalPlayer.Name
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🔪 BETRAYAL")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" BETRAYAL")
     if iAmTraitor then
-        Notify("🔪 TRAITOR", "YOU are the traitor! Kill them all!", 5)
+        Notify(" TRAITOR", "YOU are the traitor! Kill them all!", 5)
     else
-        Notify("🔪 Betrayal", "Find the traitor! One of you is a killer...", 4)
+        Notify(" Betrayal", "Find the traitor! One of you is a killer...", 4)
     end
     GM_PrepGun()
     local loop = RunService.Heartbeat:Connect(function()
@@ -7774,7 +7774,7 @@ function MODE_Betrayal()
             -- innocents hunt the traitor
             local tp = Players:FindFirstChild(traitor)
             if tp and GM_KillNear(tp, 55) then
-                Notify("✅ Traitor Found!", traitor .. " was eliminated!", 4)
+                Notify("[OK] Traitor Found!", traitor .. " was eliminated!", 4)
                 GM_KillTick(LocalPlayer.Name)
                 GM_Stop()
             end
@@ -7784,15 +7784,15 @@ function MODE_Betrayal()
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
             scoreLbl.Text = iAmTraitor
-                and ("🔪 You are traitor\nKills: " .. (GM.kills[LocalPlayer.Name] or 0))
-                or  ("🔍 Hunting traitor\nKills: " .. (GM.kills[LocalPlayer.Name] or 0))
+                and (" You are traitor\nKills: " .. (GM.kills[LocalPlayer.Name] or 0))
+                or  (" Hunting traitor\nKills: " .. (GM.kills[LocalPlayer.Name] or 0))
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 16: BLOCK WAR (Hood territorial)
--- ═══════════════════════════════════════
+-- 
 function MODE_BlockWar()
     GM.mode = "BlockWar"
     local block1Center = Vector3.new(-1216.5, 253.9, -3636.4)
@@ -7807,8 +7807,8 @@ function MODE_BlockWar()
     end
     local myBlock = inBlock1[LocalPlayer.Name] and 1 or 2
     local blockPoints1, blockPoints2 = 0, 0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🏘️ BLOCK WAR")
-    Notify("🏘️ Block War", "Block " .. myBlock .. " — hold your turf!", 4)
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" BLOCK WAR")
+    Notify(" Block War", "Block " .. myBlock .. " - hold your turf!", 4)
     GM_PrepGun()
     local loop = RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
@@ -7835,23 +7835,23 @@ function MODE_BlockWar()
     table.insert(GM.conn, loop)
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text = string.format("🏘️ Block1: %.0fpts\n🏘️ Block2: %.0fpts\n\nYou: Block%d\n🗡️ %d kills",
+            scoreLbl.Text = string.format(" Block1: %.0fpts\n Block2: %.0fpts\n\nYou: Block%d\n %d kills",
                 blockPoints1, blockPoints2, myBlock, GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 17: DRIVE-BY
--- ═══════════════════════════════════════
+-- 
 function MODE_DriveBy()
     GM.mode = "DriveBy"
     Config.TheBronx.carfly = true
     Config.TheBronx.carflyspeed = 180
     local driveByKills = 0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🚗 DRIVE-BY")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" DRIVE-BY")
     GM_PrepGun()
-    Notify("🚗 Drive-By", "Get in a car! Double points from the ride!", 4)
+    Notify(" Drive-By", "Get in a car! Double points from the ride!", 4)
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         local char = LocalPlayer.Character
@@ -7882,19 +7882,19 @@ function MODE_DriveBy()
             local char = LocalPlayer.Character
             local hum  = char and char:FindFirstChildOfClass("Humanoid")
             local inCar = hum and hum.SeatPart and hum.SeatPart:IsA("VehicleSeat")
-            scoreLbl.Text = string.format("%s\n🚗 Drive-bys: %d\n🗡️ Total: %d",
-                inCar and "🚗 IN CAR (+2x)" or "🚶 ON FOOT (1x)",
+            scoreLbl.Text = string.format("%s\n Drive-bys: %d\n Total: %d",
+                inCar and " IN CAR (+2x)" or " ON FOOT (1x)",
                 driveByKills, GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 18: GANG WAR (3 gangs)
--- ═══════════════════════════════════════
+-- 
 function MODE_GangWar()
     GM.mode = "GangWar"
-    local gangNames = {"🔴 Bloods","🔵 Crips","🟡 Latin Kings"}
+    local gangNames = {"[R] Bloods","[B] Crips","[Y] Latin Kings"}
     local all = Players:GetPlayers()
     local shuffled = {}; for _, p in ipairs(all) do table.insert(shuffled, p) end
     for i = #shuffled, 2, -1 do local j = math.random(i); shuffled[i],shuffled[j]=shuffled[j],shuffled[i] end
@@ -7904,8 +7904,8 @@ function MODE_GangWar()
     end
     local myGang = inGang[LocalPlayer.Name] or 1
     local gangKills = {0,0,0}
-    local _, timerLbl, scoreLbl = GM_MakeHUD("💀 GANG WAR")
-    Notify("💀 Gang War", "You rep: " .. gangNames[myGang], 4)
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" GANG WAR")
+    Notify(" Gang War", "You rep: " .. gangNames[myGang], 4)
     GM_PrepGun()
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
@@ -7923,17 +7923,17 @@ function MODE_GangWar()
         if scoreLbl and scoreLbl.Parent then
             local lines = {}
             for i, name in ipairs(gangNames) do
-                table.insert(lines, name .. ": " .. (gangKills[i] or 0) .. (i==myGang and " ◄ YOU" or ""))
+                table.insert(lines, name .. ": " .. (gangKills[i] or 0) .. (i==myGang and "  YOU" or ""))
             end
-            table.insert(lines, "\n🗡️ " .. (GM.kills[LocalPlayer.Name] or 0))
+            table.insert(lines, "\n " .. (GM.kills[LocalPlayer.Name] or 0))
             scoreLbl.Text = table.concat(lines, "\n")
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 19: HITMAN CONTRACT
--- ═══════════════════════════════════════
+-- 
 function MODE_Hitman()
     GM.mode = "Hitman"
     local contracts = 0
@@ -7945,17 +7945,17 @@ function MODE_Hitman()
         if #all == 0 then return end
         currentTarget = all[math.random(#all)].Name
         contractLeft  = contractTimer
-        Notify("📋 Contract", "Target: " .. currentTarget, 3)
+        Notify(" Contract", "Target: " .. currentTarget, 3)
     end
     assignContract()
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🎯 HITMAN")
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[AIM] HITMAN")
     GM_PrepGun()
     local loop = RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         contractLeft -= dt
-        timerLbl.Text = string.format("📋 Contract: %.0fs", math.max(0, contractLeft))
+        timerLbl.Text = string.format(" Contract: %.0fs", math.max(0, contractLeft))
         if contractLeft <= 0 then
-            Notify("❌ Failed", (currentTarget or "?") .. " got away!", 2)
+            Notify(" Failed", (currentTarget or "?") .. " got away!", 2)
             assignContract(); return
         end
         if currentTarget then
@@ -7964,11 +7964,11 @@ function MODE_Hitman()
                 local hum = t.Character:FindFirstChildOfClass("Humanoid")
                 if hum and hum.Health <= 0 then
                     contracts += 1; GM_KillTick(LocalPlayer.Name, 3)
-                    Notify("✅ Done", currentTarget .. " eliminated!", 2)
+                    Notify("[OK] Done", currentTarget .. " eliminated!", 2)
                     task.wait(0.5); assignContract()
                 elseif GM_KillNear(t, 300) then
                     contracts += 1; GM_KillTick(LocalPlayer.Name, 3)
-                    Notify("✅ Done", currentTarget .. " down!", 2)
+                    Notify("[OK] Done", currentTarget .. " down!", 2)
                     task.wait(0.5); assignContract()
                 end
             else
@@ -7980,7 +7980,7 @@ function MODE_Hitman()
     local timerConn = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text = string.format("🎯 Target:\n  %s\n\n✅ Contracts: %d\n🗡️ Kills: %d",
+            scoreLbl.Text = string.format("[AIM] Target:\n  %s\n\n[OK] Contracts: %d\n Kills: %d",
                 currentTarget or "none", contracts, GM.kills[LocalPlayer.Name] or 0)
         end
     end)
@@ -7995,9 +7995,9 @@ function MODE_Hitman()
     table.insert(GM.conn, rConn)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 20: BANK HEIST SHOOTOUT
--- ═══════════════════════════════════════
+-- 
 function MODE_BankHeist()
     GM.mode = "BankHeist"
     local vaultPos = Vector3.new(-217.57, 373.80, -1216.21)
@@ -8013,9 +8013,9 @@ function MODE_BankHeist()
     task.wait(0.4)
     pcall(function() BypassTp(CFrame.new(vaultPos)) end)
     local vaultPoints = 0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🏦 BANK HEIST")
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[BANK] BANK HEIST")
     GM_PrepGun()
-    Notify("🏦 Bank Heist", "Hold the vault! Kill on sight!", 4)
+    Notify("[BANK] Bank Heist", "Hold the vault! Kill on sight!", 4)
     local loop = RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         local myHRP = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
@@ -8030,22 +8030,22 @@ function MODE_BankHeist()
         if scoreLbl and scoreLbl.Parent then
             local myHRP = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
             local inV = myHRP and (myHRP.Position - vaultPos).Magnitude < 30
-            scoreLbl.Text = string.format("%s\n💰 Vault: %.0fpts\n🗡️ Kills: %d",
-                inV and "✅ IN VAULT (+3/s)" or "❌ OUTSIDE", vaultPoints, GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text = string.format("%s\n[MONEY] Vault: %.0fpts\n Kills: %d",
+                inV and "[OK] IN VAULT (+3/s)" or " OUTSIDE", vaultPoints, GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 21: RETALIATION
--- ═══════════════════════════════════════
+-- 
 function MODE_Retaliation()
     GM.mode = "Retaliation"
     local retTarget = SelectedPlayer
     local retCount  = 0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🔁 RETALIATION")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" RETALIATION")
     GM_PrepGun()
-    Notify("🔁 Retaliation", "Hunting: " .. (retTarget or "auto-detect"), 3)
+    Notify(" Retaliation", "Hunting: " .. (retTarget or "auto-detect"), 3)
     local function hookDeath(char)
         local hum = char and char:FindFirstChildOfClass("Humanoid")
         if not hum then return end
@@ -8059,7 +8059,7 @@ function MODE_Retaliation()
                     if th then local d=(th.Position-hrp.Position).Magnitude; if d<bestD then bestD=d;best=p end end
                 end
             end
-            if best then retTarget=best.Name; Notify("⚡ Retaliate!","Hunting "..retTarget,3) end
+            if best then retTarget=best.Name; Notify("* Retaliate!","Hunting "..retTarget,3) end
         end)
     end
     if LocalPlayer.Character then hookDeath(LocalPlayer.Character) end
@@ -8070,21 +8070,21 @@ function MODE_Retaliation()
         local t = Players:FindFirstChild(retTarget)
         if t and GM_KillNear(t, 300) then
             retCount += 1; GM_KillTick(LocalPlayer.Name, 2)
-            Notify("💀 Got em!", retTarget .. " folded!", 2)
+            Notify(" Got em!", retTarget .. " folded!", 2)
         end
     end)
     table.insert(GM.conn, loop)
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text = string.format("🎯 Hunting:\n  %s\n\n🔁 Retals: %d\n🗡️ Kills: %d",
+            scoreLbl.Text = string.format("[AIM] Hunting:\n  %s\n\n Retals: %d\n Kills: %d",
                 retTarget or "none", retCount, GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 22: EXECUTION ROOM
--- ═══════════════════════════════════════
+-- 
 function MODE_ExecutionRoom()
     GM.mode = "Execution"
     local queue = {}
@@ -8093,9 +8093,9 @@ function MODE_ExecutionRoom()
     end
     for i = #queue, 2, -1 do local j=math.random(i); queue[i],queue[j]=queue[j],queue[i] end
     local qIdx = 1; local executed = 0; local execTimer = 0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("⚰️ EXECUTION")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" EXECUTION")
     GM_PrepGun()
-    Notify("⚰️ Execution Room", "They come to you. One by one.", 4)
+    Notify(" Execution Room", "They come to you. One by one.", 4)
     local loop = RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         execTimer += dt
@@ -8112,7 +8112,7 @@ function MODE_ExecutionRoom()
                     task.wait(0.3)
                     pcall(function() KillGunMod(t,"Head",math.huge) end)
                     executed += 1; GM_KillTick(LocalPlayer.Name)
-                    Notify("⚰️ Executed", tName, 1)
+                    Notify(" Executed", tName, 1)
                 end
             end
         end
@@ -8120,20 +8120,20 @@ function MODE_ExecutionRoom()
     table.insert(GM.conn, loop)
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text = string.format("⚰️ Executed: %d\n\n⏳ Next:\n  %s", executed, queue[qIdx] or queue[1] or "?")
+            scoreLbl.Text = string.format(" Executed: %d\n\n Next:\n  %s", executed, queue[qIdx] or queue[1] or "?")
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 23: NO MERCY (Spawn Kill)
--- ═══════════════════════════════════════
+-- 
 function MODE_NoMercy()
     GM.mode = "NoMercy"
     local spawnKills = 0; local watched = {}
-    local _, timerLbl, scoreLbl = GM_MakeHUD("💀 NO MERCY")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" NO MERCY")
     GM_PrepGun()
-    Notify("💀 No Mercy", "Kill them on spawn. Zero chill.", 3)
+    Notify(" No Mercy", "Kill them on spawn. Zero chill.", 3)
     local function watchPlayer(p)
         if p == LocalPlayer or watched[p.Name] then return end
         watched[p.Name] = true
@@ -8144,7 +8144,7 @@ function MODE_NoMercy()
                 local hum = char:FindFirstChildOfClass("Humanoid")
                 if hum and hum.Health > 0 then
                     KillGunMod(p,"Head",math.huge); spawnKills+=1; GM_KillTick(LocalPlayer.Name)
-                    Notify("💀 Spawn Kill", p.Name, 1)
+                    Notify(" Spawn Kill", p.Name, 1)
                 end
             end)
         end)
@@ -8164,14 +8164,14 @@ function MODE_NoMercy()
     table.insert(GM.conn, loop)
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text = string.format("💀 Spawn kills: %d\n🗡️ Total: %d", spawnKills, GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text = string.format(" Spawn kills: %d\n Total: %d", spawnKills, GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 24: MANHUNT
--- ═══════════════════════════════════════
+-- 
 function MODE_Manhunt()
     GM.mode = "Manhunt"
     local all = GM_GetAll(false)
@@ -8179,15 +8179,15 @@ function MODE_Manhunt()
     local fugitive = all[math.random(#all)].Name
     local iAmFugitive = fugitive == LocalPlayer.Name
     local survivalPts = 0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🏃 MANHUNT")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" MANHUNT")
     if iAmFugitive then
-        Notify("🏃 FUGITIVE","YOU are the fugitive! STAY ALIVE!",5)
+        Notify(" FUGITIVE","YOU are the fugitive! STAY ALIVE!",5)
         pcall(function()
             local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
             if hum then hum.WalkSpeed=36 end
         end)
     else
-        Notify("🔫 Manhunt","Hunt: "..fugitive.." — take them down!",4)
+        Notify(" Manhunt","Hunt: "..fugitive.." - take them down!",4)
         GM_PrepGun()
     end
     local loop = RunService.Heartbeat:Connect(function(dt)
@@ -8198,13 +8198,13 @@ function MODE_Manhunt()
                 survivalPts += dt
                 if hum.WalkSpeed < 36 then hum.WalkSpeed = 36 end
             else
-                Notify("💀 Caught!","Fugitive eliminated!",4); GM_Stop(); return
+                Notify(" Caught!","Fugitive eliminated!",4); GM_Stop(); return
             end
         else
             local fp = Players:FindFirstChild(fugitive)
             if fp and GM_KillNear(fp, 300) then
                 GM_KillTick(LocalPlayer.Name, 5)
-                Notify("✅ CAUGHT!",fugitive.." was caught!",5); GM_Stop(); return
+                Notify("[OK] CAUGHT!",fugitive.." was caught!",5); GM_Stop(); return
             end
         end
     end)
@@ -8212,15 +8212,15 @@ function MODE_Manhunt()
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
             scoreLbl.Text = iAmFugitive
-                and string.format("🏃 FUGITIVE\n⏱ Survived: %.0fs", survivalPts)
-                or  string.format("🔫 Hunting:\n  %s\n🗡️ Kills: %d", fugitive, GM.kills[LocalPlayer.Name] or 0)
+                and string.format(" FUGITIVE\n Survived: %.0fs", survivalPts)
+                or  string.format(" Hunting:\n  %s\n Kills: %d", fugitive, GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 25: MONEY BAG RUSH
--- ═══════════════════════════════════════
+-- 
 function MODE_MoneyBagRush()
     GM.mode = "MoneyBag"
     local bagPoints = {}
@@ -8228,9 +8228,9 @@ function MODE_MoneyBagRush()
     local all = GM_GetAll(false)
     local bagHolder = #all > 0 and all[math.random(#all)].Name or LocalPlayer.Name
     local holdTimer = 0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("💰 MONEY BAG RUSH")
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[MONEY] MONEY BAG RUSH")
     GM_PrepGun()
-    Notify("💰 Money Bag Rush", bagHolder .. " has the bag!", 3)
+    Notify("[MONEY] Money Bag Rush", bagHolder .. " has the bag!", 3)
     local loop = RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         holdTimer += dt
@@ -8248,14 +8248,14 @@ function MODE_MoneyBagRush()
                         if th and hhrp then local d=(th.Position-hhrp.Position).Magnitude; if d<bestD then bestD=d;best=p end end
                     end
                 end
-                if best then bagHolder=best.Name; Notify("💰 New Holder!", bagHolder.." grabbed the bag!", 2) end
+                if best then bagHolder=best.Name; Notify("[MONEY] New Holder!", bagHolder.." grabbed the bag!", 2) end
             end
         end
         if bagHolder and bagHolder ~= LocalPlayer.Name then
             local t = Players:FindFirstChild(bagHolder)
             if t and GM_KillNear(t, 80) then
                 GM_KillTick(LocalPlayer.Name, 2)
-                Notify("💰 Stolen!", "You got the bag!", 2)
+                Notify("[MONEY] Stolen!", "You got the bag!", 2)
                 bagHolder = LocalPlayer.Name; holdTimer = 0
             end
         end
@@ -8265,16 +8265,16 @@ function MODE_MoneyBagRush()
         if scoreLbl and scoreLbl.Parent then
             local sorted = {}; for n,s in pairs(bagPoints) do table.insert(sorted,{name=n,s=s}) end
             table.sort(sorted,function(a,b) return a.s>b.s end)
-            local lines = {"💰 Holder: "..(bagHolder or "?"),""}
-            for i,e in ipairs(sorted) do if i>4 then break end table.insert(lines,string.format("%d. %s — %.0fs",i,e.name:sub(1,9),e.s)) end
+            local lines = {"[MONEY] Holder: "..(bagHolder or "?"),""}
+            for i,e in ipairs(sorted) do if i>4 then break end table.insert(lines,string.format("%d. %s - %.0fs",i,e.name:sub(1,9),e.s)) end
             scoreLbl.Text = table.concat(lines,"\n")
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 26: PRISON BREAK
--- ═══════════════════════════════════════
+-- 
 function MODE_PrisonBreak()
     GM.mode = "PrisonBreak"
     local prisonPos = Vector3.new(-1135.0,254.7,-3330.9)
@@ -8287,9 +8287,9 @@ function MODE_PrisonBreak()
         end
     end
     task.wait(0.3)
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🔐 PRISON BREAK")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" PRISON BREAK")
     GM_PrepGun()
-    Notify("🔐 Prison Break","Escape to hospital! Kill the guards!",4)
+    Notify(" Prison Break","Escape to hospital! Kill the guards!",4)
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _, p in pairs(Players:GetPlayers()) do
@@ -8297,8 +8297,8 @@ function MODE_PrisonBreak()
             local th = p.Character:FindFirstChild("HumanoidRootPart")
             if th and (th.Position-escapePos).Magnitude < escapeRadius then
                 escaped[p.Name]=true
-                if p==LocalPlayer then Notify("🏃 ESCAPED!","You made it!",5); GM_KillTick(LocalPlayer.Name,5)
-                else Notify("👀 Escaped",p.Name.." got out!",2) end
+                if p==LocalPlayer then Notify(" ESCAPED!","You made it!",5); GM_KillTick(LocalPlayer.Name,5)
+                else Notify(" Escaped",p.Name.." got out!",2) end
             end
             if p~=LocalPlayer and not escaped[p.Name] and GM_KillNear(p,70) then GM_KillTick(LocalPlayer.Name) end
         end
@@ -8309,21 +8309,21 @@ function MODE_PrisonBreak()
             local ec=0; for _ in pairs(escaped) do ec+=1 end
             local myHRP=LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
             local dist=myHRP and math.floor((myHRP.Position-escapePos).Magnitude) or 999
-            scoreLbl.Text=string.format("🏃 Escaped: %d\n📍 To exit: %dm\n🗡️ Kills: %d",ec,dist,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format(" Escaped: %d\n To exit: %dm\n Kills: %d",ec,dist,GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 27: FREE SHOOT (Warmup)
--- ═══════════════════════════════════════
+-- 
 function MODE_FreeShoot()
     GM.mode = "FreeShoot"
     _G.respawn = true
     local shots = 0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🎯 FREE SHOOT")
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[AIM] FREE SHOOT")
     GM_PrepGun()
-    Notify("🎯 Free Shoot","Warmup — no rules, inf ammo, auto respawn.",3)
+    Notify("[AIM] Free Shoot","Warmup - no rules, inf ammo, auto respawn.",3)
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _, p in pairs(Players:GetPlayers()) do
@@ -8334,33 +8334,33 @@ function MODE_FreeShoot()
     table.insert(GM.conn, loop)
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text = string.format("🎯 Shots: %d\n♻️ Auto-respawn: ON", shots)
+            scoreLbl.Text = string.format("[AIM] Shots: %d\n Auto-respawn: ON", shots)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 28: TURF SHOOTOUT
 -- Sprint around the whole map, pop anyone in sight
 -- Highest kill streak wins the turf
--- ═══════════════════════════════════════
+-- 
 function MODE_TurfShootout()
     GM.mode = "TurfShootout"
     local streak = 0; local bestStreak = 0; local deathWatch
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🌆 TURF SHOOTOUT")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" TURF SHOOTOUT")
     GM_PrepGun()
     -- max speed
     pcall(function()
         local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
         if hum then hum.WalkSpeed=28 end
     end)
-    Notify("🌆 Turf Shootout","Run the streets. Keep the streak alive.",4)
+    Notify(" Turf Shootout","Run the streets. Keep the streak alive.",4)
     local function hookStreak(char)
         local hum = char and char:FindFirstChildOfClass("Humanoid")
         if hum then hum.Died:Connect(function()
             if not GM.active then return end
             if streak > bestStreak then bestStreak=streak end
-            streak=0; Notify("💀 Streak broken","Best: "..bestStreak,2)
+            streak=0; Notify(" Streak broken","Best: "..bestStreak,2)
         end) end
     end
     if LocalPlayer.Character then hookStreak(LocalPlayer.Character) end
@@ -8376,40 +8376,40 @@ function MODE_TurfShootout()
             if p~=LocalPlayer and GM_KillNear(p,75) then
                 streak+=1; GM_KillTick(LocalPlayer.Name)
                 if streak > bestStreak then bestStreak=streak end
-                if streak==3 then Notify("🔥 On Fire!","3 streak!",2)
-                elseif streak==5 then Notify("💀 Rampage!","5 streak!",2)
-                elseif streak==10 then Notify("👑 GODLIKE","10 streak!",3) end
+                if streak==3 then Notify("[FIRE] On Fire!","3 streak!",2)
+                elseif streak==5 then Notify(" Rampage!","5 streak!",2)
+                elseif streak==10 then Notify(" GODLIKE","10 streak!",3) end
             end
         end
     end)
     table.insert(GM.conn, loop)
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text = string.format("🔥 Streak: %d\n👑 Best: %d\n🗡️ Total: %d",
+            scoreLbl.Text = string.format("[FIRE] Streak: %d\n Best: %d\n Total: %d",
                 streak, bestStreak, GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 29: SHOOT THE WITNESSES
 -- Call police, then eliminate everyone before they snitch
 -- Score = how fast you clear the server
--- ═══════════════════════════════════════
+-- 
 function MODE_ShootWitnesses()
     GM.mode = "ShootWitnesses"
     local eliminated = 0; local startTime = tick()
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🚔 SHOOT THE WITNESSES")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" SHOOT THE WITNESSES")
     GM_PrepGun()
     -- call police immediately as the catalyst
     for i = 1, 5 do pcall(function() ReplicatedStorage.CallPolice:FireServer() end); task.wait(0.05) end
-    Notify("🚔 Shoot the Witnesses","Police called. Clean house. FAST.",4)
+    Notify(" Shoot the Witnesses","Police called. Clean house. FAST.",4)
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _, p in pairs(Players:GetPlayers()) do
             if p~=LocalPlayer and GM_KillNear(p,300) then
                 eliminated+=1; GM_KillTick(LocalPlayer.Name)
-                Notify("🤫 Silenced",p.Name,1)
+                Notify(" Silenced",p.Name,1)
             end
         end
     end)
@@ -8418,30 +8418,30 @@ function MODE_ShootWitnesses()
         if scoreLbl and scoreLbl.Parent then
             local elapsed = math.floor(tick()-startTime)
             local remaining = #Players:GetPlayers()-1
-            scoreLbl.Text = string.format("🤫 Eliminated: %d\n👥 Left: %d\n⏱ Time: %ds",
+            scoreLbl.Text = string.format(" Eliminated: %d\n Left: %d\n Time: %ds",
                 eliminated, math.max(0,remaining), elapsed)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 30: SURVIVAL WAVE
 -- Waves of players attack you, survive as many waves as possible
--- ═══════════════════════════════════════
+-- 
 function MODE_SurvivalWave()
     GM.mode = "Survival"
     local wave = 0; local kills = 0; local waveActive = false
     local waveDelay = 5; local waveTimer = waveDelay
     _G.respawn = true
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🌊 SURVIVAL WAVE")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" SURVIVAL WAVE")
     GM_PrepGun()
-    Notify("🌊 Survival Wave","Survive the waves. They keep coming.",4)
+    Notify(" Survival Wave","Survive the waves. They keep coming.",4)
     local loop = RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         waveTimer -= dt
         if waveTimer <= 0 then
             wave += 1; waveTimer = math.max(2, 8 - wave*0.3); waveActive = true
-            Notify("🌊 WAVE "..wave, #Players:GetPlayers()-1 .." enemies incoming!", 2)
+            Notify(" WAVE "..wave, #Players:GetPlayers()-1 .." enemies incoming!", 2)
         end
         if waveActive then
             local cleared = true
@@ -8460,31 +8460,31 @@ function MODE_SurvivalWave()
                     end
                 end
             end
-            if cleared then waveActive=false; Notify("✅ Wave "..wave.." cleared!","Get ready...",2) end
+            if cleared then waveActive=false; Notify("[OK] Wave "..wave.." cleared!","Get ready...",2) end
         end
     end)
     table.insert(GM.conn, loop)
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text = string.format("🌊 Wave: %d\n💀 Kills: %d\n%s",
-                wave, kills, waveActive and "⚔️ WAVE ACTIVE" or string.format("⏳ Next in %.0fs",waveTimer))
+            scoreLbl.Text = string.format(" Wave: %d\n Kills: %d\n%s",
+                wave, kills, waveActive and " WAVE ACTIVE" or string.format(" Next in %.0fs",waveTimer))
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 31: DRIVE & CLAP
 -- Car on, sprint map, kil anyone you pass
 -- Score = most kills in one continuous car run
--- ═══════════════════════════════════════
+-- 
 function MODE_DriveAndClap()
     GM.mode = "DriveAndClap"
     Config.TheBronx.carfly = true
     Config.TheBronx.carflyspeed = 220
     local runKills = 0; local inCar = false
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🏎️ DRIVE & CLAP")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" DRIVE & CLAP")
     GM_PrepGun()
-    Notify("🏎️ Drive & Clap","Get in a car. Never stop. Never miss.",4)
+    Notify(" Drive & Clap","Get in a car. Never stop. Never miss.",4)
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         local char = LocalPlayer.Character
@@ -8504,17 +8504,17 @@ function MODE_DriveAndClap()
     table.insert(GM.conn, stopWatch)
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text = string.format("%s\n🏎️ Run kills: %d\n🗡️ Total: %d",
-                inCar and "🏎️ IN CAR — 2x pts" or "🚶 Walking — 1x pts",
+            scoreLbl.Text = string.format("%s\n Run kills: %d\n Total: %d",
+                inCar and " IN CAR - 2x pts" or " Walking - 1x pts",
                 runKills, GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 32: DEAD END ALLEY
 -- TP all players into a tight corridor, pure slaughter
--- ═══════════════════════════════════════
+-- 
 function MODE_DeadEndAlley()
     GM.mode = "DeadEnd"
     -- Narrow alley coordinates (approximated from map)
@@ -8529,9 +8529,9 @@ function MODE_DeadEndAlley()
     end
     task.wait(0.3)
     _G.respawn = true
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🔫 DEAD END ALLEY")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" DEAD END ALLEY")
     GM_PrepGun()
-    Notify("🔫 Dead End Alley","Tight space. No escape. Go.",3)
+    Notify(" Dead End Alley","Tight space. No escape. Go.",3)
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _, p in pairs(Players:GetPlayers()) do
@@ -8542,53 +8542,53 @@ function MODE_DeadEndAlley()
     GM_Timer(timerLbl, GM_Scoreboard(scoreLbl))
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 33: BODY COUNT RACE
 -- First to 10 kills wins, announces winner instantly
--- ═══════════════════════════════════════
+-- 
 function MODE_BodyCountRace()
     GM.mode = "BodyCount"
     local target = 10; local myCount = 0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("💀 BODY COUNT RACE")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" BODY COUNT RACE")
     GM_PrepGun()
-    Notify("💀 Body Count Race","First to "..target.." kills wins.",3)
+    Notify(" Body Count Race","First to "..target.." kills wins.",3)
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _, p in pairs(Players:GetPlayers()) do
             if p~=LocalPlayer and GM_KillNear(p,80) then
                 myCount+=1; GM_KillTick(LocalPlayer.Name)
                 if myCount >= target then
-                    Notify("🏆 WINNER!","Body count reached "..target.."!",6)
+                    Notify(" WINNER!","Body count reached "..target.."!",6)
                     GM_Stop(); return
                 end
-                Notify("💀 "..myCount.."/"..target,"Keep going.",1)
+                Notify(" "..myCount.."/"..target,"Keep going.",1)
             end
         end
     end)
     table.insert(GM.conn, loop)
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text = string.format("💀 %d / %d kills\n🎯 Need: %d more",
+            scoreLbl.Text = string.format(" %d / %d kills\n[AIM] Need: %d more",
                 myCount, target, math.max(0,target-myCount))
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 34: RIDE OR DIE
 -- Pick a partner (SelectedPlayer), protect each other
 -- You kill their enemies, they kill yours
 -- You vs all other pairs
--- ═══════════════════════════════════════
+-- 
 function MODE_RideOrDie()
     GM.mode = "RideOrDie"
     local partner = SelectedPlayer
     if not partner then Notify("Ride or Die","Select a partner first (Main tab)!",3); GM_Stop(); return end
     local partnerP = Players:FindFirstChild(partner)
     if not partnerP then Notify("Ride or Die","Partner not found!",2); GM_Stop(); return end
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🤝 RIDE OR DIE")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" RIDE OR DIE")
     GM_PrepGun()
-    Notify("🤝 Ride or Die","Riding with: "..partner.." — protect each other!",4)
+    Notify(" Ride or Die","Riding with: "..partner.." - protect each other!",4)
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         -- protect partner: kill anyone near them
@@ -8619,19 +8619,19 @@ function MODE_RideOrDie()
                     partnerAlive=h and h.Health>0
                 end
             end)
-            scoreLbl.Text = string.format("🤝 Partner: %s\n%s\n🗡️ Kills: %d",
-                partner, partnerAlive and "✅ ALIVE" or "💀 DOWN", GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text = string.format(" Partner: %s\n%s\n Kills: %d",
+                partner, partnerAlive and "[OK] ALIVE" or " DOWN", GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ══════════════════════════════════════════════════════
--- HOOD & SHOOTING PACK V3 — 20 New Modes
--- ══════════════════════════════════════════════════════
+-- 
+-- HOOD & SHOOTING PACK V3 - 20 New Modes
+-- 
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 35: CORNER BEEF
--- ═══════════════════════════════════════
+-- 
 function MODE_CornerBeef()
     GM.mode = "CornerBeef"
     local corners = {
@@ -8648,15 +8648,15 @@ function MODE_CornerBeef()
         for _, c in ipairs(corners) do local d=(myHRP.Position-c).Magnitude; if d<best then best=d;myCorner=c end end
     end
     local cornerRadius = 35; local cornerPoints = 0; local shrinkTimer = 60
-    local _, timerLbl, scoreLbl = GM_MakeHUD("📍 CORNER BEEF")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" CORNER BEEF")
     GM_PrepGun()
-    Notify("📍 Corner Beef","Hold your corner. Run up and get dropped.",4)
+    Notify(" Corner Beef","Hold your corner. Run up and get dropped.",4)
     local loop = RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         shrinkTimer -= dt
         if shrinkTimer <= 0 then
             shrinkTimer=60; cornerRadius=math.max(10,cornerRadius-8)
-            Notify("📍 Zone","Shrinking to "..cornerRadius.."m!",2)
+            Notify(" Zone","Shrinking to "..cornerRadius.."m!",2)
         end
         local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
         if h and (h.Position-myCorner).Magnitude < cornerRadius then cornerPoints+=dt*2 end
@@ -8674,14 +8674,14 @@ function MODE_CornerBeef()
         if scoreLbl and scoreLbl.Parent then
             local h=LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
             local on=h and (h.Position-myCorner).Magnitude<cornerRadius
-            scoreLbl.Text=string.format("%s\n📍 Zone:%dm\n⭐%.0fpts\n🗡️%d",on and "✅ ON CORNER" or "❌ OFF",cornerRadius,cornerPoints,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format("%s\n Zone:%dm\n%.0fpts\n%d",on and "[OK] ON CORNER" or " OFF",cornerRadius,cornerPoints,GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 36: STRAPPED RUSH
--- ═══════════════════════════════════════
+-- 
 function MODE_StrappedRush()
     GM.mode = "StrappedRush"
     local gunShopLobby = Vector3.new(-224.4,283.8,-794.7)
@@ -8691,39 +8691,39 @@ function MODE_StrappedRush()
     end
     task.wait(0.5)
     local needed=3; local got=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🔫 STRAPPED RUSH")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" STRAPPED RUSH")
     task.spawn(function()
         task.wait(1)
         pcall(function() ReplicatedStorage:WaitForChild("ShopRemote5"):InvokeServer("Glock17") end)
         task.wait(0.3); GM_PrepGun()
-        Notify("🔫 Strapped Rush","Race to "..needed.." kills. GO!",3)
+        Notify(" Strapped Rush","Race to "..needed.." kills. GO!",3)
     end)
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _, p in pairs(Players:GetPlayers()) do
             if p~=LocalPlayer and GM_KillNear(p,80) then
                 got+=1; GM_KillTick(LocalPlayer.Name)
-                if got>=needed then Notify("🏆 Strapped Rush","Done! "..needed.." kills!",5); GM_Stop(); return end
+                if got>=needed then Notify(" Strapped Rush","Done! "..needed.." kills!",5); GM_Stop(); return end
             end
         end
     end)
     table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🔫 Need: %d\n✅ Got: %d",needed,got)
+            scoreLbl.Text=string.format(" Need: %d\n[OK] Got: %d",needed,got)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 37: OPPS ON SIGHT
--- ═══════════════════════════════════════
+-- 
 function MODE_OppsOnSight()
     GM.mode = "OOS"
     local oos=0; local detections={}
-    local _, timerLbl, scoreLbl = GM_MakeHUD("👁️ OPPS ON SIGHT")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" OPPS ON SIGHT")
     GM_PrepGun()
-    Notify("👁️ Opps on Sight","Anyone enters your radius — instant.",3)
+    Notify(" Opps on Sight","Anyone enters your radius - instant.",3)
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         local h=LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
@@ -8733,7 +8733,7 @@ function MODE_OppsOnSight()
             local hum=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
             if h and th and hum and hum.Health>0 then
                 local dist=(h.Position-th.Position).Magnitude
-                if dist<50 and not detections[p.Name] then detections[p.Name]=true; Notify("👁️ OOS",p.Name.." spotted!",1)
+                if dist<50 and not detections[p.Name] then detections[p.Name]=true; Notify(" OOS",p.Name.." spotted!",1)
                 elseif dist>=50 then detections[p.Name]=false end
                 if GM_KillNear(p,70) then oos+=1; GM_KillTick(LocalPlayer.Name) end
             end
@@ -8747,20 +8747,20 @@ function MODE_OppsOnSight()
                 if p~=LocalPlayer and p.Character then local th=p.Character:FindFirstChild("HumanoidRootPart")
                     if h and th and (h.Position-th.Position).Magnitude<50 then nearby+=1 end end
             end
-            scoreLbl.Text=string.format("👁️ Nearby:%d\n🗡️ OOS:%d\n🎯 Total:%d",nearby,oos,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format(" Nearby:%d\n OOS:%d\n[AIM] Total:%d",nearby,oos,GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 38: SHOOT AND LOOT
--- ═══════════════════════════════════════
+-- 
 function MODE_ShootAndLoot()
     GM.mode = "ShootAndLoot"
     local loot=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("💸 SHOOT & LOOT")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" SHOOT & LOOT")
     GM_PrepGun()
-    Notify("💸 Shoot & Loot","Kill. Loot. Stack up.",3)
+    Notify(" Shoot & Loot","Kill. Loot. Stack up.",3)
     local function pickupNearby()
         pcall(function()
             for _, obj in pairs(workspace:GetDescendants()) do
@@ -8783,14 +8783,14 @@ function MODE_ShootAndLoot()
     table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("💸 Looted:$%d\n🗡️ Kills:%d",loot,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format(" Looted:$%d\n Kills:%d",loot,GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 39: BEEF IN THE TRAP
--- ═══════════════════════════════════════
+-- 
 function MODE_BeefInTheTrap()
     GM.mode = "TrapBeef"
     local trapPos=Vector3.new(-741.2,263.0,-955.8)
@@ -8799,9 +8799,9 @@ function MODE_BeefInTheTrap()
             if th then pcall(function() th.CFrame=CFrame.new(trapPos+Vector3.new(math.random(-6,6),1,math.random(-6,6))) end) end end
     end
     task.wait(0.3); _G.respawn=true
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🍳 BEEF IN THE TRAP")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" BEEF IN THE TRAP")
     GM_PrepGun()
-    Notify("🍳 Trap Beef","Everybody in the trap. No exits.",4)
+    Notify(" Trap Beef","Everybody in the trap. No exits.",4)
     local loop = RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _, p in pairs(Players:GetPlayers()) do
@@ -8820,9 +8820,9 @@ function MODE_BeefInTheTrap()
     GM_Timer(timerLbl,GM_Scoreboard(scoreLbl))
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 40: ROOFTOP WARS
--- ═══════════════════════════════════════
+-- 
 function MODE_RooftopWars()
     GM.mode = "Rooftop"
     local roofPos=Vector3.new(-1482.8,463.4,-3690.7)
@@ -8832,9 +8832,9 @@ function MODE_RooftopWars()
     end
     task.wait(0.4); _G.respawn=true
     local streak=0; local best=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🏙️ ROOFTOP WARS")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" ROOFTOP WARS")
     GM_PrepGun()
-    Notify("🏙️ Rooftop Wars","Fight from the top.",4)
+    Notify(" Rooftop Wars","Fight from the top.",4)
     local function hookDeath(char)
         local hum=char and char:FindFirstChildOfClass("Humanoid")
         if hum then hum.Died:Connect(function() if streak>best then best=streak end; streak=0 end) end
@@ -8854,73 +8854,73 @@ function MODE_RooftopWars()
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🏙️ Streak:%d\n👑 Best:%d\n🗡️ Total:%d",streak,best,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format(" Streak:%d\n Best:%d\n Total:%d",streak,best,GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 41: GHOST MODE
--- ═══════════════════════════════════════
+-- 
 function MODE_GhostMode()
     GM.mode = "Ghost"
     setCollide(false)
     local ghostKills=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("👻 GHOST MODE")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" GHOST MODE")
     GM_PrepGun()
-    Notify("👻 Ghost Mode","Noclip on. Walk through walls. Be the ghost.",4)
+    Notify(" Ghost Mode","Noclip on. Walk through walls. Be the ghost.",4)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         setCollide(false)
         for _,p in pairs(Players:GetPlayers()) do
             if p~=LocalPlayer and GM_KillNear(p,300) then
                 ghostKills+=1; GM_KillTick(LocalPlayer.Name)
-                Notify("👻 Haunted",p.Name.." never saw it coming!",1)
+                Notify(" Haunted",p.Name.." never saw it coming!",1)
             end
         end
     end); table.insert(GM.conn,loop)
     local sw=RunService.Heartbeat:Connect(function() if not GM.active then setCollide(true) end end); table.insert(GM.conn,sw)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("👻 Ghost kills:%d\n🔮 Noclip:ON\n🗡️ Total:%d",ghostKills,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format(" Ghost kills:%d\n Noclip:ON\n Total:%d",ghostKills,GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 42: POLICE RAID
--- ═══════════════════════════════════════
+-- 
 function MODE_PoliceRaid()
     GM.mode = "PoliceRaid"
     local raids=0; local raidTimer=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🚔 POLICE RAID")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" POLICE RAID")
     GM_PrepGun()
-    Notify("🚔 Police Raid","Auto-call 12 on repeat. Clear the block.",4)
+    Notify(" Police Raid","Auto-call 12 on repeat. Clear the block.",4)
     local loop=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         raidTimer+=dt
-        if raidTimer>=5 then raidTimer=0; raids+=1; pcall(function() ReplicatedStorage.CallPolice:FireServer() end); Notify("🚔 Raid #"..raids,"5-0 called!",1) end
+        if raidTimer>=5 then raidTimer=0; raids+=1; pcall(function() ReplicatedStorage.CallPolice:FireServer() end); Notify(" Raid #"..raids,"5-0 called!",1) end
         for _,p in pairs(Players:GetPlayers()) do if p~=LocalPlayer and GM_KillNear(p,80) then GM_KillTick(LocalPlayer.Name) end end
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🚔 Raids:%d\n🗡️ Cleaned:%d",raids,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format(" Raids:%d\n Cleaned:%d",raids,GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 43: SNITCH HUNT
--- ═══════════════════════════════════════
+-- 
 function MODE_SnitchHunt()
     GM.mode = "SnitchHunt"
     local snitch=nil; local snitches=0
     local function pickSnitch()
         local all=GM_GetAll(true)
-        if #all>0 then snitch=all[math.random(#all)].Name; Notify("🤫 Snitch","SILENCE: "..snitch,3) end
+        if #all>0 then snitch=all[math.random(#all)].Name; Notify(" Snitch","SILENCE: "..snitch,3) end
     end
     pickSnitch()
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🤫 SNITCH HUNT")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" SNITCH HUNT")
     GM_PrepGun()
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
@@ -8928,21 +8928,21 @@ function MODE_SnitchHunt()
             local t=Players:FindFirstChild(snitch)
             if t and GM_KillNear(t,300) then
                 snitches+=1; GM_KillTick(LocalPlayer.Name,3)
-                Notify("🤫 Silenced",snitch.." won't snitch no more!",2)
+                Notify(" Silenced",snitch.." won't snitch no more!",2)
                 task.wait(0.5); pickSnitch()
             elseif not t then pickSnitch() end
         end
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🤫 Snitch:\n  %s\n\n✅ Silenced:%d\n🗡️ Kills:%d",snitch or "none",snitches,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format(" Snitch:\n  %s\n\n[OK] Silenced:%d\n Kills:%d",snitch or "none",snitches,GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 44: CLIP COLLECTOR
--- ═══════════════════════════════════════
+-- 
 function MODE_ClipCollector()
     GM.mode = "ClipCollector"
     local clip=0; local bestClip=0
@@ -8951,42 +8951,42 @@ function MODE_ClipCollector()
         if hum then hum.Died:Connect(function()
             if not GM.active then return end
             if clip>bestClip then bestClip=clip end
-            Notify("💀 Clip Dropped","Had "..clip.." Best:"..bestClip,2); clip=0
+            Notify(" Clip Dropped","Had "..clip.." Best:"..bestClip,2); clip=0
         end) end
     end
     if LocalPlayer.Character then hookDeath(LocalPlayer.Character) end
     local caConn=LocalPlayer.CharacterAdded:Connect(function(char) task.wait(0.4); hookDeath(char); GM_PrepGun() end)
     table.insert(GM.conn,caConn)
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🎬 CLIP COLLECTOR")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" CLIP COLLECTOR")
     GM_PrepGun()
-    Notify("🎬 Clip Collector","Build a clip. Don't die. Stack the bodies.",4)
+    Notify(" Clip Collector","Build a clip. Don't die. Stack the bodies.",4)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _,p in pairs(Players:GetPlayers()) do
             if p~=LocalPlayer and GM_KillNear(p,75) then
                 clip+=1; GM_KillTick(LocalPlayer.Name); if clip>bestClip then bestClip=clip end
-                if clip==5 then Notify("🔥 NICE CLIP","5 kills!",2)
-                elseif clip==10 then Notify("🎬 GOING CRAZY","10 clip!",2)
-                elseif clip==15 then Notify("👑 LEGENDARY","15 CLIP!!",3) end
+                if clip==5 then Notify("[FIRE] NICE CLIP","5 kills!",2)
+                elseif clip==10 then Notify(" GOING CRAZY","10 clip!",2)
+                elseif clip==15 then Notify(" LEGENDARY","15 CLIP!!",3) end
             end
         end
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🎬 Clip:%d\n👑 Best:%d\n🗡️ Total:%d",clip,bestClip,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format(" Clip:%d\n Best:%d\n Total:%d",clip,bestClip,GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 45: RENEGADE (1vAll)
--- ═══════════════════════════════════════
+-- 
 function MODE_Renegade()
     GM.mode = "Renegade"
     local bringTimer=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("⚡ RENEGADE — 1vALL")
+    local _, timerLbl, scoreLbl = GM_MakeHUD("* RENEGADE - 1vALL")
     GM_PrepGun()
-    Notify("⚡ RENEGADE","You vs everybody. No allies. Ride solo.",4)
+    Notify("* RENEGADE","You vs everybody. No allies. Ride solo.",4)
     local loop=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         bringTimer+=dt
@@ -9011,14 +9011,14 @@ function MODE_Renegade()
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
             local enemies=#Players:GetPlayers()-1
-            scoreLbl.Text=string.format("⚡ 1 vs %d\n🗡️ Kills:%d\n⏳ Bring:%.0fs",enemies,GM.kills[LocalPlayer.Name] or 0,math.max(0,10-bringTimer))
+            scoreLbl.Text=string.format("* 1 vs %d\n Kills:%d\n Bring:%.0fs",enemies,GM.kills[LocalPlayer.Name] or 0,math.max(0,10-bringTimer))
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 46: STICK UP ROTATION
--- ═══════════════════════════════════════
+-- 
 function MODE_StickUp()
     GM.mode = "StickUp"
     local targets={}
@@ -9031,34 +9031,34 @@ function MODE_StickUp()
         local t=Players:FindFirstChild(curTarget)
         if t and t.Character then local th=t.Character:FindFirstChild("HumanoidRootPart")
             if th then pcall(function() BypassTp(th.CFrame*CFrame.new(2,0,0)) end) end end
-        stickTimer=0; Notify("🔫 STICK UP",curTarget.." — "..stickDelay.."s!",2)
+        stickTimer=0; Notify(" STICK UP",curTarget.." - "..stickDelay.."s!",2)
     end
     nextTarget()
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🔫 STICK UP")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" STICK UP")
     GM_PrepGun()
     local loop=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         stickTimer+=dt
-        timerLbl.Text=string.format("⏱ %.0fs: %s",math.max(0,stickDelay-stickTimer),curTarget or "?")
+        timerLbl.Text=string.format(" %.0fs: %s",math.max(0,stickDelay-stickTimer),curTarget or "?")
         if stickTimer>=stickDelay then nextTarget(); return end
         local t=curTarget and Players:FindFirstChild(curTarget)
         if t and GM_KillNear(t,300) then
             stickUps+=1; GM_KillTick(LocalPlayer.Name,2)
-            Notify("✅ Got em!",curTarget.." got stuck up!",2); task.wait(0.3); nextTarget()
+            Notify("[OK] Got em!",curTarget.." got stuck up!",2); task.wait(0.3); nextTarget()
         end
     end); table.insert(GM.conn,loop)
     local sc=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
-        if scoreLbl and scoreLbl.Parent then scoreLbl.Text=string.format("🔫 Stick-ups:%d\n🗡️ Total:%d",stickUps,GM.kills[LocalPlayer.Name] or 0) end
+        if scoreLbl and scoreLbl.Parent then scoreLbl.Text=string.format(" Stick-ups:%d\n Total:%d",stickUps,GM.kills[LocalPlayer.Name] or 0) end
     end); table.insert(GM.conn,sc)
     local remaining=GM.roundMax; local rConn=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end; remaining-=dt; if remaining<=0 then GM_Stop() end
     end); table.insert(GM.conn,rConn)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 47: COURT WARS
--- ═══════════════════════════════════════
+-- 
 function MODE_CourtWars()
     GM.mode = "CourtWars"
     local courtPos=Vector3.new(-1722.8,237.0,-589.1)
@@ -9068,9 +9068,9 @@ function MODE_CourtWars()
     end
     task.wait(0.3); _G.respawn=true
     local streak=0; local best=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🏀 COURT WARS")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" COURT WARS")
     GM_PrepGun()
-    Notify("🏀 Court Wars","Take it to the court. Hood rules.",4)
+    Notify(" Court Wars","Take it to the court. Hood rules.",4)
     local function hookDeath(char)
         local hum=char and char:FindFirstChildOfClass("Humanoid")
         if hum then hum.Died:Connect(function() if streak>best then best=streak end; streak=0 end) end
@@ -9088,14 +9088,14 @@ function MODE_CourtWars()
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🏀 Streak:%d\n👑 Best:%d\n🗡️ Total:%d",streak,best,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format(" Streak:%d\n Best:%d\n Total:%d",streak,best,GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 48: DIRTY DOZEN
--- ═══════════════════════════════════════
+-- 
 function MODE_DirtyDozen()
     GM.mode = "DirtyDozen"
     local count=0; local attempts=0
@@ -9103,36 +9103,36 @@ function MODE_DirtyDozen()
         local hum=char and char:FindFirstChildOfClass("Humanoid")
         if hum then hum.Died:Connect(function()
             if not GM.active then return end
-            if count>0 then Notify("💀 Reset","Had "..count.."/12. Over.",2); count=0; attempts+=1 end
+            if count>0 then Notify(" Reset","Had "..count.."/12. Over.",2); count=0; attempts+=1 end
         end) end
     end
     if LocalPlayer.Character then hookDeath(LocalPlayer.Character) end
     local caConn=LocalPlayer.CharacterAdded:Connect(function(char) task.wait(0.4); hookDeath(char); GM_PrepGun() end)
     table.insert(GM.conn,caConn)
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🔢 DIRTY DOZEN")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" DIRTY DOZEN")
     GM_PrepGun()
-    Notify("🔢 Dirty Dozen","12 kills without dying. Can you do it?",4)
+    Notify(" Dirty Dozen","12 kills without dying. Can you do it?",4)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _,p in pairs(Players:GetPlayers()) do
             if p~=LocalPlayer and GM_KillNear(p,80) then
                 count+=1; GM_KillTick(LocalPlayer.Name)
-                if count>=12 then Notify("🏆 DIRTY DOZEN!","12 kills no death! LEGENDARY!",6); GM_Stop(); return end
-                Notify("🔢 "..count.."/12",count>=10 and "SO CLOSE!" or "Keep going",1)
+                if count>=12 then Notify(" DIRTY DOZEN!","12 kills no death! LEGENDARY!",6); GM_Stop(); return end
+                Notify(" "..count.."/12",count>=10 and "SO CLOSE!" or "Keep going",1)
             end
         end
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            local bar=string.rep("█",count)..string.rep("░",12-count)
+            local bar=string.rep("",count)..string.rep("",12-count)
             scoreLbl.Text=string.format("[%s]\n%d/12 kills\nAttempts:%d",bar,count,attempts)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 49: PRESSURE MODE
--- ═══════════════════════════════════════
+-- 
 function MODE_PressureMode()
     GM.mode = "Pressure"
     local pressure=0; local baseSpeed=20; local maxSpeed=80
@@ -9141,43 +9141,43 @@ function MODE_PressureMode()
     end
     local function hookDeath(char)
         local hum=char and char:FindFirstChildOfClass("Humanoid")
-        if hum then hum.Died:Connect(function() if not GM.active then return end; Notify("💨 Reset","Speed reset.",1); pressure=0 end) end
+        if hum then hum.Died:Connect(function() if not GM.active then return end; Notify("[WIND] Reset","Speed reset.",1); pressure=0 end) end
     end
     if LocalPlayer.Character then hookDeath(LocalPlayer.Character) end
     local caConn=LocalPlayer.CharacterAdded:Connect(function(char) task.wait(0.4); hookDeath(char); GM_PrepGun(); setSpeed(baseSpeed) end)
     table.insert(GM.conn,caConn)
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🔥 PRESSURE MODE")
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[FIRE] PRESSURE MODE")
     GM_PrepGun()
-    Notify("🔥 Pressure Mode","Kill more. Move faster. Die=reset.",4)
+    Notify("[FIRE] Pressure Mode","Kill more. Move faster. Die=reset.",4)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         local spd=math.min(maxSpeed,baseSpeed+pressure*5); setSpeed(spd)
         for _,p in pairs(Players:GetPlayers()) do
             if p~=LocalPlayer and GM_KillNear(p,70) then
                 pressure+=1; GM_KillTick(LocalPlayer.Name)
-                if pressure%3==0 then Notify("🔥 Pressure!","Speed:"..math.floor(spd+5),1) end
+                if pressure%3==0 then Notify("[FIRE] Pressure!","Speed:"..math.floor(spd+5),1) end
             end
         end
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
             local spd=math.min(maxSpeed,baseSpeed+pressure*5)
-            scoreLbl.Text=string.format("🔥 Pressure:%d\n⚡ Speed:%.0f\n🗡️ Kills:%d",pressure,spd,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format("[FIRE] Pressure:%d\n* Speed:%.0f\n Kills:%d",pressure,spd,GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 50: TRAP HOUSE DEFENSE
--- ═══════════════════════════════════════
+-- 
 function MODE_TrapHouseDefense()
     GM.mode = "TrapDef"
     local trapPos=Vector3.new(-741.2,263.0,-955.8); local trapRadius=30
     local heldTime=0; local breaches=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🏠 TRAP HOUSE DEFENSE")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" TRAP HOUSE DEFENSE")
     GM_PrepGun()
     pcall(function() BypassTp(CFrame.new(trapPos+Vector3.new(0,2,0))) end)
-    Notify("🏠 Trap Defense","Hold the trap. Zero entries.",4)
+    Notify(" Trap Defense","Hold the trap. Zero entries.",4)
     local loop=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         local h=LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
@@ -9188,7 +9188,7 @@ function MODE_TrapHouseDefense()
             local hum=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
             if th and hum and hum.Health>0 and (th.Position-trapPos).Magnitude<trapRadius+10 then
                 breaches+=1
-                if GM_KillNear(p,trapRadius+10) then GM_KillTick(LocalPlayer.Name,3); Notify("🔫 Denied",p.Name.." tried!",1) end
+                if GM_KillNear(p,trapRadius+10) then GM_KillTick(LocalPlayer.Name,3); Notify(" Denied",p.Name.." tried!",1) end
             end
         end
     end); table.insert(GM.conn,loop)
@@ -9196,21 +9196,21 @@ function MODE_TrapHouseDefense()
         if scoreLbl and scoreLbl.Parent then
             local h=LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
             local inT=h and (h.Position-trapPos).Magnitude<trapRadius
-            scoreLbl.Text=string.format("%s\n🏠 Held:%.0fs\n⚠️ Attempts:%d\n🗡️ Dropped:%d",inT and "✅ IN TRAP" or "❌ AWAY",heldTime,breaches,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format("%s\n Held:%.0fs\n[!] Attempts:%d\n Dropped:%d",inT and "[OK] IN TRAP" or " AWAY",heldTime,breaches,GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 51: BEEF ON THE BLOCK (Full Auto)
--- ═══════════════════════════════════════
+-- 
 function MODE_FullAutoBeef()
     GM.mode = "FullAutoBeef"
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🔥 FULL AUTO BEEF")
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[FIRE] FULL AUTO BEEF")
     GM_PrepGun()
     pcall(function() local hum=LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid"); if hum then hum.WalkSpeed=50;hum.JumpHeight=20 end end)
     _G.respawn=true
-    Notify("🔥 Full Auto Beef","Everything maxed. No range limit. Run it.",3)
+    Notify("[FIRE] Full Auto Beef","Everything maxed. No range limit. Run it.",3)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         pcall(function() local hum=LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid"); if hum then hum.WalkSpeed=50 end end)
@@ -9227,27 +9227,27 @@ function MODE_FullAutoBeef()
     GM_Timer(timerLbl,GM_Scoreboard(scoreLbl))
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 52: DOUBLE OR NOTHING
 -- Kill 2 players in 10 seconds or the round ends.
 -- Each success = new 10s window with higher quota.
--- ═══════════════════════════════════════
+-- 
 function MODE_DoubleOrNothing()
     GM.mode = "DoubleOrNothing"
     local quota=2; local window=10; local windowTimer=0; local killsInWindow=0; local rounds=0
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🎲 DOUBLE OR NOTHING")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" DOUBLE OR NOTHING")
     GM_PrepGun()
-    Notify("🎲 Double or Nothing","Kill "..quota.." in "..window.."s or it's over.",4)
+    Notify(" Double or Nothing","Kill "..quota.." in "..window.."s or it's over.",4)
     local loop=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end
         windowTimer+=dt
-        timerLbl.Text=string.format("⏱ %.0fs — need %d kills",math.max(0,window-windowTimer),math.max(0,quota-killsInWindow))
+        timerLbl.Text=string.format(" %.0fs - need %d kills",math.max(0,window-windowTimer),math.max(0,quota-killsInWindow))
         if windowTimer>=window then
             if killsInWindow<quota then
-                Notify("❌ DONE","Missed quota. "..killsInWindow.."/"..quota,3); GM_Stop(); return
+                Notify(" DONE","Missed quota. "..killsInWindow.."/"..quota,3); GM_Stop(); return
             else
                 rounds+=1; quota+=1; killsInWindow=0; windowTimer=0
-                Notify("✅ Next round!","Quota now: "..quota.." kills",2)
+                Notify("[OK] Next round!","Quota now: "..quota.." kills",2)
             end
         end
         for _,p in pairs(Players:GetPlayers()) do
@@ -9260,16 +9260,16 @@ function MODE_DoubleOrNothing()
     local sc=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("🎲 Round:%d\n📊 Quota:%d\n✅ This window:%d",rounds,quota,killsInWindow)
+            scoreLbl.Text=string.format(" Round:%d\n Quota:%d\n[OK] This window:%d",rounds,quota,killsInWindow)
         end
     end); table.insert(GM.conn,sc)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 53: CATCH A BODY
 -- TP to random dead zone. Kill one player. Ghost out.
 -- New location every kill.
--- ═══════════════════════════════════════
+-- 
 function MODE_CatchABody()
     GM.mode = "CatchABody"
     local zones = {
@@ -9283,41 +9283,41 @@ function MODE_CatchABody()
     local function nextZone()
         zoneIdx=math.random(#zones)
         pcall(function() BypassTp(CFrame.new(zones[zoneIdx]+Vector3.new(0,2,0))) end)
-        Notify("📍 New Zone","Moving to location "..zoneIdx,2)
+        Notify(" New Zone","Moving to location "..zoneIdx,2)
     end
     nextZone()
-    local _, timerLbl, scoreLbl = GM_MakeHUD("💀 CATCH A BODY")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" CATCH A BODY")
     GM_PrepGun()
-    Notify("💀 Catch A Body","One body per zone. Keep moving.",4)
+    Notify(" Catch A Body","One body per zone. Keep moving.",4)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _,p in pairs(Players:GetPlayers()) do
             if p~=LocalPlayer and GM_KillNear(p,60) then
                 bodies+=1; GM_KillTick(LocalPlayer.Name,2)
-                Notify("💀 Body #"..bodies,"Moving out.",2)
+                Notify(" Body #"..bodies,"Moving out.",2)
                 task.wait(0.5); nextZone(); return
             end
         end
     end); table.insert(GM.conn,loop)
     GM_Timer(timerLbl,function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text=string.format("💀 Bodies:%d\n📍 Zone:%d\n🗡️ Kills:%d",bodies,zoneIdx,GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text=string.format(" Bodies:%d\n Zone:%d\n Kills:%d",bodies,zoneIdx,GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- MODE 54: THE PURGE
 -- All rules off. Mass kill loop. 2 minute chaos with respawn.
--- ═══════════════════════════════════════
+-- 
 function MODE_ThePurge()
     GM.mode = "Purge"
     _G.respawn=true; getgenv().auraenabled=true
-    local _, timerLbl, scoreLbl = GM_MakeHUD("🌑 THE PURGE")
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" THE PURGE")
     GM_PrepGun()
     -- Sirens via spam
     for i=1,3 do pcall(function() ReplicatedStorage.CallPolice:FireServer() end); task.wait(0.05) end
-    Notify("🌑 THE PURGE BEGINS","For the next 2 minutes — anything goes.",5)
+    Notify(" THE PURGE BEGINS","For the next 2 minutes - anything goes.",5)
     local loop=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
         for _,p in pairs(Players:GetPlayers()) do
@@ -9335,18 +9335,18 @@ function MODE_ThePurge()
     -- Fixed 2 minute purge
     local purgeTime=120; local pConn=RunService.Heartbeat:Connect(function(dt)
         if not GM.active then return end; purgeTime-=dt
-        if timerLbl and timerLbl.Parent then timerLbl.Text=string.format("🌑 PURGE: %.0fs",math.max(0,purgeTime)) end
-        if purgeTime<=0 then Notify("🌅 Purge Over","Sirens down.",4); GM_Stop() end
+        if timerLbl and timerLbl.Parent then timerLbl.Text=string.format(" PURGE: %.0fs",math.max(0,purgeTime)) end
+        if purgeTime<=0 then Notify(" Purge Over","Sirens down.",4); GM_Stop() end
     end); table.insert(GM.conn,pConn)
     local sc=RunService.Heartbeat:Connect(function()
         if not GM.active then return end
-        if scoreLbl and scoreLbl.Parent then scoreLbl.Text="🌑 PURGE ACTIVE\n🗡️ Bodies: "..(GM.kills[LocalPlayer.Name] or 0) end
+        if scoreLbl and scoreLbl.Parent then scoreLbl.Text=" PURGE ACTIVE\n Bodies: "..(GM.kills[LocalPlayer.Name] or 0) end
     end); table.insert(GM.conn,sc)
 end
 
--- ═══════════════════════════════════════
+-- 
 -- CHIRAQ TRENCHES + V6 HOOD MODES
--- ═══════════════════════════════════════
+-- 
 
 -- Helper: auto-collect money nearby
 local function chiraqAutoMoney()
@@ -9428,15 +9428,15 @@ function MODE_ChiraqTrenches()
     scoreLbl.TextColor3 = Color3.fromRGB(0,230,100)
     scoreLbl.Font = Enum.Font.GothamBold
     scoreLbl.TextSize = 13
-    scoreLbl.Text = "🏚️ CHIRAQ TRENCHES\n💀 Bodies: 0\n💵 Auto-collect: ON"
+    scoreLbl.Text = "[HOOD] CHIRAQ TRENCHES\n Bodies: 0\n[CASH] Auto-collect: ON"
     scoreLbl.ZIndex = 10
     scoreLbl.Parent = CoreGui
     Instance.new("UICorner",scoreLbl).CornerRadius = UDim.new(0,8)
     table.insert(GM.conn, RunService.Heartbeat:Connect(function()
         if not GM.active then scoreLbl.Parent = nil; return end
-        scoreLbl.Text = "🏚️ CHIRAQ TRENCHES\n💀 Bodies: "..(GM.kills[lp.Name] or 0).."\n💵 Auto-collect: ON"
+        scoreLbl.Text = "[HOOD] CHIRAQ TRENCHES\n Bodies: "..(GM.kills[lp.Name] or 0).."\n[CASH] Auto-collect: ON"
     end))
-    Notify("🏚️ Chiraq Trenches","Active — bodies + bag auto-collect ON",4)
+    Notify("[HOOD] Chiraq Trenches","Active - bodies + bag auto-collect ON",4)
 end
 
 -- MODE: 63RD BLOCK
@@ -9457,9 +9457,9 @@ function MODE_63rdBlock()
     Instance.new("UICorner",sl).CornerRadius = UDim.new(0,8)
     table.insert(GM.conn, RunService.Heartbeat:Connect(function()
         if not GM.active then sl.Parent=nil; return end
-        sl.Text = "🔴 63RD BLOCK\n💀 Hits: "..(GM.kills[LocalPlayer.Name] or 0).."\n💰 Auto-bag ON"
+        sl.Text = "[R] 63RD BLOCK\n Hits: "..(GM.kills[LocalPlayer.Name] or 0).."\n[MONEY] Auto-bag ON"
     end))
-    Notify("🔴 63rd Block","On sight — bag + kill loop active",3)
+    Notify("[R] 63rd Block","On sight - bag + kill loop active",3)
 end
 
 -- MODE: OPPS ACTIVE (generic on-sight hood PvP)
@@ -9478,10 +9478,10 @@ function MODE_OppsActive()
         local h = c and c:FindFirstChildOfClass("Humanoid")
         if h then h.Health = h.MaxHealth end
     end))
-    Notify("👁️ Opps Active","Slide + farm — god mode ON",3)
+    Notify(" Opps Active","Slide + farm - god mode ON",3)
 end
 
--- MODE: PLUG WALK (money farm focus — collect + sell loop)
+-- MODE: PLUG WALK (money farm focus - collect + sell loop)
 function MODE_PlugWalk()
     GM.mode = "Plug Walk"
     chiraqAutoMoney()
@@ -9499,7 +9499,7 @@ function MODE_PlugWalk()
             task.wait(3)
         end
     end)
-    Notify("💊 Plug Walk","Auto-collect + auto-sell loop running",3)
+    Notify("[PILL] Plug Walk","Auto-collect + auto-sell loop running",3)
 end
 
 -- MODE: SLIDE SEASON (speed+kill)
@@ -9514,7 +9514,7 @@ function MODE_SlideSeason()
         local hum = c and c:FindFirstChildOfClass("Humanoid")
         if hum then hum.WalkSpeed = 60 end
     end))
-    Notify("💨 Slide Season","Speed 60 + on-sight kill loop",3)
+    Notify("[WIND] Slide Season","Speed 60 + on-sight kill loop",3)
 end
 
 -- MODE: LICK A STAIN (stealth kill + loot)
@@ -9543,10 +9543,10 @@ function MODE_LickAStain()
             end
         end
     end)
-    Notify("🌑 Lick A Stain","Ghost + kill + loot loop",3)
+    Notify(" Lick A Stain","Ghost + kill + loot loop",3)
 end
 
--- MODE: TRAP MONEY (passive income loop — fires all money remotes on a timer)
+-- MODE: TRAP MONEY (passive income loop - fires all money remotes on a timer)
 function MODE_TrapMoney()
     GM.mode = "Trap Money"
     local earned = 0
@@ -9572,12 +9572,12 @@ function MODE_TrapMoney()
     Instance.new("UICorner",sl).CornerRadius = UDim.new(0,8)
     table.insert(GM.conn, RunService.Heartbeat:Connect(function()
         if not GM.active then sl.Parent=nil; return end
-        sl.Text = "💊 TRAP MONEY\n💵 Stacked: $"..tostring(earned)
+        sl.Text = "[PILL] TRAP MONEY\n[CASH] Stacked: $"..tostring(earned)
     end))
-    Notify("💊 Trap Money","Passive income loop started",3)
+    Notify("[PILL] Trap Money","Passive income loop started",3)
 end
 
--- MODE: BEEF SEASON (all-out war — combines kill aura, speed, and god)
+-- MODE: BEEF SEASON (all-out war - combines kill aura, speed, and god)
 function MODE_BeefSeason()
     GM.mode = "Beef Season"
     local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
@@ -9589,16 +9589,16 @@ function MODE_BeefSeason()
         local c = LocalPlayer.Character; local hum = c and c:FindFirstChildOfClass("Humanoid")
         if hum then hum.Health = hum.MaxHealth; hum.WalkSpeed = 40 end
     end))
-    Notify("🔥 Beef Season","God + speed + kill + bag — full send",4)
+    Notify("[FIRE] Beef Season","God + speed + kill + bag - full send",4)
 end
 
--- ═══════════════════════════════════════
--- UI — Game Modes Tab
--- ═══════════════════════════════════════
-UI:AddSection(GameModesTab, "🎮 Mode Select & Control")
+-- 
+-- UI - Game Modes Tab
+-- 
+UI:AddSection(GameModesTab, " Mode Select & Control")
 
 local modeList = {
-    -- ── Original 15 ──
+    -- -- Original 15 --
     "FFA Deathmatch",
     "Team Deathmatch",
     "Juggernaut",
@@ -9614,7 +9614,7 @@ local modeList = {
     "Infinite Arena",
     "Battle Royale",
     "Betrayal",
-    -- ── Hood & Shooting Pack ──
+    -- -- Hood & Shooting Pack --
     "Block War",
     "Drive-By",
     "Gang War",
@@ -9634,7 +9634,7 @@ local modeList = {
     "Dead End Alley",
     "Body Count Race",
     "Ride or Die",
-    -- ── Hood & Shooting Pack V3 ──
+    -- -- Hood & Shooting Pack V3 --
     "Corner Beef",
     "Strapped Rush",
     "Opps On Sight",
@@ -9655,7 +9655,7 @@ local modeList = {
     "Double Or Nothing",
     "Catch A Body",
     "The Purge",
-    -- ── Hood & Shooting Pack V4 ──
+    -- -- Hood & Shooting Pack V4 --
     "Aimbot Duel",
     "Silent Aim FFA",
     "Neck Breaker",
@@ -9669,7 +9669,7 @@ local modeList = {
     "Gun Runner",
     "Ghost Ride",
     "Sniper Nest",
-    -- ── Hood & Shooting Pack V5 ──
+    -- -- Hood & Shooting Pack V5 --
     "Murder The Block",
     "Shot Caller",
     "Grave Shift",
@@ -9683,7 +9683,7 @@ local modeList = {
     "Gun Shop",
     "Survival Arena II",
     "Operation Clean",
-    -- ── Chiraq V6 Hood Pack ──
+    -- -- Chiraq V6 Hood Pack --
     "Chiraq Trenches",
     "63rd Block",
     "Opps Active",
@@ -9703,7 +9703,7 @@ UI:AddSlider(GameModesTab, "Round Time (sec)", 60, 600, 300, function(val)
     GM.roundMax = val
 end)
 
-UI:AddToggle(GameModesTab, "▶ START / STOP", false, function(state)
+UI:AddToggle(GameModesTab, " START / STOP", false, function(state)
     if state then
         if GM.active then GM_Stop(); task.wait(0.2) end
         GM.active = true
@@ -9802,13 +9802,13 @@ UI:AddToggle(GameModesTab, "▶ START / STOP", false, function(state)
         elseif selectedMode == "Trap Money"            then MODE_TrapMoney()
         elseif selectedMode == "Beef Season"           then MODE_BeefSeason()
         end
-        if GM.mode then Notify("🎮 " .. selectedMode, "Started!", 2) end
+        if GM.mode then Notify(" " .. selectedMode, "Started!", 2) end
     else
         GM_Stop()
     end
 end)
 
-UI:AddButton(GameModesTab, "🛑 Force Stop + Full Reset", function()
+UI:AddButton(GameModesTab, " Force Stop + Full Reset", function()
     GM_Stop()
     _G.respawn = false
     getgenv().auraenabled = false
@@ -9830,243 +9830,243 @@ UI:AddButton(GameModesTab, "🛑 Force Stop + Full Reset", function()
     Notify("Game Mode", "Hard reset done", 2)
 end)
 
-UI:AddSection(GameModesTab, "⚡ Quick Launchers")
-UI:AddButton(GameModesTab, "⚡ Quick FFA  (3 min)", function()
+UI:AddSection(GameModesTab, "* Quick Launchers")
+UI:AddButton(GameModesTab, "* Quick FFA  (3 min)", function()
     GM_Stop(); task.wait(0.1)
     GM.active = true; GM.roundMax = 180; GM.kills = {}
-    MODE_FFA(); Notify("🎮 Quick FFA", "3 min FFA started!", 2)
+    MODE_FFA(); Notify(" Quick FFA", "3 min FFA started!", 2)
 end)
-UI:AddButton(GameModesTab, "💥 Quick Chaos  (90s)", function()
+UI:AddButton(GameModesTab, " Quick Chaos  (90s)", function()
     GM_Stop(); task.wait(0.1)
     GM.active = true; GM.roundMax = 90; GM.kills = {}
-    MODE_ChaosMode(); Notify("💥 Chaos", "90s chaos!", 2)
+    MODE_ChaosMode(); Notify(" Chaos", "90s chaos!", 2)
 end)
-UI:AddButton(GameModesTab, "🧟 Quick Zombies  (5 min)", function()
+UI:AddButton(GameModesTab, " Quick Zombies  (5 min)", function()
     GM_Stop(); task.wait(0.1)
     GM.active = true; GM.roundMax = 300; GM.kills = {}
-    MODE_ZombieApocalypse(); Notify("🧟 Zombies", "5 min zombie mode!", 2)
+    MODE_ZombieApocalypse(); Notify(" Zombies", "5 min zombie mode!", 2)
 end)
-UI:AddButton(GameModesTab, "🥔 Quick Hot Potato  (2 min)", function()
+UI:AddButton(GameModesTab, " Quick Hot Potato  (2 min)", function()
     GM_Stop(); task.wait(0.1)
     GM.active = true; GM.roundMax = 120; GM.kills = {}
-    MODE_HotPotato(); Notify("🥔 Hot Potato", "Starting!", 2)
+    MODE_HotPotato(); Notify(" Hot Potato", "Starting!", 2)
 end)
-UI:AddButton(GameModesTab, "🔵 Quick Battle Royale  (4 min)", function()
+UI:AddButton(GameModesTab, "[B] Quick Battle Royale  (4 min)", function()
     GM_Stop(); task.wait(0.1)
     GM.active = true; GM.roundMax = 240; GM.kills = {}
-    MODE_BattleRoyale(); Notify("🔵 BR", "Battle Royale!", 2)
+    MODE_BattleRoyale(); Notify("[B] BR", "Battle Royale!", 2)
 end)
-UI:AddButton(GameModesTab, "🏆 Quick Last Man Standing", function()
+UI:AddButton(GameModesTab, " Quick Last Man Standing", function()
     GM_Stop(); task.wait(0.1)
     GM.active = true; GM.roundMax = 300; GM.kills = {}
-    MODE_LastManStanding(); Notify("🏆 LMS", "Last Man Standing!", 2)
+    MODE_LastManStanding(); Notify(" LMS", "Last Man Standing!", 2)
 end)
 
--- ── V6 Hood Quick Launchers ──
-UI:AddSection(GameModesTab, "🏚️ Hood Quick Launchers")
-UI:AddButton(GameModesTab, "🏚️ Quick Chiraq Trenches", function()
+-- -- V6 Hood Quick Launchers --
+UI:AddSection(GameModesTab, "[HOOD] Hood Quick Launchers")
+UI:AddButton(GameModesTab, "[HOOD] Quick Chiraq Trenches", function()
     GM_Stop(); task.wait(0.1)
     GM.active = true; GM.roundMax = 300; GM.kills = {}
-    MODE_ChiraqTrenches(); Notify("🏚️ Chiraq", "Trenches active!", 2)
+    MODE_ChiraqTrenches(); Notify("[HOOD] Chiraq", "Trenches active!", 2)
 end)
-UI:AddButton(GameModesTab, "💊 Quick Plug Walk (Farm)", function()
+UI:AddButton(GameModesTab, "[PILL] Quick Plug Walk (Farm)", function()
     GM_Stop(); task.wait(0.1)
     GM.active = true; GM.roundMax = 600; GM.kills = {}
-    MODE_PlugWalk(); Notify("💊 Plug Walk", "Auto-collect ON", 2)
+    MODE_PlugWalk(); Notify("[PILL] Plug Walk", "Auto-collect ON", 2)
 end)
-UI:AddButton(GameModesTab, "🔥 Quick Beef Season (God)", function()
+UI:AddButton(GameModesTab, "[FIRE] Quick Beef Season (God)", function()
     GM_Stop(); task.wait(0.1)
     GM.active = true; GM.roundMax = 300; GM.kills = {}
-    MODE_BeefSeason(); Notify("🔥 Beef Season", "Full send!", 2)
+    MODE_BeefSeason(); Notify("[FIRE] Beef Season", "Full send!", 2)
 end)
-UI:AddButton(GameModesTab, "💨 Quick Slide Season", function()
+UI:AddButton(GameModesTab, "[WIND] Quick Slide Season", function()
     GM_Stop(); task.wait(0.1)
     GM.active = true; GM.roundMax = 180; GM.kills = {}
-    MODE_SlideSeason(); Notify("💨 Slide Season", "Speeding!", 2)
+    MODE_SlideSeason(); Notify("[WIND] Slide Season", "Speeding!", 2)
 end)
 
--- ── Context-aware: Hood Mode Features Panel ──
-UI:AddSection(GameModesTab, "🎯 Active Mode Info")
-local modeInfoLbl = UI:AddButton(GameModesTab, "ℹ️ Show Current Mode Features", function()
+-- -- Context-aware: Hood Mode Features Panel --
+UI:AddSection(GameModesTab, "[AIM] Active Mode Info")
+local modeInfoLbl = UI:AddButton(GameModesTab, "[i] Show Current Mode Features", function()
     if not GM.active or not GM.mode then
         Notify("No Mode Active", "Start a mode first!", 2)
         return
     end
     local info = {
-        ["Chiraq Trenches"] = "Kill aura 55u • Auto-money • Speed 28 • Score HUD",
-        ["63rd Block"]      = "Kill aura 50u • Auto-bag • Speed 30 • Red HUD",
-        ["Opps Active"]     = "Kill aura 65u • Auto-money • God mode (1M HP)",
-        ["Plug Walk"]       = "Auto-collect remotes • Auto-sell/deposit loop",
-        ["Slide Season"]    = "Speed 60 • Kill aura 80u • Speed maintained",
-        ["Lick A Stain"]    = "Kill aura 40u • Ghost (60% transparency) • Auto-loot",
-        ["Trap Money"]      = "Passive income loop • Fires earn/wage remotes • $HUD",
-        ["Beef Season"]     = "God (999K HP) • Speed 40 • Kill aura 75u • Auto-bag",
-        ["FFA Deathmatch"]  = "Free-for-all kill tracking • Leaderboard HUD",
-        ["Zombie Apocalypse"] = "Team defense • Zombie horde logic",
-        ["Battle Royale"]   = "Shrinking zone • Last survivor wins",
+        ["Chiraq Trenches"] = "Kill aura 55u * Auto-money * Speed 28 * Score HUD",
+        ["63rd Block"]      = "Kill aura 50u * Auto-bag * Speed 30 * Red HUD",
+        ["Opps Active"]     = "Kill aura 65u * Auto-money * God mode (1M HP)",
+        ["Plug Walk"]       = "Auto-collect remotes * Auto-sell/deposit loop",
+        ["Slide Season"]    = "Speed 60 * Kill aura 80u * Speed maintained",
+        ["Lick A Stain"]    = "Kill aura 40u * Ghost (60% transparency) * Auto-loot",
+        ["Trap Money"]      = "Passive income loop * Fires earn/wage remotes * $HUD",
+        ["Beef Season"]     = "God (999K HP) * Speed 40 * Kill aura 75u * Auto-bag",
+        ["FFA Deathmatch"]  = "Free-for-all kill tracking * Leaderboard HUD",
+        ["Zombie Apocalypse"] = "Team defense * Zombie horde logic",
+        ["Battle Royale"]   = "Shrinking zone * Last survivor wins",
     }
-    local desc = info[GM.mode] or "Standard mode — kill tracking + timer active"
-    Notify("🎯 " .. GM.mode, desc, 6)
+    local desc = info[GM.mode] or "Standard mode - kill tracking + timer active"
+    Notify("[AIM] " .. GM.mode, desc, 6)
 end)
 
-UI:AddSection(GameModesTab, "🏘️ Hood Quick Launchers")
-UI:AddButton(GameModesTab, "🏘️ Quick Block War  (5 min)", function()
+UI:AddSection(GameModesTab, " Hood Quick Launchers")
+UI:AddButton(GameModesTab, " Quick Block War  (5 min)", function()
     GM_Stop(); task.wait(0.1)
     GM.active=true; GM.roundMax=300; GM.kills={}
-    MODE_BlockWar(); Notify("🏘️ Block War","Turf war started!",2)
+    MODE_BlockWar(); Notify(" Block War","Turf war started!",2)
 end)
-UI:AddButton(GameModesTab, "🚗 Quick Drive-By  (3 min)", function()
+UI:AddButton(GameModesTab, " Quick Drive-By  (3 min)", function()
     GM_Stop(); task.wait(0.1)
     GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_DriveBy(); Notify("🚗 Drive-By","Hit the streets!",2)
+    MODE_DriveBy(); Notify(" Drive-By","Hit the streets!",2)
 end)
-UI:AddButton(GameModesTab, "💀 Quick Gang War  (5 min)", function()
+UI:AddButton(GameModesTab, " Quick Gang War  (5 min)", function()
     GM_Stop(); task.wait(0.1)
     GM.active=true; GM.roundMax=300; GM.kills={}
-    MODE_GangWar(); Notify("💀 Gang War","3 gangs, 1 winner!",2)
+    MODE_GangWar(); Notify(" Gang War","3 gangs, 1 winner!",2)
 end)
-UI:AddButton(GameModesTab, "🎯 Quick Hitman  (3 min)", function()
+UI:AddButton(GameModesTab, "[AIM] Quick Hitman  (3 min)", function()
     GM_Stop(); task.wait(0.1)
     GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_Hitman(); Notify("🎯 Hitman","Contracts active!",2)
+    MODE_Hitman(); Notify("[AIM] Hitman","Contracts active!",2)
 end)
-UI:AddButton(GameModesTab, "🏦 Quick Bank Heist  (4 min)", function()
+UI:AddButton(GameModesTab, "[BANK] Quick Bank Heist  (4 min)", function()
     GM_Stop(); task.wait(0.1)
     GM.active=true; GM.roundMax=240; GM.kills={}
-    MODE_BankHeist(); Notify("🏦 Bank Heist","Hold the vault!",2)
+    MODE_BankHeist(); Notify("[BANK] Bank Heist","Hold the vault!",2)
 end)
-UI:AddButton(GameModesTab, "🏃 Quick Manhunt  (4 min)", function()
+UI:AddButton(GameModesTab, " Quick Manhunt  (4 min)", function()
     GM_Stop(); task.wait(0.1)
     GM.active=true; GM.roundMax=240; GM.kills={}
-    MODE_Manhunt(); Notify("🏃 Manhunt","Hunt starts!",2)
+    MODE_Manhunt(); Notify(" Manhunt","Hunt starts!",2)
 end)
-UI:AddButton(GameModesTab, "💀 Quick Body Count Race", function()
+UI:AddButton(GameModesTab, " Quick Body Count Race", function()
     GM_Stop(); task.wait(0.1)
     GM.active=true; GM.roundMax=600; GM.kills={}
-    MODE_BodyCountRace(); Notify("💀 Body Count","First to 10!",2)
+    MODE_BodyCountRace(); Notify(" Body Count","First to 10!",2)
 end)
-UI:AddButton(GameModesTab, "🌊 Quick Survival Wave", function()
+UI:AddButton(GameModesTab, " Quick Survival Wave", function()
     GM_Stop(); task.wait(0.1)
     GM.active=true; GM.roundMax=600; GM.kills={}
-    MODE_SurvivalWave(); Notify("🌊 Survival","Waves incoming!",2)
+    MODE_SurvivalWave(); Notify(" Survival","Waves incoming!",2)
 end)
-UI:AddButton(GameModesTab, "🌆 Quick Turf Shootout  (3 min)", function()
+UI:AddButton(GameModesTab, " Quick Turf Shootout  (3 min)", function()
     GM_Stop(); task.wait(0.1)
     GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_TurfShootout(); Notify("🌆 Turf","Run the streets!",2)
+    MODE_TurfShootout(); Notify(" Turf","Run the streets!",2)
 end)
-UI:AddButton(GameModesTab, "🔫 Quick Dead End Alley  (2 min)", function()
+UI:AddButton(GameModesTab, " Quick Dead End Alley  (2 min)", function()
     GM_Stop(); task.wait(0.1)
     GM.active=true; GM.roundMax=120; GM.kills={}
-    MODE_DeadEndAlley(); Notify("🔫 Dead End","No escape!",2)
+    MODE_DeadEndAlley(); Notify(" Dead End","No escape!",2)
 end)
 
-UI:AddSection(GameModesTab, "🏘️ Hood V3 Quick Launchers")
-UI:AddButton(GameModesTab, "📍 Quick Corner Beef  (5 min)", function()
+UI:AddSection(GameModesTab, " Hood V3 Quick Launchers")
+UI:AddButton(GameModesTab, " Quick Corner Beef  (5 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=300; GM.kills={}
-    MODE_CornerBeef(); Notify("📍 Corner Beef","Hold your block!",2)
+    MODE_CornerBeef(); Notify(" Corner Beef","Hold your block!",2)
 end)
-UI:AddButton(GameModesTab, "👁️ Quick Opps On Sight  (3 min)", function()
+UI:AddButton(GameModesTab, " Quick Opps On Sight  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_OppsOnSight(); Notify("👁️ OOS","Anyone steps — they gone.",2)
+    MODE_OppsOnSight(); Notify(" OOS","Anyone steps - they gone.",2)
 end)
-UI:AddButton(GameModesTab, "🏀 Quick Court Wars  (3 min)", function()
+UI:AddButton(GameModesTab, " Quick Court Wars  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_CourtWars(); Notify("🏀 Court Wars","On the court!",2)
+    MODE_CourtWars(); Notify(" Court Wars","On the court!",2)
 end)
-UI:AddButton(GameModesTab, "🍳 Quick Beef In The Trap  (3 min)", function()
+UI:AddButton(GameModesTab, " Quick Beef In The Trap  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_BeefInTheTrap(); Notify("🍳 Trap","Everyone in the trap!",2)
+    MODE_BeefInTheTrap(); Notify(" Trap","Everyone in the trap!",2)
 end)
-UI:AddButton(GameModesTab, "🏙️ Quick Rooftop Wars  (3 min)", function()
+UI:AddButton(GameModesTab, " Quick Rooftop Wars  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_RooftopWars(); Notify("🏙️ Rooftop","Top floor beef!",2)
+    MODE_RooftopWars(); Notify(" Rooftop","Top floor beef!",2)
 end)
-UI:AddButton(GameModesTab, "🤫 Quick Snitch Hunt  (4 min)", function()
+UI:AddButton(GameModesTab, " Quick Snitch Hunt  (4 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=240; GM.kills={}
-    MODE_SnitchHunt(); Notify("🤫 Snitch Hunt","Find them. Silence them.",2)
+    MODE_SnitchHunt(); Notify(" Snitch Hunt","Find them. Silence them.",2)
 end)
-UI:AddButton(GameModesTab, "🎬 Quick Clip Collector  (5 min)", function()
+UI:AddButton(GameModesTab, " Quick Clip Collector  (5 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=300; GM.kills={}
-    MODE_ClipCollector(); Notify("🎬 Clip","Build the clip.",2)
+    MODE_ClipCollector(); Notify(" Clip","Build the clip.",2)
 end)
-UI:AddButton(GameModesTab, "⚡ Quick Renegade  (3 min)", function()
+UI:AddButton(GameModesTab, "* Quick Renegade  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_Renegade(); Notify("⚡ Renegade","1 vs All. No allies.",2)
+    MODE_Renegade(); Notify("* Renegade","1 vs All. No allies.",2)
 end)
-UI:AddButton(GameModesTab, "🔫 Quick Stick Up  (3 min)", function()
+UI:AddButton(GameModesTab, " Quick Stick Up  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_StickUp(); Notify("🔫 Stick Up","Rotation active.",2)
+    MODE_StickUp(); Notify(" Stick Up","Rotation active.",2)
 end)
-UI:AddButton(GameModesTab, "🔢 Quick Dirty Dozen", function()
+UI:AddButton(GameModesTab, " Quick Dirty Dozen", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=600; GM.kills={}
-    MODE_DirtyDozen(); Notify("🔢 Dirty Dozen","12 kills no death. GO.",2)
+    MODE_DirtyDozen(); Notify(" Dirty Dozen","12 kills no death. GO.",2)
 end)
-UI:AddButton(GameModesTab, "🔥 Quick Pressure Mode  (3 min)", function()
+UI:AddButton(GameModesTab, "[FIRE] Quick Pressure Mode  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_PressureMode(); Notify("🔥 Pressure","Speed scales with kills.",2)
+    MODE_PressureMode(); Notify("[FIRE] Pressure","Speed scales with kills.",2)
 end)
-UI:AddButton(GameModesTab, "🏠 Quick Trap Defense  (5 min)", function()
+UI:AddButton(GameModesTab, " Quick Trap Defense  (5 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=300; GM.kills={}
-    MODE_TrapHouseDefense(); Notify("🏠 Trap Defense","Hold it down.",2)
+    MODE_TrapHouseDefense(); Notify(" Trap Defense","Hold it down.",2)
 end)
-UI:AddButton(GameModesTab, "🔥 Quick Full Auto Beef  (2 min)", function()
+UI:AddButton(GameModesTab, "[FIRE] Quick Full Auto Beef  (2 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=120; GM.kills={}
-    MODE_FullAutoBeef(); Notify("🔥 Full Auto","No range. No rules.",2)
+    MODE_FullAutoBeef(); Notify("[FIRE] Full Auto","No range. No rules.",2)
 end)
-UI:AddButton(GameModesTab, "🎲 Quick Double Or Nothing", function()
+UI:AddButton(GameModesTab, " Quick Double Or Nothing", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=600; GM.kills={}
-    MODE_DoubleOrNothing(); Notify("🎲 Double Or Nothing","Quota escalates. Don't miss.",2)
+    MODE_DoubleOrNothing(); Notify(" Double Or Nothing","Quota escalates. Don't miss.",2)
 end)
-UI:AddButton(GameModesTab, "💀 Quick Catch A Body  (5 min)", function()
+UI:AddButton(GameModesTab, " Quick Catch A Body  (5 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=300; GM.kills={}
-    MODE_CatchABody(); Notify("💀 Catch A Body","One body per zone.",2)
+    MODE_CatchABody(); Notify(" Catch A Body","One body per zone.",2)
 end)
-UI:AddButton(GameModesTab, "🌑 THE PURGE  (2 min fixed)", function()
+UI:AddButton(GameModesTab, " THE PURGE  (2 min fixed)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=120; GM.kills={}
-    MODE_ThePurge(); Notify("🌑 PURGE","ALL RULES SUSPENDED.",3)
+    MODE_ThePurge(); Notify(" PURGE","ALL RULES SUSPENDED.",3)
 end)
 
-UI:AddSection(GameModesTab, "⚡ V4 Hood Quick Launchers")
-UI:AddButton(GameModesTab, "⚡ Quick Overpowered  (3 min)", function()
+UI:AddSection(GameModesTab, "* V4 Hood Quick Launchers")
+UI:AddButton(GameModesTab, "* Quick Overpowered  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_Overpowered(); Notify("⚡ OP","Everything enabled.",2)
+    MODE_Overpowered(); Notify("* OP","Everything enabled.",2)
 end)
-UI:AddButton(GameModesTab, "🤖 Quick Aimbot FFA  (3 min)", function()
+UI:AddButton(GameModesTab, " Quick Aimbot FFA  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_SilentAimFFA(); Notify("👻 Silent Aim FFA","Lock on. Clap.",2)
+    MODE_SilentAimFFA(); Notify(" Silent Aim FFA","Lock on. Clap.",2)
 end)
-UI:AddButton(GameModesTab, "💀 Quick Neck Breaker  (3 min)", function()
+UI:AddButton(GameModesTab, " Quick Neck Breaker  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_NeckBreaker(); Notify("💀 Neck Breaker","Headshots only.",2)
+    MODE_NeckBreaker(); Notify(" Neck Breaker","Headshots only.",2)
 end)
-UI:AddButton(GameModesTab, "🔫 Quick AK Only War  (3 min)", function()
+UI:AddButton(GameModesTab, " Quick AK Only War  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_AKOnly(); Notify("🔫 AK Only","Run the AK.",2)
+    MODE_AKOnly(); Notify(" AK Only","Run the AK.",2)
 end)
-UI:AddButton(GameModesTab, "🚔 Quick Run From Police", function()
+UI:AddButton(GameModesTab, " Quick Run From Police", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=300; GM.kills={}
-    MODE_RunFromPolice(); Notify("🚔 Run!","Stay free.",2)
+    MODE_RunFromPolice(); Notify(" Run!","Stay free.",2)
 end)
-UI:AddButton(GameModesTab, "🏅 Quick Hood Olympics", function()
+UI:AddButton(GameModesTab, " Quick Hood Olympics", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=600; GM.kills={}
-    MODE_HoodOlympics(); Notify("🏅 Olympics","5 events. Let's go.",2)
+    MODE_HoodOlympics(); Notify(" Olympics","5 events. Let's go.",2)
 end)
-UI:AddButton(GameModesTab, "🎯 Quick Sniper Nest", function()
+UI:AddButton(GameModesTab, "[AIM] Quick Sniper Nest", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=240; GM.kills={}
-    MODE_SniperNest(); Notify("🎯 Sniper Nest","At the top.",2)
+    MODE_SniperNest(); Notify("[AIM] Sniper Nest","At the top.",2)
 end)
-UI:AddButton(GameModesTab, "👻 Quick Ghost Ride  (2 min)", function()
+UI:AddButton(GameModesTab, " Quick Ghost Ride  (2 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=120; GM.kills={}
-    MODE_GhostRide(); Notify("👻 Ghost Ride","Through walls.",2)
+    MODE_GhostRide(); Notify(" Ghost Ride","Through walls.",2)
 end)
-UI:AddButton(GameModesTab, "🔄 Quick Gun Runner  (5 min)", function()
+UI:AddButton(GameModesTab, "[~] Quick Gun Runner  (5 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=300; GM.kills={}
-    MODE_GunRunner(); Notify("🔄 Gun Runner","Cycling every 20s.",2)
+    MODE_GunRunner(); Notify("[~] Gun Runner","Cycling every 20s.",2)
 end)
 
-UI:AddSection(GameModesTab, "📊 Session Stats")
-UI:AddButton(GameModesTab, "📋 Show Kill Scoreboard", function()
+UI:AddSection(GameModesTab, " Session Stats")
+UI:AddButton(GameModesTab, " Show Kill Scoreboard", function()
     local sorted = {}
     for name, k in pairs(GM.kills) do table.insert(sorted, name .. ": " .. k) end
     if #sorted == 0 then Notify("Stats", "No kills yet", 2); return end
@@ -10077,55 +10077,55 @@ UI:AddButton(GameModesTab, "📋 Show Kill Scoreboard", function()
     end)
     Notify("Kill Board", table.concat(sorted, "  |  "), 7)
 end)
-UI:AddButton(GameModesTab, "🗑️ Reset Kill Stats", function()
+UI:AddButton(GameModesTab, " Reset Kill Stats", function()
     GM.kills = {}; Notify("Stats", "Cleared", 2)
 end)
-UI:AddButton(GameModesTab, "ℹ️ Current Mode", function()
-    Notify("Active Mode", GM.mode and ("▶ " .. GM.mode) or "None", 3)
+UI:AddButton(GameModesTab, "[i] Current Mode", function()
+    Notify("Active Mode", GM.mode and (" " .. GM.mode) or "None", 3)
 end)
-UI:AddButton(GameModesTab, "📊 Player Count", function()
+UI:AddButton(GameModesTab, " Player Count", function()
     local c = #Players:GetPlayers()
     Notify("Players", c .. " in server (" .. (c-1) .. " enemies)", 3)
 end)
-UI:AddSection(GameModesTab, "💀 V5 Hood Quick Launchers")
-UI:AddButton(GameModesTab, "🔪 Quick Murder The Block  (3 min)", function()
+UI:AddSection(GameModesTab, " V5 Hood Quick Launchers")
+UI:AddButton(GameModesTab, " Quick Murder The Block  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_MurderBlock(); Notify("🔪 Murder Block","Run it.",2)
+    MODE_MurderBlock(); Notify(" Murder Block","Run it.",2)
 end)
-UI:AddButton(GameModesTab, "👑 Quick King Pin Run  (3 min)", function()
+UI:AddButton(GameModesTab, " Quick King Pin Run  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_KingPinRun(); Notify("👑 King Pin","You run this.",2)
+    MODE_KingPinRun(); Notify(" King Pin","You run this.",2)
 end)
-UI:AddButton(GameModesTab, "💥 Quick Block Annihilator  (2 min)", function()
+UI:AddButton(GameModesTab, " Quick Block Annihilator  (2 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=120; GM.kills={}
-    MODE_BlockAnnihilator(); Notify("💥 Annihilate","Everyone brought.",2)
+    MODE_BlockAnnihilator(); Notify(" Annihilate","Everyone brought.",2)
 end)
-UI:AddButton(GameModesTab, "🌙 Quick Grave Shift  (3 min)", function()
+UI:AddButton(GameModesTab, " Quick Grave Shift  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_GraveShift(); Notify("🌙 Grave Shift","Night ops.",2)
+    MODE_GraveShift(); Notify(" Grave Shift","Night ops.",2)
 end)
-UI:AddButton(GameModesTab, "🌑 Quick Blackout  (90s fixed)", function()
+UI:AddButton(GameModesTab, " Quick Blackout  (90s fixed)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=90; GM.kills={}
-    MODE_Blackout(); Notify("🌑 BLACKOUT","90s. No rules.",2)
+    MODE_Blackout(); Notify(" BLACKOUT","90s. No rules.",2)
 end)
-UI:AddButton(GameModesTab, "🎰 Quick Street Roulette  (5 min)", function()
+UI:AddButton(GameModesTab, " Quick Street Roulette  (5 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=300; GM.kills={}
-    MODE_StreetRoulette(); Notify("🎰 Roulette","Spin it.",2)
+    MODE_StreetRoulette(); Notify(" Roulette","Spin it.",2)
 end)
-UI:AddButton(GameModesTab, "🌑 Quick Night Shift  (3 min)", function()
+UI:AddButton(GameModesTab, " Quick Night Shift  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_NightShift(); Notify("🌑 Night Shift","Silent ops.",2)
+    MODE_NightShift(); Notify(" Night Shift","Silent ops.",2)
 end)
-UI:AddButton(GameModesTab, "🧹 Quick Operation Clean  (5 min)", function()
+UI:AddButton(GameModesTab, " Quick Operation Clean  (5 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=300; GM.kills={}
-    MODE_OperationClean(); Notify("🧹 Op Clean","Eliminating in order.",2)
+    MODE_OperationClean(); Notify(" Op Clean","Eliminating in order.",2)
 end)
-UI:AddButton(GameModesTab, "👁️ Quick All Eyes On Me  (3 min)", function()
+UI:AddButton(GameModesTab, " Quick All Eyes On Me  (3 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
-    MODE_AllEyesOnMe(); Notify("👁️ All Eyes","They all come to you.",2)
+    MODE_AllEyesOnMe(); Notify(" All Eyes","They all come to you.",2)
 end)
 
-UI:AddButton(GameModesTab, "🏆 All Mode Count", function()
+UI:AddButton(GameModesTab, " All Mode Count", function()
     Notify("Game Modes", "80 total modes loaded and ready", 3)
 end)
 UserInputService.InputBegan:Connect(function(input, processed)
@@ -10324,7 +10324,7 @@ local function RefreshChams()
     if not getgenv().ChamsEnabled then return end
     for _,plr in pairs(Players:GetPlayers()) do ApplyChams(plr) end
 end
-local VisualsTab = UI:AddTab("Visuals","👁️",3.5)
+local VisualsTab = UI:AddTab("Visuals","",3.5)
 
 do
 
@@ -10364,7 +10364,7 @@ do
     if LocalPlayer.Character then _hookChar(LocalPlayer.Character) end
     LocalPlayer.CharacterAdded:Connect(_hookChar)
 
-    UI:AddSection(VisualsTab, "🔫 Bullet Tracers")
+    UI:AddSection(VisualsTab, " Bullet Tracers")
     UI:AddToggle(VisualsTab, "Blue Balls Tracer", false, function(v) _tracerModes.beam=v end)
     UI:AddToggle(VisualsTab, "White Ball Tracer", false, function(v) _tracerModes.blind=v end)
     UI:AddToggle(VisualsTab, "Red Box Tracer", false, function(v) _tracerModes.bigbox=v end)
@@ -10373,9 +10373,9 @@ do
     UI:AddToggle(VisualsTab, "Pink Tracers", false, function(v) _tracerModes.pole=v end)
     UI:AddToggle(VisualsTab, "Yellow Tracer", false, function(v) _tracerModes.cross=v end)
 
-    local CarModsTab = UI:AddTab("Car Mods", "🚗", 3.7)
+    local CarModsTab = UI:AddTab("Car Mods", "", 3.7)
 
-    UI:AddSection(CarModsTab, "⛽ Fuel")
+    UI:AddSection(CarModsTab, " Fuel")
     local _infFuelConn
     UI:AddToggle(CarModsTab, "Inf Fuel", false, function(state)
         if _infFuelConn then _infFuelConn:Disconnect(); _infFuelConn=nil end
@@ -10416,7 +10416,7 @@ do
             local s=_vmSeat(); if s then s.AssemblyLinearVelocity=Vector3.new(0,0,0); s.AssemblyAngularVelocity=Vector3.new(0,0,0) end
         end
     end)
-    UI:AddSection(CarModsTab, "🚗 Vehicle Modifications")
+    UI:AddSection(CarModsTab, " Vehicle Modifications")
     UI:AddToggle(CarModsTab, "Velocity Speed Enabled", false, function(s) VM.SpeedEnabled=s end)
     UI:AddSlider(CarModsTab, "Speed Value", 1, 25, 5, function(v) VM.SpeedValue=v/1000 end)
     UI:AddToggle(CarModsTab, "Break Velocity Enabled", false, function(s) VM.BreakEnabled=s end)
@@ -10426,7 +10426,7 @@ do
 end
 
 do
-    UI:AddSection(ExploitsTab, "🛡️ Admin Detection")
+    UI:AddSection(ExploitsTab, " Admin Detection")
     UI:AddToggle(ExploitsTab, "Admin Detection (Auto Leave)", false, function(v)
         getgenv()._adminDetect = v
         if v then
@@ -10510,15 +10510,15 @@ do
     if LocalPlayer.Character then hook(LocalPlayer.Character) end
     LocalPlayer.CharacterAdded:Connect(function(char) hide() hook(char) end)
 end
-UI:AddSection(VisualsTab,"👁️ ESP")
+UI:AddSection(VisualsTab," ESP")
 -- one-click full ESP
-UI:AddButton(VisualsTab,"⚡ Full ESP (All On)", function()
+UI:AddButton(VisualsTab,"* Full ESP (All On)", function()
     ESPSettings.Enabled=true; ESPSettings.BoxESP=true; ESPSettings.BoxCorners=true
     ESPSettings.NameESP=true; ESPSettings.HealthESP=true; ESPSettings.DistanceESP=true
     ESPSettings.TracerESP=true; ESPSettings.HeadDot=true; ESPSettings.HealthBar=true
-    Notify("ESP","Full ESP activated — all features on",3)
+    Notify("ESP","Full ESP activated - all features on",3)
 end)
-UI:AddButton(VisualsTab,"❌ Full ESP (All Off)", function()
+UI:AddButton(VisualsTab," Full ESP (All Off)", function()
     ESPSettings.Enabled=false; ESPSettings.BoxESP=false; ESPSettings.BoxCorners=false
     ESPSettings.NameESP=false; ESPSettings.HealthESP=false; ESPSettings.DistanceESP=false
     ESPSettings.TracerESP=false; ESPSettings.HeadDot=false; ESPSettings.HealthBar=false
@@ -10542,7 +10542,7 @@ UI:AddDropdown(VisualsTab,"Box Color",{"Red","Purple","Green","Blue","White","Ye
     if espColorMap[v] then ESPSettings.BoxColor=espColorMap[v]; ESPSettings.TracerColor=espColorMap[v]
         for _,e in pairs(ESPObjects) do pcall(function() e.Box.Color=espColorMap[v]; e.Tracer.Color=espColorMap[v]; for _,ln in ipairs(e.Corners or {}) do ln.Color=espColorMap[v] end; for _,ln in ipairs(e.Box3D or {}) do ln.Color=espColorMap[v] end end) end end
 end)
-UI:AddSection(VisualsTab,"✨ Chams")
+UI:AddSection(VisualsTab," Chams")
 UI:AddToggle(VisualsTab,"Chams",false,function(v)
     getgenv().ChamsEnabled=v
     if v then
@@ -10564,7 +10564,7 @@ end)
 UI:AddDropdown(VisualsTab,"Chams Outline Color",{"Pink","Red","Green","Blue","White","Yellow","Cyan","Orange","Purple"},"Pink",function(v)
     if espColorMap[v] then chamsOutlineColor=espColorMap[v]; for _,hi in pairs(ChamsHighlights) do pcall(function() if hi and hi.Parent then hi.OutlineColor=chamsOutlineColor end end) end; if getgenv().ChamsEnabled then RefreshChams() end end
 end)
-UI:AddSection(VisualsTab,"🌅 Sky Presets")
+UI:AddSection(VisualsTab," Sky Presets")
 UI:AddButton(VisualsTab,"Day Time Sky",function()
     local L=game:GetService("Lighting"); L.ClockTime=9
     local old=L:FindFirstChildOfClass("Sky"); if old then old:Destroy() end
@@ -10631,14 +10631,14 @@ end)
 end
 end
 
--- ═══════════════════════════════════════
+-- 
 -- JAIL / UNJAIL TAB
--- ═══════════════════════════════════════
-local JailTab = UI:AddTab("Jail", "🔓", 11)
+-- 
+local JailTab = UI:AddTab("Jail", "", 11)
 
--- ═══════════════════════════════════════════════════════════
--- JAIL ESCAPE ENGINE — multi-vector, bypass-layered
--- ═══════════════════════════════════════════════════════════
+-- 
+-- JAIL ESCAPE ENGINE - multi-vector, bypass-layered
+-- 
 local PRISON_POS   = Vector3.new(-1135.0464, 254.7160, -3330.9954)
 local ESCAPE_POS   = CFrame.new(-985.0, 254.7, -3180.0)   -- well outside prison walls
 local PRISON_RADIUS = 180  -- detection radius for anti-arrest
@@ -10653,11 +10653,11 @@ local ARREST_ATTRS = {
 local CUFF_WALK = 8
 local CUFF_JUMP = 0
 
--- ── Layer 1: wipe all known arrest attributes off LocalPlayer & character ──
+-- -- Layer 1: wipe all known arrest attributes off LocalPlayer & character --
 local function ClearArrestAttributes()
     pcall(function()
         for _, attr in ipairs(ARREST_ATTRS) do
-            -- bool-type attrs → false
+            -- bool-type attrs  false
             local ok, v = pcall(function() return LocalPlayer:GetAttribute(attr) end)
             if ok and v ~= nil then
                 pcall(function() LocalPlayer:SetAttribute(attr, type(v)=="boolean" and false or 0) end)
@@ -10697,7 +10697,7 @@ local function ClearArrestAttributes()
     end)
 end
 
--- ── Layer 2: restore humanoid walk/jump to un-cuffed values ──
+-- -- Layer 2: restore humanoid walk/jump to un-cuffed values --
 local function UnCuffHumanoid()
     pcall(function()
         local char = LocalPlayer.Character
@@ -10711,7 +10711,7 @@ local function UnCuffHumanoid()
     end)
 end
 
--- ── Layer 3: scan & fire any real RemoteEvent that looks like a release remote ──
+-- -- Layer 3: scan & fire any real RemoteEvent that looks like a release remote --
 local function FireReleaseRemotes()
     local fired = {}
     -- known Bronx / Bronx-fork remote patterns
@@ -10762,7 +10762,7 @@ local function FireReleaseRemotes()
     return fired
 end
 
--- ── Layer 4: hook & spoof the cuff-state re-sync that happens after escape ──
+-- -- Layer 4: hook & spoof the cuff-state re-sync that happens after escape --
 -- Games re-apply cuff state via a remote that fires on the client.
 -- We hook the inbound remote listener so it no-ops while anti-arrest is active.
 local _jailHookActive = false
@@ -10777,7 +10777,7 @@ local function HookInboundArrestEvents(enable)
                 if n:find("arrest") or n:find("cuff") or n:find("jail") or n:find("sentence") or n:find("detain") then
                     local conn = obj.OnClientEvent:Connect(function(...)
                         if not _jailHookActive then return end
-                        -- receive but do nothing — block the state-reapply
+                        -- receive but do nothing - block the state-reapply
                         -- then immediately clear attrs in case something else picked it up
                         task.defer(function()
                             ClearArrestAttributes()
@@ -10795,7 +10795,7 @@ local function HookInboundArrestEvents(enable)
     end
 end
 
--- ── Master escape function: runs all layers ──
+-- -- Master escape function: runs all layers --
 local function FullJailBreak(silent)
     local steps = {}
 
@@ -10822,7 +10822,7 @@ local function FullJailBreak(silent)
     local fired = FireReleaseRemotes()
     if #fired > 0 then table.insert(steps, "remotes fired: "..#fired) end
 
-    -- 5. Respawn character — clears all server-applied cuff scripts on character
+    -- 5. Respawn character - clears all server-applied cuff scripts on character
     task.wait(0.15)
     pcall(function() ReplicatedStorage.LoadCharacter:FireServer() end)
     table.insert(steps, "respawn")
@@ -10837,26 +10837,26 @@ local function FullJailBreak(silent)
     table.insert(steps, "post-respawn clear")
 
     if not silent then
-        Notify("🔓 Jail Break", "Escaped! ["..table.concat(steps,", ").."]", 5)
+        Notify(" Jail Break", "Escaped! ["..table.concat(steps,", ").."]", 5)
     end
 end
 
--- ═══════════════════════════════════════════════════════════
-UI:AddSection(JailTab, "🔓 Escape")
+-- 
+UI:AddSection(JailTab, " Escape")
 
-UI:AddButton(JailTab, "🔓 Full Jail Break (All Layers)", function()
+UI:AddButton(JailTab, " Full Jail Break (All Layers)", function()
     FullJailBreak(false)
 end)
 
-UI:AddButton(JailTab, "⚡ Quick TP Out", function()
+UI:AddButton(JailTab, "* Quick TP Out", function()
     pcall(function() BypassTp(ESCAPE_POS) end)
     task.wait(0.05)
     ClearArrestAttributes()
     UnCuffHumanoid()
-    Notify("⚡ TP Out", "Escaped prison zone!", 2)
+    Notify("* TP Out", "Escaped prison zone!", 2)
 end)
 
-UI:AddButton(JailTab, "🔄 Respawn + Clear State", function()
+UI:AddButton(JailTab, "[~] Respawn + Clear State", function()
     ClearArrestAttributes()
     UnCuffHumanoid()
     pcall(function() ReplicatedStorage.LoadCharacter:FireServer() end)
@@ -10864,33 +10864,33 @@ UI:AddButton(JailTab, "🔄 Respawn + Clear State", function()
     ClearArrestAttributes()
     UnCuffHumanoid()
     pcall(function() BypassTp(ESCAPE_POS) end)
-    Notify("🔄 Respawn", "Respawned with clean state!", 3)
+    Notify("[~] Respawn", "Respawned with clean state!", 3)
 end)
 
-UI:AddButton(JailTab, "📡 Scan & Fire Release Remotes", function()
+UI:AddButton(JailTab, " Scan & Fire Release Remotes", function()
     local fired = FireReleaseRemotes()
     ClearArrestAttributes()
     UnCuffHumanoid()
     if #fired > 0 then
-        Notify("📡 Remotes", "Fired "..#fired.." remote(s): "..table.concat(fired, ", "), 5)
+        Notify(" Remotes", "Fired "..#fired.." remote(s): "..table.concat(fired, ", "), 5)
     else
-        Notify("📡 Remotes", "No matching remotes found in ReplicatedStorage", 3)
+        Notify(" Remotes", "No matching remotes found in ReplicatedStorage", 3)
     end
 end)
 
-UI:AddButton(JailTab, "🔧 Clear Arrest Attributes", function()
+UI:AddButton(JailTab, " Clear Arrest Attributes", function()
     ClearArrestAttributes()
     UnCuffHumanoid()
-    Notify("🔧 Attrs", "Arrest attributes wiped + humanoid freed!", 3)
+    Notify(" Attrs", "Arrest attributes wiped + humanoid freed!", 3)
 end)
 
-UI:AddSection(JailTab, "🛡️ Anti-Arrest")
+UI:AddSection(JailTab, " Anti-Arrest")
 
 local antiArrestEnabled = false
 local antiArrestConn = nil
 local antiArrestThrottle = 0
 
-UI:AddToggle(JailTab, "🛡️ Anti-Arrest (Full Auto)", false, function(state)
+UI:AddToggle(JailTab, " Anti-Arrest (Full Auto)", false, function(state)
     antiArrestEnabled = state
     if state then
         -- hook inbound arrest remote events so server can't re-apply cuff state
@@ -10927,33 +10927,33 @@ UI:AddToggle(JailTab, "🛡️ Anti-Arrest (Full Auto)", false, function(state)
                     UnCuffHumanoid()
                     pcall(function() BypassTp(ESCAPE_POS) end)
                     if inPrison then
-                        Notify("🛡️ Anti-Arrest", "Prison detected — auto escaped!", 2)
+                        Notify(" Anti-Arrest", "Prison detected - auto escaped!", 2)
                     else
-                        Notify("🛡️ Anti-Arrest", "Cuff state detected — cleared!", 2)
+                        Notify(" Anti-Arrest", "Cuff state detected - cleared!", 2)
                     end
                 end
             end)
         end)
-        Notify("🛡️ Anti-Arrest", "Active — monitoring prison + cuff state", 3)
+        Notify(" Anti-Arrest", "Active - monitoring prison + cuff state", 3)
     else
         HookInboundArrestEvents(false)
         if antiArrestConn then antiArrestConn:Disconnect(); antiArrestConn = nil end
-        Notify("🛡️ Anti-Arrest", "Disabled", 2)
+        Notify(" Anti-Arrest", "Disabled", 2)
     end
 end)
 
-UI:AddToggle(JailTab, "🪝 Hook Arrest Remotes (Block Re-Cuff)", false, function(state)
+UI:AddToggle(JailTab, " Hook Arrest Remotes (Block Re-Cuff)", false, function(state)
     HookInboundArrestEvents(state)
-    Notify("🪝 Hook", state and "Arrest remote hooks active — re-cuff blocked!" or "Hooks removed", 3)
+    Notify(" Hook", state and "Arrest remote hooks active - re-cuff blocked!" or "Hooks removed", 3)
 end)
 
-UI:AddSection(JailTab, "👥 Jail Others")
+UI:AddSection(JailTab, " Jail Others")
 
 UI:AddDropdown(JailTab, "Target Player", playerNames, playerNames[1], function(opt)
     getgenv()._jailTarget = opt
 end)
 
-UI:AddButton(JailTab, "🚔 TP Target to Prison", function()
+UI:AddButton(JailTab, " TP Target to Prison", function()
     local targetName = getgenv()._jailTarget or (playerNames[1])
     local prisonPos = Vector3.new(-1135.0464, 254.7160, -3330.9954)
     for _, p in pairs(Players:GetPlayers()) do
@@ -10961,21 +10961,21 @@ UI:AddButton(JailTab, "🚔 TP Target to Prison", function()
             local th = p.Character:FindFirstChild("HumanoidRootPart")
             if th then
                 pcall(function() th.CFrame = CFrame.new(prisonPos + Vector3.new(0, 2, 0)) end)
-                Notify("🚔 Jailed", targetName .. " sent to prison!", 3)
+                Notify(" Jailed", targetName .. " sent to prison!", 3)
             end
         end
     end
 end)
 
-UI:AddButton(JailTab, "🚔 TP to Prison (Self)", function()
+UI:AddButton(JailTab, " TP to Prison (Self)", function()
     local prisonPos = Vector3.new(-1135.0464, 254.7160, -3330.9954)
     pcall(function() BypassTp(CFrame.new(prisonPos + Vector3.new(0, 2, 0))) end)
-    Notify("🚔 Prison", "Teleported to prison!", 2)
+    Notify(" Prison", "Teleported to prison!", 2)
 end)
 
-UI:AddButton(JailTab, "📞 Call Police on Target", function()
+UI:AddButton(JailTab, " Call Police on Target", function()
     pcall(function() ReplicatedStorage.CallPolice:FireServer() end)
-    Notify("📞 Police", "Called police!", 2)
+    Notify(" Police", "Called police!", 2)
 end)
 
 end)()
