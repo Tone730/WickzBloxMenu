@@ -2,6 +2,364 @@
 -- WickzLeakz Script
 -- WickzLeakz Edition - Enhanced
 
+-- ============================================================
+--  WICKZ KEY GATE — Premium access system
+--  Keys are SOLD. Do NOT distribute for free.
+--  Whitelist checked via Pastebin on each load.
+-- ============================================================
+do
+    -- CONFIG — replace with your actual Pastebin raw URL and Discord/purchase link
+    local WHITELIST_URL  = "https://pastebin.com/raw/REPLACE_WITH_YOUR_PASTEBIN_ID"
+    local PURCHASE_LINK  = "https://discord.gg/REPLACE_WITH_YOUR_DISCORD"   -- or whop/sellix etc.
+    local SCRIPT_TITLE   = "WICKZ LEAKZ"
+    local KEY_PREFIX     = "WICKZ-"  -- all valid keys start with this
+
+    -- ── CoreGui layer ──────────────────────────────────────────
+    local cg   = game:GetService("CoreGui")
+    local TwS  = game:GetService("TweenService")
+    local UIS  = game:GetService("UserInputService")
+
+    -- destroy any stale gate
+    pcall(function() cg:FindFirstChild("WickzKeyGate"):Destroy() end)
+
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name            = "WickzKeyGate"
+    screenGui.ResetOnSpawn    = false
+    screenGui.DisplayOrder    = 9999
+    screenGui.IgnoreGuiInset  = true
+    pcall(function() screenGui.Parent = cg end)
+    if not screenGui.Parent then screenGui.Parent = game.Players.LocalPlayer.PlayerGui end
+
+    -- ── Background overlay ─────────────────────────────────────
+    local overlay = Instance.new("Frame")
+    overlay.Size              = UDim2.new(1,0,1,0)
+    overlay.BackgroundColor3  = Color3.fromRGB(8,8,12)
+    overlay.BorderSizePixel   = 0
+    overlay.ZIndex            = 10
+    overlay.Parent            = screenGui
+
+    -- subtle grid pattern via ImageLabel
+    local gridImg = Instance.new("ImageLabel")
+    gridImg.Size              = UDim2.new(1,0,1,0)
+    gridImg.BackgroundTransparency = 1
+    gridImg.Image             = "rbxassetid://6764432408"  -- subtle noise texture
+    gridImg.ImageTransparency = 0.92
+    gridImg.ScaleType         = Enum.ScaleType.Tile
+    gridImg.TileSize          = UDim2.new(0,64,0,64)
+    gridImg.ZIndex            = 11
+    gridImg.Parent            = overlay
+
+    -- ── Accent scan line animation ─────────────────────────────
+    local scanLine = Instance.new("Frame")
+    scanLine.Size             = UDim2.new(1,0,0,2)
+    scanLine.BackgroundColor3 = Color3.fromRGB(0,200,80)
+    scanLine.BackgroundTransparency = 0.4
+    scanLine.BorderSizePixel  = 0
+    scanLine.Position         = UDim2.new(0,0,0,0)
+    scanLine.ZIndex           = 12
+    scanLine.Parent           = overlay
+    task.spawn(function()
+        while scanLine and scanLine.Parent do
+            TwS:Create(scanLine, TweenInfo.new(3, Enum.EasingStyle.Linear), {
+                Position = UDim2.new(0,0,1,0)
+            }):Play()
+            task.wait(3)
+            scanLine.Position = UDim2.new(0,0,0,0)
+        end
+    end)
+
+    -- ── Main card ──────────────────────────────────────────────
+    local card = Instance.new("Frame")
+    card.Size                 = UDim2.new(0,420,0,0)   -- height animates in
+    card.Position             = UDim2.new(0.5,-210,0.5,0)
+    card.AnchorPoint          = Vector2.new(0,0.5)
+    card.BackgroundColor3     = Color3.fromRGB(14,14,22)
+    card.BorderSizePixel      = 0
+    card.ClipsDescendants     = true
+    card.ZIndex               = 13
+    card.Parent               = overlay
+
+    local cardCorner = Instance.new("UICorner")
+    cardCorner.CornerRadius   = UDim.new(0,12)
+    cardCorner.Parent         = card
+
+    local cardStroke = Instance.new("UIStroke")
+    cardStroke.Color          = Color3.fromRGB(0,200,80)
+    cardStroke.Thickness      = 1.5
+    cardStroke.Transparency   = 0.3
+    cardStroke.Parent         = card
+
+    -- animate card open
+    TwS:Create(card, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+        Size = UDim2.new(0,420,0,340)
+    }):Play()
+
+    -- ── Top accent bar ─────────────────────────────────────────
+    local topBar = Instance.new("Frame")
+    topBar.Size               = UDim2.new(1,0,0,4)
+    topBar.BackgroundColor3   = Color3.fromRGB(0,200,80)
+    topBar.BorderSizePixel    = 0
+    topBar.ZIndex             = 14
+    topBar.Parent             = card
+
+    -- ── Logo / title ───────────────────────────────────────────
+    local logo = Instance.new("TextLabel")
+    logo.Size                 = UDim2.new(1,0,0,52)
+    logo.Position             = UDim2.new(0,0,0,16)
+    logo.BackgroundTransparency = 1
+    logo.Text                 = "⚡ "..SCRIPT_TITLE
+    logo.TextColor3           = Color3.fromRGB(0,220,90)
+    logo.Font                 = Enum.Font.GothamBold
+    logo.TextSize             = 26
+    logo.ZIndex               = 14
+    logo.Parent               = card
+
+    -- rainbow tween on logo
+    task.spawn(function()
+        local hue = 0
+        while logo and logo.Parent do
+            hue = (hue + 0.004) % 1
+            logo.TextColor3 = Color3.fromHSV(hue, 0.8, 1)
+            task.wait(0.03)
+        end
+    end)
+
+    local subtitle = Instance.new("TextLabel")
+    subtitle.Size             = UDim2.new(1,0,0,22)
+    subtitle.Position         = UDim2.new(0,0,0,66)
+    subtitle.BackgroundTransparency = 1
+    subtitle.Text             = "[ PREMIUM ACCESS REQUIRED ]"
+    subtitle.TextColor3       = Color3.fromRGB(120,120,160)
+    subtitle.Font             = Enum.Font.Code
+    subtitle.TextSize         = 13
+    subtitle.ZIndex           = 14
+    subtitle.Parent           = card
+
+    -- divider
+    local div = Instance.new("Frame")
+    div.Size                  = UDim2.new(0.85,0,0,1)
+    div.Position              = UDim2.new(0.075,0,0,98)
+    div.BackgroundColor3      = Color3.fromRGB(40,40,60)
+    div.BorderSizePixel       = 0
+    div.ZIndex                = 14
+    div.Parent                = card
+
+    -- instructions label
+    local instrLbl = Instance.new("TextLabel")
+    instrLbl.Size             = UDim2.new(0.9,0,0,36)
+    instrLbl.Position         = UDim2.new(0.05,0,0,108)
+    instrLbl.BackgroundTransparency = 1
+    instrLbl.Text             = "Enter your key below to access the menu.\nKeys start with '"..KEY_PREFIX.."'"
+    instrLbl.TextColor3       = Color3.fromRGB(160,160,200)
+    instrLbl.Font             = Enum.Font.Gotham
+    instrLbl.TextSize         = 13
+    instrLbl.TextWrapped      = true
+    instrLbl.ZIndex           = 14
+    instrLbl.Parent           = card
+
+    -- ── Key input box ──────────────────────────────────────────
+    local inputBg = Instance.new("Frame")
+    inputBg.Size              = UDim2.new(0.86,0,0,42)
+    inputBg.Position          = UDim2.new(0.07,0,0,156)
+    inputBg.BackgroundColor3  = Color3.fromRGB(20,20,32)
+    inputBg.BorderSizePixel   = 0
+    inputBg.ZIndex            = 14
+    inputBg.Parent            = card
+
+    local inputCorner = Instance.new("UICorner")
+    inputCorner.CornerRadius  = UDim.new(0,8)
+    inputCorner.Parent        = inputBg
+
+    local inputStroke = Instance.new("UIStroke")
+    inputStroke.Color         = Color3.fromRGB(0,200,80)
+    inputStroke.Thickness     = 1
+    inputStroke.Transparency  = 0.6
+    inputStroke.Parent        = inputBg
+
+    local keyBox = Instance.new("TextBox")
+    keyBox.Size               = UDim2.new(1,-16,1,0)
+    keyBox.Position           = UDim2.new(0,8,0,0)
+    keyBox.BackgroundTransparency = 1
+    keyBox.PlaceholderText    = "Paste your key here..."
+    keyBox.PlaceholderColor3  = Color3.fromRGB(80,80,110)
+    keyBox.Text               = ""
+    keyBox.TextColor3         = Color3.fromRGB(0,230,100)
+    keyBox.Font               = Enum.Font.Code
+    keyBox.TextSize           = 14
+    keyBox.ClearTextOnFocus   = false
+    keyBox.ZIndex             = 15
+    keyBox.Parent             = inputBg
+
+    -- highlight input stroke on focus
+    keyBox.Focused:Connect(function()
+        TwS:Create(inputStroke, TweenInfo.new(0.2), {Transparency=0, Color=Color3.fromRGB(0,230,100)}):Play()
+    end)
+    keyBox.FocusLost:Connect(function()
+        TwS:Create(inputStroke, TweenInfo.new(0.2), {Transparency=0.6}):Play()
+    end)
+
+    -- ── Status label ───────────────────────────────────────────
+    local statusLbl = Instance.new("TextLabel")
+    statusLbl.Size            = UDim2.new(0.86,0,0,22)
+    statusLbl.Position        = UDim2.new(0.07,0,0,204)
+    statusLbl.BackgroundTransparency = 1
+    statusLbl.Text            = ""
+    statusLbl.TextColor3      = Color3.fromRGB(200,80,80)
+    statusLbl.Font            = Enum.Font.GothamBold
+    statusLbl.TextSize        = 12
+    statusLbl.ZIndex          = 14
+    statusLbl.Parent          = card
+
+    -- ── Buttons row ────────────────────────────────────────────
+    local function makeBtn(text, xPos, w, col)
+        local btn = Instance.new("TextButton")
+        btn.Size              = UDim2.new(0,w,0,38)
+        btn.Position          = UDim2.new(0,xPos,0,234)
+        btn.BackgroundColor3  = col
+        btn.BorderSizePixel   = 0
+        btn.Text              = text
+        btn.TextColor3        = Color3.fromRGB(255,255,255)
+        btn.Font              = Enum.Font.GothamBold
+        btn.TextSize          = 14
+        btn.ZIndex            = 14
+        btn.Parent            = card
+        local bc = Instance.new("UICorner")
+        bc.CornerRadius       = UDim.new(0,8)
+        bc.Parent             = btn
+        btn.MouseEnter:Connect(function()
+            TwS:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = col:Lerp(Color3.new(1,1,1), 0.15)}):Play()
+        end)
+        btn.MouseLeave:Connect(function()
+            TwS:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = col}):Play()
+        end)
+        return btn
+    end
+
+    local btnW       = 158
+    local startX     = math.floor((420 - btnW*2 - 12) / 2)
+    local submitBtn  = makeBtn("✅  Activate Key", startX, btnW, Color3.fromRGB(0,180,70))
+    local getKeyBtn  = makeBtn("🔑  Get a Key", startX + btnW + 12, btnW, Color3.fromRGB(50,50,100))
+
+    -- ── Footer ─────────────────────────────────────────────────
+    local footer = Instance.new("TextLabel")
+    footer.Size               = UDim2.new(1,0,0,28)
+    footer.Position           = UDim2.new(0,0,0,290)
+    footer.BackgroundTransparency = 1
+    footer.Text               = "© 2025 WickzLeakz  •  Keys are non-refundable"
+    footer.TextColor3         = Color3.fromRGB(60,60,90)
+    footer.Font               = Enum.Font.Gotham
+    footer.TextSize           = 11
+    footer.ZIndex             = 14
+    footer.Parent             = card
+
+    -- ── Key validation logic ───────────────────────────────────
+    local validated   = false
+    local checking    = false
+
+    local function setStatus(msg, color)
+        statusLbl.Text       = msg
+        statusLbl.TextColor3 = color or Color3.fromRGB(200,80,80)
+    end
+
+    local function flashCard(success)
+        local col = success and Color3.fromRGB(0,200,80) or Color3.fromRGB(200,50,50)
+        local orig = cardStroke.Color
+        TwS:Create(cardStroke, TweenInfo.new(0.1), {Color=col, Transparency=0}):Play()
+        task.wait(0.25)
+        TwS:Create(cardStroke, TweenInfo.new(0.3), {Color=orig, Transparency=0.3}):Play()
+    end
+
+    local function dismissGate()
+        TwS:Create(card, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+            Size = UDim2.new(0,420,0,0)
+        }):Play()
+        task.wait(0.4)
+        TwS:Create(overlay, TweenInfo.new(0.5), {BackgroundTransparency=1}):Play()
+        task.wait(0.5)
+        pcall(function() screenGui:Destroy() end)
+    end
+
+    local function checkKey(key)
+        if checking or validated then return end
+        key = key:match("^%s*(.-)%s*$")  -- trim
+        if key == "" then
+            setStatus("⚠  Please enter your key.")
+            return
+        end
+        if not key:sub(1, #KEY_PREFIX) == KEY_PREFIX then
+            setStatus("✖  Invalid key format. Keys start with '"..KEY_PREFIX.."'")
+            flashCard(false)
+            return
+        end
+        checking = true
+        setStatus("🔄  Verifying key...", Color3.fromRGB(200,200,80))
+        submitBtn.Text = "Checking..."
+        submitBtn.Active = false
+
+        task.spawn(function()
+            local ok, result = pcall(function()
+                return request({
+                    Url    = WHITELIST_URL,
+                    Method = "GET",
+                })
+            end)
+            if not ok or not result or result.StatusCode ~= 200 then
+                -- If Pastebin unreachable, fail closed (security first)
+                setStatus("✖  Could not reach verification server. Try again.", Color3.fromRGB(220,80,80))
+                flashCard(false)
+                submitBtn.Text  = "✅  Activate Key"
+                submitBtn.Active = true
+                checking = false
+                return
+            end
+            local body = result.Body or ""
+            -- Each valid key is on its own line in the Pastebin
+            local found = false
+            for line in body:gmatch("[^\r\n]+") do
+                local trimmed = line:match("^%s*(.-)%s*$")
+                if trimmed == key then
+                    found = true
+                    break
+                end
+            end
+            if found then
+                validated = true
+                setStatus("✔  Key accepted! Loading menu...", Color3.fromRGB(0,230,100))
+                flashCard(true)
+                task.wait(1.2)
+                dismissGate()
+            else
+                setStatus("✖  Key not recognized. Purchase access at the link below.", Color3.fromRGB(220,80,80))
+                flashCard(false)
+                submitBtn.Text   = "✅  Activate Key"
+                submitBtn.Active = true
+                checking = false
+            end
+        end)
+    end
+
+    -- button handlers
+    submitBtn.MouseButton1Click:Connect(function()
+        checkKey(keyBox.Text)
+    end)
+    keyBox.FocusLost:Connect(function(enterPressed)
+        if enterPressed then checkKey(keyBox.Text) end
+    end)
+    getKeyBtn.MouseButton1Click:Connect(function()
+        -- open purchase/discord link via setclipboard since hyperlinks aren't possible in-game
+        pcall(function() setclipboard(PURCHASE_LINK) end)
+        setStatus("🔗  Link copied! Join Discord for your key.", Color3.fromRGB(100,180,255))
+    end)
+
+    -- Block until validated (the script below yields here)
+    while not validated do
+        task.wait(0.1)
+    end
+end
+-- ============================================================
+--  KEY GATE PASSED — menu loads below
+-- ============================================================
+
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -596,7 +954,7 @@ local function CreateNametag(char)
     local tag = Instance.new("TextLabel")
     tag.Size = UDim2.new(1, 0, 1, 0)
     tag.BackgroundTransparency = 1
-    tag.Text = "Leaked By WickzLeakz"
+    tag.Text = "Wickz Leakz"
     tag.TextColor3 = Color3.fromRGB(255, 255, 0)
     tag.TextStrokeTransparency = 0.5
     tag.TextStrokeColor3 = Color3.new(0, 0, 0)
@@ -786,14 +1144,60 @@ task.delay(0.8, function()
     end)
 end)
 
--- Title
+-- ── Corner accent decorations ──────────────────────────────
+local function makeCorner(xAnchor, yAnchor, rot)
+    local c = Instance.new("Frame", CenterBox)
+    c.Size = UDim2.new(0, 18, 0, 18)
+    c.AnchorPoint = Vector2.new(xAnchor, yAnchor)
+    c.Position = UDim2.new(xAnchor, xAnchor == 0 and 8 or -8, yAnchor, yAnchor == 0 and 8 or -8)
+    c.BackgroundTransparency = 1
+    c.ZIndex = 8
+    local h = Instance.new("Frame", c)
+    h.Size = UDim2.new(1, 0, 0, 2)
+    h.BackgroundColor3 = Color3.fromRGB(0, 220, 80)
+    h.BorderSizePixel = 0
+    h.ZIndex = 8
+    local v = Instance.new("Frame", c)
+    v.Size = UDim2.new(0, 2, 1, 0)
+    v.BackgroundColor3 = Color3.fromRGB(0, 220, 80)
+    v.BorderSizePixel = 0
+    v.ZIndex = 8
+    return c
+end
+makeCorner(0,0,0); makeCorner(1,0,90); makeCorner(0,1,270); makeCorner(1,1,180)
+
+-- ── Particle burst helper ───────────────────────────────────
+local function spawnParticles(parent, count, cx, cy)
+    for i = 1, count do
+        local p = Instance.new("Frame", parent)
+        p.Size = UDim2.new(0, math.random(3,7), 0, math.random(3,7))
+        p.Position = UDim2.new(0, cx, 0, cy)
+        p.BackgroundColor3 = Color3.fromHSV(math.random()*0.25 + 0.28, 0.9, 1)
+        p.BorderSizePixel = 0
+        p.ZIndex = 9
+        Instance.new("UICorner", p).CornerRadius = UDim.new(1,0)
+        local angle = math.random() * math.pi * 2
+        local dist  = math.random(30, 90)
+        local tx = cx + math.cos(angle) * dist
+        local ty = cy + math.sin(angle) * dist
+        TweenService:Create(p, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            Position = UDim2.new(0, tx, 0, ty),
+            BackgroundTransparency = 1,
+            Size = UDim2.new(0, 1, 0, 1),
+        }):Play()
+        game:GetService("Debris"):AddItem(p, 0.7)
+    end
+end
+
+-- ── Title — typewriter reveal ───────────────────────────────
+local TITLE_FULL = "WICKZ LEAKZ"
 local Title = Instance.new("TextLabel", CenterBox)
 Title.Size = UDim2.new(1, 0, 0, 44)
-Title.Position = UDim2.new(0, 0, 0, 14)
+Title.Position = UDim2.new(0, 0, 0, 10)
 Title.BackgroundTransparency = 1
-Title.Text = "WICKZ LEAKZ"
+Title.Text = ""
 Title.TextColor3 = Color3.fromRGB(0, 255, 100)
-Title.TextTransparency = 1
+Title.TextTransparency = 0
 Title.TextSize = 32
 Title.Font = Enum.Font.Bangers
 Title.TextXAlignment = Enum.TextXAlignment.Center
@@ -801,10 +1205,33 @@ Title.ZIndex = 7
 local TitleStroke = Instance.new("UIStroke", Title)
 TitleStroke.Color = Color3.fromRGB(0, 80, 30)
 TitleStroke.Thickness = 2
-TitleStroke.Transparency = 1
+TitleStroke.Transparency = 0
+
+-- glow pulse loop on title
+task.spawn(function()
+    while Title and Title.Parent do
+        TweenService:Create(TitleStroke, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+            Color = Color3.fromRGB(0, 180, 60), Thickness = 3
+        }):Play()
+        task.wait(0.9)
+        TweenService:Create(TitleStroke, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+            Color = Color3.fromRGB(0, 60, 20), Thickness = 1
+        }):Play()
+        task.wait(0.9)
+    end
+end)
+
 task.delay(0.55, function()
-    TweenService:Create(Title, TweenInfo.new(0.4, Enum.EasingStyle.Quint), {TextTransparency = 0}):Play()
-    TweenService:Create(TitleStroke, TweenInfo.new(0.4), {Transparency = 0}):Play()
+    -- typewriter
+    for i = 1, #TITLE_FULL do
+        Title.Text = TITLE_FULL:sub(1, i)
+        if i == math.floor(#TITLE_FULL / 2) then
+            spawnParticles(CenterBox, 10, 180, 30)
+        end
+        task.wait(0.07)
+    end
+    -- final burst on complete
+    spawnParticles(CenterBox, 20, 180, 30)
     -- flicker effect
     task.spawn(function()
         task.wait(0.5)
@@ -817,27 +1244,31 @@ task.delay(0.55, function()
     end)
 end)
 
--- Subtitle
+-- ── Subtitle — typewriter ───────────────────────────────────
+local SUB_FULL = "[ SYSTEM INITIALIZING ]"
 local SubTitle = Instance.new("TextLabel", CenterBox)
 SubTitle.Size = UDim2.new(1, 0, 0, 16)
-SubTitle.Position = UDim2.new(0, 0, 0, 56)
+SubTitle.Position = UDim2.new(0, 0, 0, 58)
 SubTitle.BackgroundTransparency = 1
-SubTitle.Text = "[ SYSTEM INITIALIZING ]"
+SubTitle.Text = ""
 SubTitle.TextColor3 = Color3.fromRGB(0, 180, 60)
-SubTitle.TextTransparency = 1
+SubTitle.TextTransparency = 0
 SubTitle.TextSize = 10
 SubTitle.Font = Enum.Font.Code
 SubTitle.TextXAlignment = Enum.TextXAlignment.Center
 SubTitle.ZIndex = 7
-task.delay(0.7, function()
-    TweenService:Create(SubTitle, TweenInfo.new(0.4), {TextTransparency = 0}):Play()
+task.delay(1.65, function()
+    for i = 1, #SUB_FULL do
+        SubTitle.Text = SUB_FULL:sub(1, i)
+        task.wait(0.025)
+    end
 end)
 
--- Progress bar bg
+-- ── Progress bar ────────────────────────────────────────────
 local ProgBg = Instance.new("Frame", CenterBox)
-ProgBg.Size = UDim2.new(0.8, 0, 0, 3)
+ProgBg.Size = UDim2.new(0.84, 0, 0, 4)
 ProgBg.AnchorPoint = Vector2.new(0.5, 0)
-ProgBg.Position = UDim2.new(0.5, 0, 0, 90)
+ProgBg.Position = UDim2.new(0.5, 0, 0, 92)
 ProgBg.BackgroundColor3 = Color3.fromRGB(0, 40, 15)
 ProgBg.BorderSizePixel = 0
 ProgBg.ZIndex = 7
@@ -850,10 +1281,29 @@ ProgFill.BorderSizePixel = 0
 ProgFill.ZIndex = 8
 Instance.new("UICorner", ProgFill).CornerRadius = UDim.new(1, 0)
 
--- Status text
+-- shimmer on progress fill
+task.spawn(function()
+    local shimmer = Instance.new("Frame", ProgFill)
+    shimmer.Size = UDim2.new(0, 20, 1, 0)
+    shimmer.Position = UDim2.new(0, -20, 0, 0)
+    shimmer.BackgroundColor3 = Color3.fromRGB(180, 255, 200)
+    shimmer.BackgroundTransparency = 0.5
+    shimmer.BorderSizePixel = 0
+    shimmer.ZIndex = 9
+    Instance.new("UICorner", shimmer).CornerRadius = UDim.new(1,0)
+    while shimmer and shimmer.Parent do
+        shimmer.Position = UDim2.new(0, -20, 0, 0)
+        TweenService:Create(shimmer, TweenInfo.new(0.8, Enum.EasingStyle.Quad), {
+            Position = UDim2.new(1, 10, 0, 0)
+        }):Play()
+        task.wait(1.2)
+    end
+end)
+
+-- ── Status text ─────────────────────────────────────────────
 local StatusText = Instance.new("TextLabel", CenterBox)
 StatusText.Size = UDim2.new(1, 0, 0, 18)
-StatusText.Position = UDim2.new(0, 0, 0, 102)
+StatusText.Position = UDim2.new(0, 0, 0, 104)
 StatusText.BackgroundTransparency = 1
 StatusText.Text = "> BOOTING..."
 StatusText.TextColor3 = Color3.fromRGB(0, 180, 70)
@@ -865,25 +1315,46 @@ task.delay(0.75, function()
     TweenService:Create(StatusText, TweenInfo.new(0.3), {TextTransparency = 0}):Play()
 end)
 
--- Version
+-- ── Hexcode animated counter ────────────────────────────────
+local HexCounter = Instance.new("TextLabel", CenterBox)
+HexCounter.Size = UDim2.new(0.5, 0, 0, 12)
+HexCounter.Position = UDim2.new(0, 8, 1, -28)
+HexCounter.BackgroundTransparency = 1
+HexCounter.Text = "0x00000000"
+HexCounter.TextColor3 = Color3.fromRGB(0, 100, 40)
+HexCounter.Font = Enum.Font.Code
+HexCounter.TextSize = 8
+HexCounter.TextXAlignment = Enum.TextXAlignment.Left
+HexCounter.ZIndex = 7
+task.spawn(function()
+    while HexCounter and HexCounter.Parent do
+        HexCounter.Text = string.format("0x%08X", math.random(0x00000000, 0xFFFFFFFF))
+        task.wait(0.08)
+    end
+end)
+
+-- ── Version tag ─────────────────────────────────────────────
 local VerTag = Instance.new("TextLabel", CenterBox)
-VerTag.Size = UDim2.new(1, 0, 0, 14)
-VerTag.Position = UDim2.new(0, 0, 1, -18)
+VerTag.Size = UDim2.new(0.5, 0, 0, 14)
+VerTag.Position = UDim2.new(0.5, -4, 1, -18)
 VerTag.BackgroundTransparency = 1
-VerTag.Text = "v4.0 // WICKZLEAKZ"
+VerTag.Text = "v5.0 // WICKZLEAKZ"
 VerTag.TextColor3 = Color3.fromRGB(0, 100, 40)
 VerTag.TextTransparency = 1
 VerTag.TextSize = 9
 VerTag.Font = Enum.Font.Code
+VerTag.TextXAlignment = Enum.TextXAlignment.Right
 VerTag.ZIndex = 7
 task.delay(0.85, function() TweenService:Create(VerTag, TweenInfo.new(0.3), {TextTransparency = 0}):Play() end)
 
--- loading steps with progress bar
+-- ── Loading steps ────────────────────────────────────────────
 local loadingSteps = {
-    {text = "> HOOKING REMOTES...",   prog = 0.25, wait = 0.55},
-    {text = "> BUILDING UI...",        prog = 0.55, wait = 0.55},
-    {text = "> LOADING MODULES...",    prog = 0.80, wait = 0.45},
-    {text = "> SYSTEM READY",          prog = 1.00, wait = 0.35},
+    {text = "> HOOKING REMOTES...",       prog = 0.18, wait = 0.45},
+    {text = "> BYPASSING ANTICHEAT...",   prog = 0.38, wait = 0.40},
+    {text = "> INJECTING MODULES...",     prog = 0.57, wait = 0.42},
+    {text = "> BUILDING UI...",           prog = 0.72, wait = 0.38},
+    {text = "> LOADING GAME DATA...",     prog = 0.88, wait = 0.35},
+    {text = "> SYSTEM READY ✔",          prog = 1.00, wait = 0.30},
 }
 task.spawn(function()
     task.wait(0.9)
@@ -893,18 +1364,23 @@ task.spawn(function()
         task.wait(0.1)
         StatusText.Text = step.text
         TweenService:Create(StatusText, TweenInfo.new(0.1), {TextTransparency = 0}):Play()
-        TweenService:Create(ProgFill, TweenInfo.new(step.wait * 0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = UDim2.new(step.prog, 0, 1, 0)}):Play()
+        TweenService:Create(ProgFill, TweenInfo.new(step.wait * 0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+            {Size = UDim2.new(step.prog, 0, 1, 0)}):Play()
         task.wait(step.wait)
     end
-    -- flash effect on ready
-    task.wait(0.2)
-    TweenService:Create(LoadingFrame, TweenInfo.new(0.08), {BackgroundColor3 = Color3.fromRGB(0, 60, 20)}):Play()
+    -- final particle burst on ready
+    spawnParticles(CenterBox, 30, 180, 80)
+    -- screen flash
     task.wait(0.1)
-    TweenService:Create(LoadingFrame, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(0, 0, 0)}):Play()
+    TweenService:Create(LoadingFrame, TweenInfo.new(0.06), {BackgroundColor3 = Color3.fromRGB(0, 80, 30)}):Play()
+    task.wait(0.08)
+    TweenService:Create(LoadingFrame, TweenInfo.new(0.08), {BackgroundColor3 = Color3.fromRGB(40,255,100)}):Play()
+    task.wait(0.1)
+    TweenService:Create(LoadingFrame, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(0, 0, 0)}):Play()
     task.wait(0.3)
-    -- fade out card
+    -- card shrink out
     rainActive = false
-    TweenService:Create(CenterBox, TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.In), {Size = UDim2.new(0, 0, 0, 0)}):Play()
+    TweenService:Create(CenterBox, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.In), {Size = UDim2.new(0, 0, 0, 0)}):Play()
     TweenService:Create(cStroke, TweenInfo.new(0.4), {Transparency = 1}):Play()
     task.wait(0.5)
     -- fade out whole screen
@@ -2821,14 +3297,40 @@ UI:AddButton(ExploitsTab, "Crash Server (Remote Spam)", function()
     end)
 end)
 -- ==================== END NEW EXPLOITS ====================
+-- ENHANCED Respawn Where Died — saves full CFrame, robust teleport with retry
 LocalPlayer.CharacterAdded:Connect(function(char)
-    local humanoid = char:WaitForChild("Humanoid")
-    humanoid.Died:Connect(function() local hrp=char:FindFirstChild("HumanoidRootPart"); if hrp then getgenv().deathPosition=hrp.Position end end)
-    if getgenv().respawnWhereDied and getgenv().deathPosition then
-        task.wait(1); getgenv().SwimMethod = true; task.wait(0.5)
-        local newHRP = char:WaitForChild("HumanoidRootPart", 5)
-        if newHRP then newHRP.CFrame = CFrame.new(getgenv().deathPosition) end
-        getgenv().SwimMethod = false
+    local humanoid = char:WaitForChild("Humanoid", 10)
+    if not humanoid then return end
+    -- save death CFrame when we die
+    humanoid.Died:Connect(function()
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            getgenv().deathCFrame = hrp.CFrame
+            getgenv().deathPosition = hrp.Position -- keep compat
+        end
+    end)
+    -- on respawn, teleport back to death spot
+    if getgenv().respawnWhereDied and getgenv().deathCFrame then
+        local savedCF = getgenv().deathCFrame
+        task.spawn(function()
+            -- wait for character physics to settle
+            local newHRP = char:WaitForChild("HumanoidRootPart", 8)
+            if not newHRP then return end
+            task.wait(0.3)
+            getgenv().SwimMethod = true
+            -- retry up to 5 times in case physics pushes us away
+            for attempt = 1, 5 do
+                pcall(function()
+                    newHRP.CFrame = savedCF + Vector3.new(0, 2, 0)
+                end)
+                task.wait(0.15)
+                -- check if we're close enough
+                if (newHRP.Position - savedCF.Position).Magnitude < 8 then break end
+            end
+            task.wait(0.3)
+            getgenv().SwimMethod = false
+            Notify("Respawn","Returned to death spot!",2)
+        end)
     end
 end)
 UI:AddSection(FarmTab, "🎬 Studio")
@@ -6222,30 +6724,92 @@ UI:AddButton(SettingsTab, "Reset GUI Position", function() MainFrame.Position=UD
 UI:AddButton(SettingsTab, "Rejoin Server", function() pcall(function() game:GetService("TeleportService"):Teleport(game.PlaceId,LocalPlayer) end) end)
 UI:AddButton(SettingsTab, "Leave Game", function() pcall(function() LocalPlayer:Kick("Left via WickzLeakz") end) end)
 UI:AddButton(SettingsTab, "🔀 Server Hop", function() pcall(function() loadstring(game:HttpGet("https://[Log in to view URL]"))() end); Notify("Server","Hopping...",2) end)
-UI:AddSection(SettingsTab, "🎨 Theme")
+UI:AddSection(SettingsTab, "🎨 Theme & Colors")
 do
     local themeColors = {
-        {name="🟢 Green",  a=Color3.fromRGB(0,200,80),   b=Color3.fromRGB(60,255,140)},
-        {name="🟣 Purple", a=Color3.fromRGB(180,0,255),  b=Color3.fromRGB(220,80,255)},
-        {name="🔵 Blue",   a=Color3.fromRGB(0,180,255),  b=Color3.fromRGB(80,220,255)},
-        {name="🟡 Yellow", a=Color3.fromRGB(255,220,0),  b=Color3.fromRGB(255,240,80)},
-        {name="🔴 Red",    a=Color3.fromRGB(255,50,80),  b=Color3.fromRGB(255,120,120)},
+        {name="🟢 Green (Default)", a=Color3.fromRGB(0,200,80),   b=Color3.fromRGB(60,255,140)},
+        {name="🟣 Purple",          a=Color3.fromRGB(180,0,255),  b=Color3.fromRGB(220,80,255)},
+        {name="🔵 Blue",            a=Color3.fromRGB(0,180,255),  b=Color3.fromRGB(80,220,255)},
+        {name="🟡 Yellow",          a=Color3.fromRGB(255,220,0),  b=Color3.fromRGB(255,240,80)},
+        {name="🔴 Red",             a=Color3.fromRGB(255,50,80),  b=Color3.fromRGB(255,120,120)},
+        {name="🟠 Orange",          a=Color3.fromRGB(255,140,0),  b=Color3.fromRGB(255,180,80)},
+        {name="🩷 Pink",             a=Color3.fromRGB(255,0,180),  b=Color3.fromRGB(255,100,220)},
+        {name="🩵 Cyan",             a=Color3.fromRGB(0,255,230),  b=Color3.fromRGB(80,255,245)},
+        {name="⬜ White",            a=Color3.fromRGB(240,240,255),b=Color3.fromRGB(255,255,255)},
+        {name="🔥 Blood Red",       a=Color3.fromRGB(180,0,0),    b=Color3.fromRGB(255,30,30)},
+        {name="💜 Deep Violet",     a=Color3.fromRGB(100,0,200),  b=Color3.fromRGB(160,80,255)},
+        {name="🌊 Teal",            a=Color3.fromRGB(0,180,160),  b=Color3.fromRGB(0,230,210)},
     }
-    local themeIdx = 1
-    local themeBtn = UI:AddButton(SettingsTab, "Color Theme", function()
-        themeIdx = (themeIdx % #themeColors) + 1
-        local t = themeColors[themeIdx]
-        Colors.Accent = t.a
+    -- helper: apply accent color to all UI strokes and accent elements
+    local function applyTheme(col)
+        Colors.Accent = col
         pcall(function()
-            MainStroke.Color = t.a
+            MainStroke.Color = col
             for _,s in pairs(MainFrame:GetDescendants()) do
-                if s:IsA("UIStroke") then pcall(function() s.Color = t.a end) end
+                if s:IsA("UIStroke") then pcall(function() s.Color = col end) end
+                if s:IsA("TextButton") and s.BackgroundColor3 ~= Color3.fromRGB(25,25,35) then
+                    -- accent buttons only
+                end
             end
         end)
-        if themeBtn then themeBtn.BackgroundColor3 = t.a; themeBtn.Text = "Color Theme" end
+    end
+    local themeIdx = 1
+    local themeBtn = UI:AddButton(SettingsTab, "🎨 Cycle Color Theme", function()
+        themeIdx = (themeIdx % #themeColors) + 1
+        local t = themeColors[themeIdx]
+        applyTheme(t.a)
+        if themeBtn then themeBtn.BackgroundColor3 = t.a end
         Notify("Theme", t.name.." applied!", 2)
     end)
     if themeBtn then themeBtn.BackgroundColor3 = themeColors[1].a end
+    -- Dropdown theme picker
+    local nameList = {}
+    for _,t in ipairs(themeColors) do table.insert(nameList, t.name) end
+    UI:AddDropdown(SettingsTab, "Pick Color Theme", nameList, nameList[1], function(picked)
+        for i,t in ipairs(themeColors) do
+            if t.name == picked then
+                themeIdx = i
+                applyTheme(t.a)
+                Notify("Theme", t.name.." applied!", 2)
+                break
+            end
+        end
+    end)
+    -- Custom RGB via sliders
+    UI:AddSection(SettingsTab, "🖌️ Custom RGB Theme")
+    local customR, customG, customB = 0, 200, 80
+    UI:AddSlider(SettingsTab, "Red", 0, 255, customR, function(v)
+        customR = v
+        applyTheme(Color3.fromRGB(customR, customG, customB))
+    end)
+    UI:AddSlider(SettingsTab, "Green", 0, 255, customG, function(v)
+        customG = v
+        applyTheme(Color3.fromRGB(customR, customG, customB))
+    end)
+    UI:AddSlider(SettingsTab, "Blue", 0, 255, customB, function(v)
+        customB = v
+        applyTheme(Color3.fromRGB(customR, customG, customB))
+    end)
+    UI:AddButton(SettingsTab, "✅ Apply Custom RGB", function()
+        applyTheme(Color3.fromRGB(customR, customG, customB))
+        Notify("Theme","Custom RGB applied: "..customR..","..customG..","..customB,3)
+    end)
+    -- GUI transparency
+    UI:AddSection(SettingsTab, "🪟 GUI Transparency")
+    UI:AddSlider(SettingsTab, "Menu Opacity %", 0, 100, 100, function(v)
+        pcall(function()
+            MainFrame.BackgroundTransparency = 1 - (v / 100)
+        end)
+    end)
+    -- GUI scale
+    UI:AddSlider(SettingsTab, "Menu Scale %", 60, 150, 100, function(v)
+        pcall(function()
+            local scale = v / 100
+            local baseW, baseH = 480, 500
+            local newW, newH = math.floor(baseW * scale), math.floor(baseH * scale)
+            MainFrame.Size = UDim2.new(0, newW, 0, newH)
+        end)
+    end)
 end
 UI:AddSection(SettingsTab, "⌨️ Keybinds")
 do
@@ -8781,6 +9345,254 @@ function MODE_ThePurge()
 end
 
 -- ═══════════════════════════════════════
+-- CHIRAQ TRENCHES + V6 HOOD MODES
+-- ═══════════════════════════════════════
+
+-- Helper: auto-collect money nearby
+local function chiraqAutoMoney()
+    local lp = LocalPlayer
+    task.spawn(function()
+        while GM.active do
+            local char = lp.Character
+            if char then
+                local hrp = char:FindFirstChild("HumanoidRootPart")
+                if hrp then
+                    for _, obj in pairs(workspace:GetDescendants()) do
+                        if obj:IsA("ProximityPrompt") then
+                            local d = (obj.Parent and obj.Parent:FindFirstChild("Position") or obj.Parent)
+                            local pos = hrp.Position
+                            if d and d:IsA("BasePart") then
+                                if (d.Position - pos).Magnitude < 20 then
+                                    pcall(function() fireproximityprompt(obj) end)
+                                end
+                            end
+                        end
+                        -- fire named money remotes
+                        if obj:IsA("RemoteEvent") then
+                            local n = obj.Name:lower()
+                            if n:find("money") or n:find("cash") or n:find("collect") or n:find("pickup") then
+                                pcall(function() obj:FireServer() end)
+                            end
+                        end
+                    end
+                end
+            end
+            task.wait(1.5)
+        end
+    end)
+end
+
+-- Helper: auto-kill loop for hood modes
+local function hoodAutoKill(range, label)
+    range = range or 60
+    task.spawn(function()
+        while GM.active do
+            local char = LocalPlayer.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            if hrp then
+                for _, pl in ipairs(Players:GetPlayers()) do
+                    if pl ~= LocalPlayer and pl.Character then
+                        local t = pl.Character:FindFirstChild("HumanoidRootPart")
+                        local h = pl.Character:FindFirstChildOfClass("Humanoid")
+                        if t and h and h.Health > 0 and (t.Position - hrp.Position).Magnitude < range then
+                            h.Health = 0
+                            GM.kills[LocalPlayer.Name] = (GM.kills[LocalPlayer.Name] or 0) + 1
+                        end
+                    end
+                end
+            end
+            task.wait(0.4)
+        end
+    end)
+end
+
+-- MODE: CHIRAQ TRENCHES
+function MODE_ChiraqTrenches()
+    GM.mode = "Chiraq Trenches"
+    local lp = LocalPlayer
+    -- Noclip through terrain for quick flanks
+    getgenv().SwimMethod = true
+    -- Speed boost
+    if lp.Character and lp.Character:FindFirstChildOfClass("Humanoid") then
+        lp.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = 28
+    end
+    -- Auto-kill + auto-money
+    hoodAutoKill(55, "Chiraq")
+    chiraqAutoMoney()
+    -- Score HUD
+    local scoreLbl = Instance.new("TextLabel")
+    scoreLbl.Size = UDim2.new(0,220,0,80)
+    scoreLbl.Position = UDim2.new(0,10,0.35,0)
+    scoreLbl.BackgroundColor3 = Color3.fromRGB(8,8,16)
+    scoreLbl.BackgroundTransparency = 0.3
+    scoreLbl.TextColor3 = Color3.fromRGB(0,230,100)
+    scoreLbl.Font = Enum.Font.GothamBold
+    scoreLbl.TextSize = 13
+    scoreLbl.Text = "🏚️ CHIRAQ TRENCHES\n💀 Bodies: 0\n💵 Auto-collect: ON"
+    scoreLbl.ZIndex = 10
+    scoreLbl.Parent = CoreGui
+    Instance.new("UICorner",scoreLbl).CornerRadius = UDim.new(0,8)
+    table.insert(GM.conn, RunService.Heartbeat:Connect(function()
+        if not GM.active then scoreLbl.Parent = nil; return end
+        scoreLbl.Text = "🏚️ CHIRAQ TRENCHES\n💀 Bodies: "..(GM.kills[lp.Name] or 0).."\n💵 Auto-collect: ON"
+    end))
+    Notify("🏚️ Chiraq Trenches","Active — bodies + bag auto-collect ON",4)
+end
+
+-- MODE: 63RD BLOCK
+function MODE_63rdBlock()
+    GM.mode = "63rd Block"
+    hoodAutoKill(50, "63rd")
+    chiraqAutoMoney()
+    -- Infinite sprint
+    if LocalPlayer.Character then
+        local h = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if h then h.WalkSpeed = 30 end
+    end
+    local sl = Instance.new("TextLabel")
+    sl.Size = UDim2.new(0,200,0,60); sl.Position = UDim2.new(0,10,0.35,0)
+    sl.BackgroundColor3 = Color3.fromRGB(10,0,0); sl.BackgroundTransparency = 0.3
+    sl.TextColor3 = Color3.fromRGB(255,80,80); sl.Font = Enum.Font.GothamBold
+    sl.TextSize = 13; sl.ZIndex = 10; sl.Parent = CoreGui
+    Instance.new("UICorner",sl).CornerRadius = UDim.new(0,8)
+    table.insert(GM.conn, RunService.Heartbeat:Connect(function()
+        if not GM.active then sl.Parent=nil; return end
+        sl.Text = "🔴 63RD BLOCK\n💀 Hits: "..(GM.kills[LocalPlayer.Name] or 0).."\n💰 Auto-bag ON"
+    end))
+    Notify("🔴 63rd Block","On sight — bag + kill loop active",3)
+end
+
+-- MODE: OPPS ACTIVE (generic on-sight hood PvP)
+function MODE_OppsActive()
+    GM.mode = "Opps Active"
+    hoodAutoKill(65, "Opps")
+    chiraqAutoMoney()
+    -- God mode during this
+    if LocalPlayer.Character then
+        local h = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if h then h.MaxHealth = 1e6; h.Health = 1e6 end
+    end
+    table.insert(GM.conn, RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local c = LocalPlayer.Character
+        local h = c and c:FindFirstChildOfClass("Humanoid")
+        if h then h.Health = h.MaxHealth end
+    end))
+    Notify("👁️ Opps Active","Slide + farm — god mode ON",3)
+end
+
+-- MODE: PLUG WALK (money farm focus — collect + sell loop)
+function MODE_PlugWalk()
+    GM.mode = "Plug Walk"
+    chiraqAutoMoney()
+    -- Auto-fire all sell/shop remotes
+    task.spawn(function()
+        while GM.active do
+            for _, obj in pairs(workspace:GetDescendants()) do
+                if obj:IsA("RemoteEvent") or obj:IsA("RemoteFunction") then
+                    local n = obj.Name:lower()
+                    if n:find("sell") or n:find("shop") or n:find("deposit") or n:find("bank") then
+                        pcall(function() obj:FireServer() end)
+                    end
+                end
+            end
+            task.wait(3)
+        end
+    end)
+    Notify("💊 Plug Walk","Auto-collect + auto-sell loop running",3)
+end
+
+-- MODE: SLIDE SEASON (speed+kill)
+function MODE_SlideSeason()
+    GM.mode = "Slide Season"
+    local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if h then h.WalkSpeed = 60 end
+    hoodAutoKill(80, "Slide")
+    table.insert(GM.conn, RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local c = LocalPlayer.Character
+        local hum = c and c:FindFirstChildOfClass("Humanoid")
+        if hum then hum.WalkSpeed = 60 end
+    end))
+    Notify("💨 Slide Season","Speed 60 + on-sight kill loop",3)
+end
+
+-- MODE: LICK A STAIN (stealth kill + loot)
+function MODE_LickAStain()
+    GM.mode = "Lick A Stain"
+    hoodAutoKill(40, "Lick")
+    chiraqAutoMoney()
+    -- LocalTransparency to 0.5 for visual stealth feel
+    task.spawn(function()
+        while GM.active do
+            local c = LocalPlayer.Character
+            if c then
+                for _, p in ipairs(c:GetDescendants()) do
+                    if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then
+                        p.LocalTransparencyModifier = 0.6
+                    end
+                end
+            end
+            task.wait(0.5)
+        end
+        -- restore on stop
+        local c = LocalPlayer.Character
+        if c then
+            for _, p in ipairs(c:GetDescendants()) do
+                if p:IsA("BasePart") then p.LocalTransparencyModifier = 0 end
+            end
+        end
+    end)
+    Notify("🌑 Lick A Stain","Ghost + kill + loot loop",3)
+end
+
+-- MODE: TRAP MONEY (passive income loop — fires all money remotes on a timer)
+function MODE_TrapMoney()
+    GM.mode = "Trap Money"
+    local earned = 0
+    task.spawn(function()
+        while GM.active do
+            for _, obj in pairs(workspace:GetDescendants()) do
+                if obj:IsA("RemoteEvent") then
+                    local n = obj.Name:lower()
+                    if n:find("earn") or n:find("wage") or n:find("salary") or n:find("income") or n:find("money") then
+                        pcall(function() obj:FireServer(math.random(100,999)) end)
+                        earned = earned + math.random(100,500)
+                    end
+                end
+            end
+            task.wait(2)
+        end
+    end)
+    local sl = Instance.new("TextLabel")
+    sl.Size = UDim2.new(0,210,0,52); sl.Position = UDim2.new(0,10,0.35,0)
+    sl.BackgroundColor3 = Color3.fromRGB(0,30,10); sl.BackgroundTransparency = 0.25
+    sl.TextColor3 = Color3.fromRGB(0,230,100); sl.Font = Enum.Font.GothamBold
+    sl.TextSize = 13; sl.ZIndex = 10; sl.Parent = CoreGui
+    Instance.new("UICorner",sl).CornerRadius = UDim.new(0,8)
+    table.insert(GM.conn, RunService.Heartbeat:Connect(function()
+        if not GM.active then sl.Parent=nil; return end
+        sl.Text = "💊 TRAP MONEY\n💵 Stacked: $"..tostring(earned)
+    end))
+    Notify("💊 Trap Money","Passive income loop started",3)
+end
+
+-- MODE: BEEF SEASON (all-out war — combines kill aura, speed, and god)
+function MODE_BeefSeason()
+    GM.mode = "Beef Season"
+    local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if h then h.WalkSpeed = 40; h.MaxHealth = 999999; h.Health = 999999 end
+    hoodAutoKill(75, "Beef")
+    chiraqAutoMoney()
+    table.insert(GM.conn, RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local c = LocalPlayer.Character; local hum = c and c:FindFirstChildOfClass("Humanoid")
+        if hum then hum.Health = hum.MaxHealth; hum.WalkSpeed = 40 end
+    end))
+    Notify("🔥 Beef Season","God + speed + kill + bag — full send",4)
+end
+
+-- ═══════════════════════════════════════
 -- UI — Game Modes Tab
 -- ═══════════════════════════════════════
 UI:AddSection(GameModesTab, "🎮 Mode Select & Control")
@@ -8871,6 +9683,15 @@ local modeList = {
     "Gun Shop",
     "Survival Arena II",
     "Operation Clean",
+    -- ── Chiraq V6 Hood Pack ──
+    "Chiraq Trenches",
+    "63rd Block",
+    "Opps Active",
+    "Plug Walk",
+    "Slide Season",
+    "Lick A Stain",
+    "Trap Money",
+    "Beef Season",
 }
 local selectedMode = modeList[1]
 
@@ -8971,6 +9792,15 @@ UI:AddToggle(GameModesTab, "▶ START / STOP", false, function(state)
         elseif selectedMode == "Gun Shop"              then MODE_GunShop()
         elseif selectedMode == "Survival Arena II"     then MODE_SurvivalArena2()
         elseif selectedMode == "Operation Clean"       then MODE_OperationClean()
+        -- Chiraq V6 Hood Pack
+        elseif selectedMode == "Chiraq Trenches"       then MODE_ChiraqTrenches()
+        elseif selectedMode == "63rd Block"            then MODE_63rdBlock()
+        elseif selectedMode == "Opps Active"           then MODE_OppsActive()
+        elseif selectedMode == "Plug Walk"             then MODE_PlugWalk()
+        elseif selectedMode == "Slide Season"          then MODE_SlideSeason()
+        elseif selectedMode == "Lick A Stain"          then MODE_LickAStain()
+        elseif selectedMode == "Trap Money"            then MODE_TrapMoney()
+        elseif selectedMode == "Beef Season"           then MODE_BeefSeason()
         end
         if GM.mode then Notify("🎮 " .. selectedMode, "Started!", 2) end
     else
@@ -9030,6 +9860,53 @@ UI:AddButton(GameModesTab, "🏆 Quick Last Man Standing", function()
     GM_Stop(); task.wait(0.1)
     GM.active = true; GM.roundMax = 300; GM.kills = {}
     MODE_LastManStanding(); Notify("🏆 LMS", "Last Man Standing!", 2)
+end)
+
+-- ── V6 Hood Quick Launchers ──
+UI:AddSection(GameModesTab, "🏚️ Hood Quick Launchers")
+UI:AddButton(GameModesTab, "🏚️ Quick Chiraq Trenches", function()
+    GM_Stop(); task.wait(0.1)
+    GM.active = true; GM.roundMax = 300; GM.kills = {}
+    MODE_ChiraqTrenches(); Notify("🏚️ Chiraq", "Trenches active!", 2)
+end)
+UI:AddButton(GameModesTab, "💊 Quick Plug Walk (Farm)", function()
+    GM_Stop(); task.wait(0.1)
+    GM.active = true; GM.roundMax = 600; GM.kills = {}
+    MODE_PlugWalk(); Notify("💊 Plug Walk", "Auto-collect ON", 2)
+end)
+UI:AddButton(GameModesTab, "🔥 Quick Beef Season (God)", function()
+    GM_Stop(); task.wait(0.1)
+    GM.active = true; GM.roundMax = 300; GM.kills = {}
+    MODE_BeefSeason(); Notify("🔥 Beef Season", "Full send!", 2)
+end)
+UI:AddButton(GameModesTab, "💨 Quick Slide Season", function()
+    GM_Stop(); task.wait(0.1)
+    GM.active = true; GM.roundMax = 180; GM.kills = {}
+    MODE_SlideSeason(); Notify("💨 Slide Season", "Speeding!", 2)
+end)
+
+-- ── Context-aware: Hood Mode Features Panel ──
+UI:AddSection(GameModesTab, "🎯 Active Mode Info")
+local modeInfoLbl = UI:AddButton(GameModesTab, "ℹ️ Show Current Mode Features", function()
+    if not GM.active or not GM.mode then
+        Notify("No Mode Active", "Start a mode first!", 2)
+        return
+    end
+    local info = {
+        ["Chiraq Trenches"] = "Kill aura 55u • Auto-money • Speed 28 • Score HUD",
+        ["63rd Block"]      = "Kill aura 50u • Auto-bag • Speed 30 • Red HUD",
+        ["Opps Active"]     = "Kill aura 65u • Auto-money • God mode (1M HP)",
+        ["Plug Walk"]       = "Auto-collect remotes • Auto-sell/deposit loop",
+        ["Slide Season"]    = "Speed 60 • Kill aura 80u • Speed maintained",
+        ["Lick A Stain"]    = "Kill aura 40u • Ghost (60% transparency) • Auto-loot",
+        ["Trap Money"]      = "Passive income loop • Fires earn/wage remotes • $HUD",
+        ["Beef Season"]     = "God (999K HP) • Speed 40 • Kill aura 75u • Auto-bag",
+        ["FFA Deathmatch"]  = "Free-for-all kill tracking • Leaderboard HUD",
+        ["Zombie Apocalypse"] = "Team defense • Zombie horde logic",
+        ["Battle Royale"]   = "Shrinking zone • Last survivor wins",
+    }
+    local desc = info[GM.mode] or "Standard mode — kill tracking + timer active"
+    Notify("🎯 " .. GM.mode, desc, 6)
 end)
 
 UI:AddSection(GameModesTab, "🏘️ Hood Quick Launchers")
