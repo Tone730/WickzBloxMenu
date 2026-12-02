@@ -6592,8 +6592,8 @@ UI:AddToggle(TrollingTab, " Chat Spam (Custom)", false, function(state)
                         channel:SendAsync(msgs[idx])
                     else
                         -- fallback: legacy chat
-                        game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents") and
-                        game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(msgs[idx], "All")
+                        local _cevt = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents")
+                        if _cevt then _cevt.SayMessageRequest:FireServer(msgs[idx], "All") end
                     end
                 end)
                 idx = (idx % #msgs) + 1
@@ -7783,9 +7783,7 @@ function MODE_Betrayal()
     table.insert(GM.conn, loop)
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text = iAmTraitor
-                and (" You are traitor\nKills: " .. (GM.kills[LocalPlayer.Name] or 0))
-                or  (" Hunting traitor\nKills: " .. (GM.kills[LocalPlayer.Name] or 0))
+            scoreLbl.Text = iAmTraitor and (" You are traitor\nKills: " .. (GM.kills[LocalPlayer.Name] or 0)) or (" Hunting traitor\nKills: " .. (GM.kills[LocalPlayer.Name] or 0))
         end
     end)
 end
@@ -8211,9 +8209,7 @@ function MODE_Manhunt()
     table.insert(GM.conn, loop)
     GM_Timer(timerLbl, function()
         if scoreLbl and scoreLbl.Parent then
-            scoreLbl.Text = iAmFugitive
-                and string.format(" FUGITIVE\n Survived: %.0fs", survivalPts)
-                or  string.format(" Hunting:\n  %s\n Kills: %d", fugitive, GM.kills[LocalPlayer.Name] or 0)
+            scoreLbl.Text = iAmFugitive and string.format(" FUGITIVE\n Survived: %.0fs", survivalPts) or string.format(" Hunting:\n  %s\n Kills: %d", fugitive, GM.kills[LocalPlayer.Name] or 0)
         end
     end)
 end
