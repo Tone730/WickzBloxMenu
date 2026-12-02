@@ -9,8 +9,8 @@
 -- ============================================================
 do
     -- CONFIG — replace with your actual Pastebin raw URL and Discord/purchase link
-    local WHITELIST_URL  = "https://pastebin.com/raw/REPLACE_WITH_YOUR_PASTEBIN_ID"
-    local PURCHASE_LINK  = "https://discord.gg/REPLACE_WITH_YOUR_DISCORD"   -- or whop/sellix etc.
+    local WHITELIST_URL  = "https://gist.githubusercontent.com/Tone730/1fa4a49043109c79ad7ac90aa3ee00a0/raw/keys.txt"
+    local PURCHASE_LINK  = "https://discord.gg/wickzleakz"   -- update with your real sell link
     local SCRIPT_TITLE   = "WICKZ LEAKZ"
     local KEY_PREFIX     = "WICKZ-"  -- all valid keys start with this
 
