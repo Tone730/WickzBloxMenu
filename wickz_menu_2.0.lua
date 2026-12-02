@@ -926,7 +926,14 @@ local Colors = {
 local ScreenGui, MainFrame, MainStroke, UI
 local currentWidth, currentHeight
 do
-    local Logos = { 134779178135651, 86424706707673, 111702201685111 }
+    -- Image-type assets only (Decals don't work in ImageLabel)
+    local Logos = { 134779178135651, 132062184037618, 126053536213925 }
+    -- Banner rotation: all Image-type IDs available
+    local BannerImages = {
+        "rbxassetid://134779178135651",  -- IMG_9716 wicked logo
+        "rbxassetid://132062184037618",  -- IMG_9716 alt
+        "rbxassetid://126053536213925",  -- tz logo
+    }
     local T = {
         Accent = Color3.fromRGB(0,190,80), AccentDim = Color3.fromRGB(0,130,55), Spark = Color3.fromRGB(120,255,170),
         Bg = Color3.fromRGB(11,14,21), Panel = Color3.fromRGB(16,20,30), Element = Color3.fromRGB(24,30,44),
@@ -982,9 +989,24 @@ do
     MainStroke = stroke(win, T.Stroke, 1)
     local sc = create("UIScale", { Scale = 0.93, Parent = win }) tween(sc, 0.24, { Scale = 1 })
 
-    local bgImg = create("ImageLabel", { Name = "Bg", BackgroundTransparency = 1, Image = "rbxassetid://134779178135651", ScaleType = Enum.ScaleType.Stretch,
-        ImageTransparency = 0.80, Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(0, 0, 0, 0), ZIndex = 2, Parent = win })
-    bgImg.ImageColor3 = Color3.fromRGB(0, 180, 70)
+    -- Background: ZIndex=1 so it renders BEHIND all UI elements (Sibling mode: lower = behind)
+    local bgImg = create("ImageLabel", { Name = "Bg", BackgroundTransparency = 1, Image = BannerImages[1], ScaleType = Enum.ScaleType.Stretch,
+        ImageTransparency = 0.55, Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(0, 0, 0, 0), ZIndex = 1, Parent = win })
+    bgImg.ImageColor3 = Color3.fromRGB(0, 200, 80)
+    -- Banner rotation: cycle through all logo images every 8 seconds
+    local _bannerIdx = 1
+    task.spawn(function()
+        while bgImg and bgImg.Parent do
+            task.wait(8)
+            _bannerIdx = (_bannerIdx % #BannerImages) + 1
+            pcall(function()
+                TweenService:Create(bgImg, TweenInfo.new(0.5), {ImageTransparency=1}):Play()
+                task.wait(0.5)
+                bgImg.Image = BannerImages[_bannerIdx]
+                TweenService:Create(bgImg, TweenInfo.new(0.5), {ImageTransparency=0.55}):Play()
+            end)
+        end
+    end)
 
     local header = create("Frame", { Size = UDim2.new(1, 0, 0, 78), BackgroundColor3 = T.Panel, BackgroundTransparency = 0.22, BorderSizePixel = 0, Parent = win })
     local title = create("TextLabel", { BackgroundTransparency = 1, Text = "WICKZ LEAKZ", Font = T.FontTitle, TextSize = 32, TextColor3 = T.Text,
@@ -992,6 +1014,18 @@ do
     create("UIGradient", { Color = ColorSequence.new{ ColorSequenceKeypoint.new(0, T.Accent), ColorSequenceKeypoint.new(0.55, T.Text), ColorSequenceKeypoint.new(1, T.Spark) }, Rotation = 6, Parent = title })
     create("TextLabel", { BackgroundTransparency = 1, Text = "M O D   M E N U", Font = T.FontBold, TextSize = 10, TextColor3 = T.Sub,
         TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 0, 0, 52), Size = UDim2.new(1, 0, 0, 12), Parent = header })
+    -- Banner cycle button (top-right of header)
+    local bannerBtn = create("TextButton", { Text = "🖼", BackgroundTransparency = 1, Font = T.FontBold, TextSize = 14,
+        TextColor3 = T.Sub, Size = UDim2.new(0, 24, 0, 24), Position = UDim2.new(1, -28, 0, 6), Parent = header })
+    bannerBtn.MouseButton1Click:Connect(function()
+        _bannerIdx = (_bannerIdx % #BannerImages) + 1
+        pcall(function()
+            TweenService:Create(bgImg, TweenInfo.new(0.3), {ImageTransparency=1}):Play()
+            task.wait(0.3); bgImg.Image = BannerImages[_bannerIdx]
+            TweenService:Create(bgImg, TweenInfo.new(0.3), {ImageTransparency=0.55}):Play()
+        end)
+        Notify("Banner","Switched to banner ".. _bannerIdx .."/".. #BannerImages,2)
+    end)
     local hLine = create("Frame", { Size = UDim2.new(1, 0, 0, 2), Position = UDim2.new(0, 0, 1, -2), BackgroundColor3 = T.Accent, BorderSizePixel = 0, Parent = header })
     create("UIGradient", { Color = ColorSequence.new{ ColorSequenceKeypoint.new(0, T.Accent), ColorSequenceKeypoint.new(0.5, T.Spark), ColorSequenceKeypoint.new(1, T.Accent) }, Parent = hLine })
 
@@ -2117,6 +2151,127 @@ end)
 UI:AddButton(MoneyTab, "Show Bank Balance", function()
     local amt = "N/A"; pcall(function() amt = tostring(LocalPlayer.stored.Bank.Value) end); Notify("Bank", "$" .. amt, 5)
 end)
+UI:AddButton(MoneyTab, "Show Cash Balance", function()
+    local amt = "N/A"
+    pcall(function()
+        local cash = LocalPlayer.leaderstats and LocalPlayer.leaderstats:FindFirstChild("Cash")
+            or LocalPlayer:FindFirstChild("Cash")
+            or LocalPlayer.stored and LocalPlayer.stored:FindFirstChild("Cash")
+        if cash then amt = tostring(cash.Value) end
+    end)
+    Notify("Cash","$"..amt,4)
+end)
+
+UI:AddSection(MoneyTab, "💸 Advanced Money")
+UI:AddToggle(MoneyTab, "🔁 Auto Collect Cash Loop", false, function(state)
+    getgenv()._moneyCollectLoop = state
+    if state then
+        task.spawn(function()
+            while getgenv()._moneyCollectLoop do
+                pcall(function()
+                    for _, v in pairs(workspace:GetDescendants()) do
+                        if v:IsA("BasePart") and (v.Name:lower():find("cash") or v.Name:lower():find("money") or v.Name:lower():find("bill") or v.Name:lower():find("dollar")) then
+                            local pp = v:FindFirstChildOfClass("ProximityPrompt")
+                            if pp then pcall(function() fireproximityprompt(pp) end) end
+                            -- also just TP to it and collect
+                            local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                            if hrp and (hrp.Position - v.Position).Magnitude < 100 then
+                                pcall(function() hrp.CFrame = CFrame.new(v.Position + Vector3.new(0,3,0)) end)
+                            end
+                        end
+                    end
+                end)
+                task.wait(0.5)
+            end
+        end)
+        Notify("Money","Auto collect ON",2)
+    end
+end)
+UI:AddToggle(MoneyTab, "🏦 Auto Deposit All", false, function(state)
+    getgenv()._autoDepositAll = state
+    if state then
+        task.spawn(function()
+            while getgenv()._autoDepositAll do
+                pcall(function()
+                    local cash = LocalPlayer.leaderstats and LocalPlayer.leaderstats:FindFirstChild("Cash")
+                    local amt = cash and cash.Value or 0
+                    if amt > 1000 then
+                        pcall(function() ReplicatedStorage.BankProcessRemote:InvokeServer("Deposit", amt - 500) end)
+                    end
+                end)
+                task.wait(5)
+            end
+        end)
+        Notify("Bank","Auto deposit ON",2)
+    end
+end)
+UI:AddButton(MoneyTab, "💰 Deposit All Cash Now", function()
+    pcall(function()
+        local cash = LocalPlayer.leaderstats and LocalPlayer.leaderstats:FindFirstChild("Cash")
+        local amt = cash and cash.Value or 90000
+        ReplicatedStorage.BankProcessRemote:InvokeServer("Deposit", amt)
+        Notify("Bank","Deposited $"..tostring(amt),3)
+    end)
+end)
+UI:AddButton(MoneyTab, "💸 Withdraw All Now", function()
+    pcall(function()
+        local bank = LocalPlayer.stored and LocalPlayer.stored.Bank and LocalPlayer.stored.Bank.Value or 90000
+        ReplicatedStorage.BankProcessRemote:InvokeServer("Withdraw", bank)
+        Notify("Bank","Withdrew $"..tostring(bank),3)
+    end)
+end)
+UI:AddToggle(MoneyTab, "🚗 Auto Sell Loop", false, function(state)
+    getgenv()._autoSellLoop = state
+    if state then
+        task.spawn(function()
+            while getgenv()._autoSellLoop do
+                pcall(function()
+                    for _, pp in pairs(workspace:GetDescendants()) do
+                        if pp:IsA("ProximityPrompt") then
+                            local at = pp.ActionText:lower(); local ot = pp.ObjectText:lower()
+                            if at:find("sell") or ot:find("sell") or ot:find("dealer") or ot:find("fence") or ot:find("market") then
+                                pcall(function() fireproximityprompt(pp) end)
+                                task.wait(0.3)
+                            end
+                        end
+                    end
+                end)
+                task.wait(2)
+            end
+        end)
+        Notify("Money","Auto sell loop ON",2)
+    end
+end)
+UI:AddButton(MoneyTab, "💵 Spam Drop $1k x20", function()
+    task.spawn(function()
+        for i = 1, 20 do
+            pcall(function() ReplicatedStorage.BankProcessRemote:InvokeServer("Drop", 1000) end)
+            task.wait(0.3)
+        end
+        Notify("Money","Dropped $20k total",3)
+    end)
+end)
+UI:AddToggle(MoneyTab, "🏦 Bank Dupe Attempt", false, function(state)
+    getgenv()._bankDupe = state
+    if state then
+        task.spawn(function()
+            while getgenv()._bankDupe do
+                pcall(function()
+                    -- Fire deposit and withdraw in rapid succession to attempt timing exploit
+                    local amt = 50000
+                    ReplicatedStorage.BankProcessRemote:InvokeServer("Deposit", amt)
+                    task.wait(0.05)
+                    ReplicatedStorage.BankProcessRemote:InvokeServer("Withdraw", amt)
+                    task.wait(0.05)
+                    ReplicatedStorage.BankProcessRemote:InvokeServer("Withdraw", amt)
+                end)
+                task.wait(1)
+            end
+        end)
+        Notify("Bank","Dupe attempt ON (results vary by server)",3)
+    end
+end)
+
 UI:AddSection(ExploitsTab, "🗺️ Teleport")
 local locationNames = {}
 for name, _ in pairs(locations) do table.insert(locationNames, name) end
@@ -2367,6 +2522,305 @@ UI:AddToggle(ExploitsTab, "Faster Respawn", false, function(state)
     else if fastRespawnConnection then pcall(function() fastRespawnConnection:Disconnect() end); fastRespawnConnection = nil end; Notify("Respawn","Disabled",2) end
 end)
 UI:AddToggle(ExploitsTab, "Respawn Where Died", false, function(state) getgenv().respawnWhereDied = state; if state then Notify("Respawn","Will respawn at death spot!",2) end end)
+-- ==================== NEW EXPLOITS ====================
+UI:AddSection(ExploitsTab, "⚡ Movement Exploits")
+UI:AddSlider(ExploitsTab, "Speed Hack", 16, 500, 16, function(val)
+    pcall(function()
+        local char = LocalPlayer.Character
+        if char then local hum = char:FindFirstChildOfClass("Humanoid"); if hum then hum.WalkSpeed = val end end
+    end)
+    Notify("Speed","WalkSpeed = "..val,2)
+end)
+UI:AddSlider(ExploitsTab, "Jump Power", 50, 500, 50, function(val)
+    pcall(function()
+        local char = LocalPlayer.Character
+        if char then
+            local hum = char:FindFirstChildOfClass("Humanoid")
+            if hum then hum.JumpPower = val; hum.UseJumpPower = true end
+        end
+    end)
+    Notify("Jump","JumpPower = "..val,2)
+end)
+UI:AddToggle(ExploitsTab, "Infinite Sprint", false, function(state)
+    getgenv()._infiniteSprint = state
+    if state then
+        task.spawn(function()
+            while getgenv()._infiniteSprint do
+                pcall(function()
+                    local char = LocalPlayer.Character
+                    if char then
+                        local hum = char:FindFirstChildOfClass("Humanoid")
+                        if hum then hum.WalkSpeed = 32 end
+                    end
+                end)
+                task.wait(0.1)
+            end
+        end)
+        Notify("Sprint","Infinite sprint ON",2)
+    else
+        pcall(function()
+            local char = LocalPlayer.Character
+            if char then local hum = char:FindFirstChildOfClass("Humanoid"); if hum then hum.WalkSpeed = 16 end end
+        end)
+        Notify("Sprint","Infinite sprint OFF",2)
+    end
+end)
+UI:AddToggle(ExploitsTab, "Swim Anywhere (No Clip Alt)", false, function(state)
+    getgenv().SwimMethod = state
+    Notify("Swim",state and "Swim noclip ON" or "OFF",2)
+end)
+UI:AddToggle(ExploitsTab, "Low Gravity", false, function(state)
+    workspace.Gravity = state and 25 or 196.2
+    Notify("Gravity",state and "Low gravity ON (25)" or "Normal gravity (196.2)",2)
+end)
+UI:AddButton(ExploitsTab, "Fling Self Up (Sky Launch)", function()
+    pcall(function()
+        local char = LocalPlayer.Character
+        if not char then return end
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        local bv = Instance.new("BodyVelocity", hrp)
+        bv.Velocity = Vector3.new(0, 9999, 0)
+        bv.MaxForce = Vector3.new(0, math.huge, 0)
+        bv.P = 1e9
+        game:GetService("Debris"):AddItem(bv, 0.3)
+        Notify("Launch","Sent into the sky!",2)
+    end)
+end)
+UI:AddSection(ExploitsTab, "🎯 Combat Exploits")
+UI:AddToggle(ExploitsTab, "Silent Aim", false, function(state)
+    getgenv()._silentAim = state
+    if state then
+        getgenv()._silentAimConn = RunService.RenderStepped:Connect(function()
+            pcall(function()
+                local camera = workspace.CurrentCamera
+                local closest, closestDist = nil, math.huge
+                for _, p in pairs(Players:GetPlayers()) do
+                    if p ~= LocalPlayer and p.Character then
+                        local hrp = p.Character:FindFirstChild("HumanoidRootPart")
+                        local hum = p.Character:FindFirstChildOfClass("Humanoid")
+                        if hrp and hum and hum.Health > 0 then
+                            local screenPos, onScreen = camera:WorldToScreenPoint(hrp.Position)
+                            if onScreen then
+                                local dist = (Vector2.new(screenPos.X, screenPos.Y) - Vector2.new(camera.ViewportSize.X/2, camera.ViewportSize.Y/2)).Magnitude
+                                if dist < closestDist then closestDist = dist; closest = hrp end
+                            end
+                        end
+                    end
+                end
+                if closest then
+                    camera.CFrame = CFrame.lookAt(camera.CFrame.Position, closest.Position)
+                end
+            end)
+        end)
+        Notify("SilentAim","ON — camera locks to nearest target",3)
+    else
+        if getgenv()._silentAimConn then getgenv()._silentAimConn:Disconnect(); getgenv()._silentAimConn = nil end
+        Notify("SilentAim","OFF",2)
+    end
+end)
+UI:AddSlider(ExploitsTab, "Hitbox Expander", 1, 20, 1, function(val)
+    getgenv()._hitboxSize = val
+    pcall(function()
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character then
+                for _, part in pairs(p.Character:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        part.Size = Vector3.new(val, val, val)
+                    end
+                end
+            end
+        end
+    end)
+    Notify("Hitbox","Expanded to "..val,2)
+end)
+UI:AddButton(ExploitsTab, "Reset All Hitboxes", function()
+    pcall(function()
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character then
+                local hum = p.Character:FindFirstChildOfClass("Humanoid")
+                if hum then hum:BuildRigFromAttachments() end
+            end
+        end
+    end)
+    Notify("Hitbox","Reset hitboxes",2)
+end)
+UI:AddToggle(ExploitsTab, "God Mode (Health Lock)", false, function(state)
+    getgenv()._godMode = state
+    if state then
+        getgenv()._godConn = RunService.Heartbeat:Connect(function()
+            pcall(function()
+                local char = LocalPlayer.Character
+                if char then
+                    local hum = char:FindFirstChildOfClass("Humanoid")
+                    if hum and hum.Health < hum.MaxHealth then hum.Health = hum.MaxHealth end
+                end
+            end)
+        end)
+        Notify("GodMode","ON — health locked at max",2)
+    else
+        if getgenv()._godConn then getgenv()._godConn:Disconnect(); getgenv()._godConn = nil end
+        Notify("GodMode","OFF",2)
+    end
+end)
+UI:AddToggle(ExploitsTab, "Auto Revive", false, function(state)
+    getgenv()._autoRevive = state
+    if state then
+        getgenv()._reviveConn = RunService.Heartbeat:Connect(function()
+            pcall(function()
+                local char = LocalPlayer.Character
+                if char then
+                    local hum = char:FindFirstChildOfClass("Humanoid")
+                    if hum and hum.Health <= 0 then
+                        task.wait(0.5)
+                        pcall(function() LocalPlayer:LoadCharacter() end)
+                    end
+                end
+            end)
+        end)
+        Notify("AutoRevive","ON",2)
+    else
+        if getgenv()._reviveConn then getgenv()._reviveConn:Disconnect(); getgenv()._reviveConn = nil end
+        Notify("AutoRevive","OFF",2)
+    end
+end)
+UI:AddSection(ExploitsTab, "🌐 Remote Exploits")
+UI:AddButton(ExploitsTab, "Scan & Log All Remotes", function()
+    local found = {}
+    pcall(function()
+        for _, v in pairs(game:GetDescendants()) do
+            if v:IsA("RemoteEvent") or v:IsA("RemoteFunction") then
+                table.insert(found, v.Name .. " [".. v.ClassName .."] @ ".. v:GetFullName())
+            end
+        end
+    end)
+    Notify("Remotes","Found "..#found.." remotes — check Output",4)
+    for _, s in ipairs(found) do print(s) end
+end)
+UI:AddButton(ExploitsTab, "Fire All Kill Remotes", function()
+    local fired = 0
+    pcall(function()
+        for _, v in pairs(game:GetDescendants()) do
+            if v:IsA("RemoteEvent") then
+                local n = v.Name:lower()
+                if n:find("kill") or n:find("damage") or n:find("hurt") or n:find("hit") then
+                    for _, p in pairs(Players:GetPlayers()) do
+                        if p ~= LocalPlayer then
+                            pcall(function() v:FireServer(p, 9e9) end)
+                            fired = fired + 1
+                        end
+                    end
+                end
+            end
+        end
+    end)
+    Notify("KillRemotes","Fired "..fired.." kill events",3)
+end)
+UI:AddButton(ExploitsTab, "Item Grab — Collect All Nearby", function()
+    pcall(function()
+        local char = LocalPlayer.Character
+        if not char then return end
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        local grabbed = 0
+        for _, obj in pairs(workspace:GetDescendants()) do
+            if obj:IsA("BasePart") or obj:IsA("Model") then
+                local pos = obj:IsA("BasePart") and obj.Position or (obj.PrimaryPart and obj.PrimaryPart.Position)
+                if pos and (pos - hrp.Position).Magnitude < 100 then
+                    for _, pp in pairs(obj:GetDescendants()) do
+                        if pp:IsA("ProximityPrompt") then
+                            local n = pp.Parent.Name:lower()
+                            if n:find("item") or n:find("pickup") or n:find("collect") or n:find("grab") or n:find("loot") then
+                                pcall(function() pp.HoldDuration = 0; fireproximityprompt(pp) end)
+                                grabbed = grabbed + 1
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        Notify("Grab","Grabbed "..grabbed.." items",3)
+    end)
+end)
+UI:AddSection(ExploitsTab, "👁️ Player Exploits")
+UI:AddButton(ExploitsTab, "List All Players + Health", function()
+    local info = {}
+    pcall(function()
+        for _, p in pairs(Players:GetPlayers()) do
+            local hp = "?"
+            pcall(function()
+                if p.Character then
+                    local hum = p.Character:FindFirstChildOfClass("Humanoid")
+                    if hum then hp = math.floor(hum.Health).."/"..math.floor(hum.MaxHealth) end
+                end
+            end)
+            table.insert(info, p.Name.." HP:"..hp)
+        end
+    end)
+    Notify("Players",table.concat(info,", "),6)
+end)
+UI:AddButton(ExploitsTab, "TP to Random Player", function()
+    local others = {}
+    pcall(function()
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                table.insert(others, p)
+            end
+        end
+    end)
+    if #others == 0 then Notify("TP","No other players!",2) return end
+    local target = others[math.random(1, #others)]
+    local hrp = target.Character.HumanoidRootPart
+    BypassTp(hrp.CFrame + Vector3.new(2,0,0))
+    Notify("TP","Teleported to "..target.Name,2)
+end)
+UI:AddButton(ExploitsTab, "Copy Player Appearance", function()
+    pcall(function()
+        local others = {}
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer then table.insert(others, p) end
+        end
+        if #others == 0 then Notify("Copy","No other players!",2) return end
+        local target = others[1]
+        LocalPlayer.CharacterAppearanceId = target.UserId
+        Notify("Copy","Copied "..target.Name.."'s look (respawn to apply)",3)
+    end)
+end)
+UI:AddToggle(ExploitsTab, "Anti AFK", false, function(state)
+    getgenv()._antiAFK = state
+    if state then
+        getgenv()._afkConn = RunService.Heartbeat:Connect(function()
+            pcall(function()
+                local vps = game:GetService("VirtualUser")
+                vps:CaptureController()
+                vps:ClickButton2(Vector2.new())
+            end)
+        end)
+        Notify("AntiAFK","ON — no auto-kick",2)
+    else
+        if getgenv()._afkConn then getgenv()._afkConn:Disconnect(); getgenv()._afkConn = nil end
+        Notify("AntiAFK","OFF",2)
+    end
+end)
+UI:AddButton(ExploitsTab, "Crash Server (Remote Spam)", function()
+    task.spawn(function()
+        local remotes = {}
+        pcall(function()
+            for _, v in pairs(game:GetDescendants()) do
+                if v:IsA("RemoteEvent") then table.insert(remotes, v) end
+            end
+        end)
+        Notify("Crash","Spamming "..#remotes.." remotes...",3)
+        for i = 1, 500 do
+            for _, r in pairs(remotes) do
+                pcall(function() r:FireServer() end)
+            end
+            task.wait()
+        end
+        Notify("Crash","Done — server may lag/crash",3)
+    end)
+end)
+-- ==================== END NEW EXPLOITS ====================
 LocalPlayer.CharacterAdded:Connect(function(char)
     local humanoid = char:WaitForChild("Humanoid")
     humanoid.Died:Connect(function() local hrp=char:FindFirstChild("HumanoidRootPart"); if hrp then getgenv().deathPosition=hrp.Position end end)
@@ -3200,6 +3654,242 @@ UI:AddButton(MultiGameTab, "7M — Scan All Remotes", function()
     end
     local out = table.concat(found, ", ")
     Notify("7M Remotes", out:sub(1,120), 8)
+end)
+UI:AddToggle(MultiGameTab, "7M — Noclip Bypass", false, function(state)
+    if state then
+        getgenv()._7m_noclip = RunService.Stepped:Connect(function()
+            pcall(function()
+                local char = LocalPlayer.Character
+                if not char then return end
+                for _, p in ipairs(char:GetDescendants()) do
+                    if p:IsA("BasePart") then p.CanCollide = false end
+                end
+            end)
+        end)
+        Notify("7M","Noclip ON",2)
+    else
+        if getgenv()._7m_noclip then getgenv()._7m_noclip:Disconnect(); getgenv()._7m_noclip = nil end
+        pcall(function()
+            local char = LocalPlayer.Character
+            if char then for _, p in ipairs(char:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = true end end end
+        end)
+        Notify("7M","Noclip OFF",2)
+    end
+end)
+UI:AddToggle(MultiGameTab, "7M — Anti-Detection Loop", false, function(state)
+    getgenv()._7m_antidetect = state
+    if state then
+        task.spawn(function()
+            while getgenv()._7m_antidetect do
+                pcall(function()
+                    local char = LocalPlayer.Character
+                    if char then
+                        local hum = char:FindFirstChildOfClass("Humanoid")
+                        if hum then
+                            -- reset WS after each tick to avoid server-detected drift
+                            local ws = hum.WalkSpeed
+                            hum.WalkSpeed = 16
+                            task.wait(0.08)
+                            hum.WalkSpeed = ws
+                        end
+                    end
+                end)
+                task.wait(2)
+            end
+        end)
+        Notify("7M","Anti-detect ON (WS pulse every 2s)",3)
+    end
+end)
+UI:AddToggle(MultiGameTab, "7M — Server Kill Loop", false, function(state)
+    getgenv()._7m_svrkillen = state
+    if state then
+        task.spawn(function()
+            while getgenv()._7m_svrkillen do
+                pcall(function()
+                    for _, p in pairs(Players:GetPlayers()) do
+                        if p ~= LocalPlayer and p.Character then
+                            for _, re in pairs(game:GetService("ReplicatedStorage"):GetDescendants()) do
+                                if re:IsA("RemoteEvent") then
+                                    local n = re.Name:lower()
+                                    if n:find("damage") or n:find("kill") or n:find("hit") or n:find("hurt") then
+                                        pcall(function() re:FireServer(p, 9e9) end)
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end)
+                task.wait(0.5)
+            end
+        end)
+        Notify("7M","Server kill loop ON",3)
+    end
+end)
+UI:AddButton(MultiGameTab, "7M — Fling All Players", function()
+    task.spawn(function()
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character then
+                pcall(function()
+                    local hrp = p.Character:FindFirstChild("HumanoidRootPart")
+                    if hrp then
+                        local bv = Instance.new("BodyVelocity")
+                        bv.Velocity = Vector3.new(math.random(-500,500), 1000, math.random(-500,500))
+                        bv.MaxForce = Vector3.new(math.huge,math.huge,math.huge)
+                        bv.Parent = hrp
+                        task.delay(0.2, function() pcall(function() bv:Destroy() end) end)
+                    end
+                end)
+                task.wait(0.05)
+            end
+        end
+        Notify("7M","Fling all done",3)
+    end)
+end)
+UI:AddToggle(MultiGameTab, "7M — Low Gravity", false, function(state)
+    workspace.Gravity = state and 20 or 196.2
+    Notify("7M","Low Gravity "..(state and "ON" or "OFF"),2)
+end)
+UI:AddButton(MultiGameTab, "7M — Freeze All Players", function()
+    task.spawn(function()
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character then
+                pcall(function()
+                    local hrp = p.Character:FindFirstChild("HumanoidRootPart")
+                    if hrp then
+                        local bf = Instance.new("BodyPosition")
+                        bf.Position = hrp.Position
+                        bf.MaxForce = Vector3.new(math.huge,math.huge,math.huge)
+                        bf.P = 9e9
+                        bf.Parent = hrp
+                        task.delay(5, function() pcall(function() bf:Destroy() end) end)
+                    end
+                end)
+            end
+        end
+        Notify("7M","All frozen for 5s",3)
+    end)
+end)
+
+-- ── OUTSIDE EXPANDED BYPASS ──
+UI:AddSection(MultiGameTab, "🌃 Outside — Bypass+")
+UI:AddToggle(MultiGameTab, "OUT — Fly (Undetected, Low WS)", false, function(state)
+    -- Keep WS at 16 while fly is on so server doesn't flag speed
+    if state then
+        setupFly(); flyEnabled = true
+        pcall(function()
+            local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if hum then hum.WalkSpeed = 16 end
+        end)
+        Notify("Outside","Undetected Fly ON",2)
+    else
+        cleanupFly(); flyEnabled = false
+        Notify("Outside","Fly OFF",2)
+    end
+end)
+UI:AddToggle(MultiGameTab, "OUT — Speed (Pulsed, Bypass)", false, function(state)
+    getgenv()._out_speedbypass = state
+    if state then
+        task.spawn(function()
+            while getgenv()._out_speedbypass do
+                pcall(function()
+                    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                    if hum then
+                        hum.WalkSpeed = 55
+                        task.wait(1.5)
+                        hum.WalkSpeed = 16
+                        task.wait(0.3)
+                    end
+                end)
+            end
+        end)
+        Notify("Outside","Speed pulse bypass ON",2)
+    else
+        pcall(function()
+            local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if hum then hum.WalkSpeed = 16 end
+        end)
+    end
+end)
+UI:AddToggle(MultiGameTab, "OUT — Infinite Cash Loop", false, function(state)
+    getgenv()._out_cashloop = state
+    if state then
+        task.spawn(function()
+            while getgenv()._out_cashloop do
+                pcall(function()
+                    for _, v in pairs(workspace:GetDescendants()) do
+                        if v:IsA("BasePart") and (v.Name:lower():find("cash") or v.Name:lower():find("money") or v.Name:lower():find("bill")) then
+                            local pp = v:FindFirstChildOfClass("ProximityPrompt")
+                            if pp then pcall(function() fireproximityprompt(pp) end) end
+                        end
+                    end
+                    for _, pp in pairs(workspace:GetDescendants()) do
+                        if pp:IsA("ProximityPrompt") and (pp.ActionText:lower():find("collect") or pp.ActionText:lower():find("pick")) then
+                            pcall(function() fireproximityprompt(pp) end)
+                        end
+                    end
+                end)
+                task.wait(0.8)
+            end
+        end)
+        Notify("Outside","Cash loop ON",2)
+    end
+end)
+UI:AddToggle(MultiGameTab, "OUT — Auto Rob (Smart Loop)", false, function(state)
+    getgenv()._out_autorobok = state
+    if state then
+        task.spawn(function()
+            while getgenv()._out_autorobok do
+                pcall(function()
+                    for _, pp in pairs(workspace:GetDescendants()) do
+                        if pp:IsA("ProximityPrompt") then
+                            local at = pp.ActionText:lower(); local ot = pp.ObjectText:lower()
+                            if at:find("rob") or at:find("steal") or at:find("loot") or ot:find("rob") or ot:find("store") or ot:find("bank") then
+                                pcall(function() fireproximityprompt(pp) end)
+                                task.wait(0.2)
+                            end
+                        end
+                    end
+                end)
+                task.wait(1.2)
+            end
+        end)
+        Notify("Outside","Smart auto-rob ON",2)
+    end
+end)
+UI:AddButton(MultiGameTab, "OUT — TP to Nearest Rob Point", function()
+    local best, bestDist = nil, math.huge
+    local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if not hrp then Notify("Outside","No character",2); return end
+    for _, pp in pairs(workspace:GetDescendants()) do
+        if pp:IsA("ProximityPrompt") then
+            local at = pp.ActionText:lower()
+            if at:find("rob") or at:find("steal") or at:find("loot") then
+                local d = (hrp.Position - pp.Parent.Position).Magnitude
+                if d < bestDist then bestDist = d; best = pp.Parent end
+            end
+        end
+    end
+    if best then
+        BypassTp(CFrame.new(best.Position + Vector3.new(0,3,0)))
+        Notify("Outside","TP'd to rob point",2)
+    else
+        Notify("Outside","No rob points found",2)
+    end
+end)
+UI:AddToggle(MultiGameTab, "OUT — God Mode Loop", false, function(state)
+    getgenv()._out_god = state
+    if state then
+        task.spawn(function()
+            while getgenv()._out_god do
+                pcall(function()
+                    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                    if hum then hum.Health = hum.MaxHealth end
+                end)
+                task.wait(0.1)
+            end
+        end)
+        Notify("Outside","God ON",2)
+    end
 end)
 
 -- ── GENERIC GAME TOOLS ──
@@ -5273,6 +5963,259 @@ for name, _ in pairs(outfits) do table.insert(outfitNames, name) end
 local selectedOutfit = outfitNames[1]
 UI:AddDropdown(TrollingTab, "Outfit", outfitNames, outfitNames[1], function(opt) selectedOutfit = opt end)
 UI:AddButton(TrollingTab, "Equip Outfit", function() equipOutfit(selectedOutfit); Notify("Outfit", selectedOutfit, 3) end)
+
+-- ── NEW TROLLING FEATURES ──
+UI:AddSection(TrollingTab, "💫 Player Chaos")
+UI:AddButton(TrollingTab, "🌀 Fling Nearest Player", function()
+    local best, bestD = nil, math.huge
+    local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    for _, p in pairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer and p.Character then
+            local th = p.Character:FindFirstChild("HumanoidRootPart")
+            if h and th then local d=(h.Position-th.Position).Magnitude; if d<bestD then bestD=d;best=p end end
+        end
+    end
+    if best and best.Character then
+        pcall(function()
+            local hrp = best.Character:FindFirstChild("HumanoidRootPart")
+            if hrp then
+                local bv = Instance.new("BodyVelocity")
+                bv.Velocity = Vector3.new(math.random(-800,800), 1500, math.random(-800,800))
+                bv.MaxForce = Vector3.new(math.huge,math.huge,math.huge)
+                bv.Parent = hrp
+                task.delay(0.15, function() pcall(function() bv:Destroy() end) end)
+                Notify("Troll","Flung "..best.Name,2)
+            end
+        end)
+    else Notify("Troll","No target",2) end
+end)
+UI:AddButton(TrollingTab, "🌀 Fling ALL Players", function()
+    task.spawn(function()
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character then
+                pcall(function()
+                    local hrp = p.Character:FindFirstChild("HumanoidRootPart")
+                    if hrp then
+                        local bv = Instance.new("BodyVelocity")
+                        bv.Velocity = Vector3.new(math.random(-600,600), 1200, math.random(-600,600))
+                        bv.MaxForce = Vector3.new(math.huge,math.huge,math.huge)
+                        bv.Parent = hrp
+                        task.delay(0.15, function() pcall(function() bv:Destroy() end) end)
+                    end
+                end)
+                task.wait(0.08)
+            end
+        end
+        Notify("Troll","Flung everyone!",3)
+    end)
+end)
+UI:AddToggle(TrollingTab, "❄️ Freeze Nearest Player", false, function(state)
+    getgenv()._troll_freeze = state
+    if state then
+        task.spawn(function()
+            while getgenv()._troll_freeze do
+                local best, bestD = nil, math.huge
+                local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                for _, p in pairs(Players:GetPlayers()) do
+                    if p ~= LocalPlayer and p.Character then
+                        local th = p.Character:FindFirstChild("HumanoidRootPart")
+                        if h and th then local d=(h.Position-th.Position).Magnitude; if d<bestD then bestD=d;best=p end end
+                    end
+                end
+                if best and best.Character then
+                    pcall(function()
+                        local hrp = best.Character:FindFirstChild("HumanoidRootPart")
+                        if hrp then
+                            local bf = hrp:FindFirstChild("_WickzFreeze") or Instance.new("BodyPosition", hrp)
+                            bf.Name = "_WickzFreeze"
+                            bf.Position = hrp.Position
+                            bf.MaxForce = Vector3.new(math.huge,math.huge,math.huge)
+                            bf.P = 9e9
+                        end
+                    end)
+                end
+                task.wait(0.1)
+            end
+            -- cleanup
+            for _, p in pairs(Players:GetPlayers()) do
+                if p.Character then
+                    pcall(function()
+                        local hrp = p.Character:FindFirstChild("HumanoidRootPart")
+                        if hrp then local f = hrp:FindFirstChild("_WickzFreeze"); if f then f:Destroy() end end
+                    end)
+                end
+            end
+        end)
+        Notify("Troll","Freeze ON",2)
+    end
+end)
+UI:AddToggle(TrollingTab, "🔁 Loop Bring Nearest", false, function(state)
+    getgenv()._troll_bring = state
+    if state then
+        task.spawn(function()
+            while getgenv()._troll_bring do
+                local best, bestD = nil, math.huge
+                local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                for _, p in pairs(Players:GetPlayers()) do
+                    if p ~= LocalPlayer and p.Character then
+                        local th = p.Character:FindFirstChild("HumanoidRootPart")
+                        if h and th then local d=(h.Position-th.Position).Magnitude; if d<bestD then bestD=d;best=p end end
+                    end
+                end
+                if best and best.Character and h then
+                    pcall(function()
+                        local th = best.Character:FindFirstChild("HumanoidRootPart")
+                        if th then th.CFrame = h.CFrame * CFrame.new(0,0,-3) end
+                    end)
+                end
+                task.wait(0.5)
+            end
+        end)
+        Notify("Troll","Loop bring ON",2)
+    end
+end)
+UI:AddSection(TrollingTab, "💬 Chat Spam")
+local _chatspam = false
+UI:AddToggle(TrollingTab, "💬 Chat Spam (Custom)", false, function(state)
+    _chatspam = state
+    if state then
+        task.spawn(function()
+            local msgs = {"WICKZ LEAKZ 🟢","FREE SCRIPT AT WICKZLEAKZ","I RAN THAT!","BOT DIFF!","L + RATIO","WICKZ ON TOP 🏆","STAY MAD 😂","Ez clap WICKZLEAKZ"}
+            local idx = 1
+            while _chatspam do
+                pcall(function()
+                    local chatSrv = game:GetService("TextChatService")
+                    local channel = chatSrv:FindFirstChild("TextChannels") and chatSrv.TextChannels:FindFirstChild("RBXGeneral")
+                    if channel then
+                        channel:SendAsync(msgs[idx])
+                    else
+                        -- fallback: legacy chat
+                        game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents") and
+                        game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(msgs[idx], "All")
+                    end
+                end)
+                idx = (idx % #msgs) + 1
+                task.wait(4)
+            end
+        end)
+        Notify("Troll","Chat spam ON",2)
+    else
+        Notify("Troll","Chat spam OFF",2)
+    end
+end)
+UI:AddButton(TrollingTab, "💬 Yell WickzLeakz Once", function()
+    pcall(function()
+        local chatSrv = game:GetService("TextChatService")
+        local channel = chatSrv:FindFirstChild("TextChannels") and chatSrv.TextChannels:FindFirstChild("RBXGeneral")
+        if channel then channel:SendAsync("WICKZ LEAKZ 🟢 FREE MENU")
+        else game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer("WICKZ LEAKZ 🟢 FREE MENU","All") end
+    end)
+    Notify("Troll","Sent!",2)
+end)
+UI:AddSection(TrollingTab, "🎵 Sound Troll")
+UI:AddButton(TrollingTab, "🔊 Play Loud Sound (Local)", function()
+    pcall(function()
+        local s = Instance.new("Sound", workspace)
+        s.SoundId = "rbxassetid://131961136" -- classic oof + alert
+        s.Volume = 10
+        s.RollOffMaxDistance = 999
+        s:Play()
+        task.delay(5, function() pcall(function() s:Destroy() end) end)
+    end)
+    Notify("Troll","Loud sound played!",2)
+end)
+UI:AddToggle(TrollingTab, "🎶 Earrape Loop (Local)", false, function(state)
+    getgenv()._earrapeOn = state
+    if state then
+        task.spawn(function()
+            local s = Instance.new("Sound", workspace)
+            s.SoundId = "rbxassetid://131961136"
+            s.Volume = 10
+            s.Looped = true
+            s.RollOffMaxDistance = 999
+            s:Play()
+            getgenv()._earrapeObj = s
+        end)
+        Notify("Troll","Earrape ON",2)
+    else
+        if getgenv()._earrapeObj then
+            pcall(function() getgenv()._earrapeObj:Stop(); getgenv()._earrapeObj:Destroy() end)
+            getgenv()._earrapeObj = nil
+        end
+        Notify("Troll","Earrape OFF",2)
+    end
+end)
+UI:AddSection(TrollingTab, "🎬 Visual Troll")
+UI:AddToggle(TrollingTab, "🌈 Rainbow Body", false, function(state)
+    getgenv()._rbodyOn = state
+    if state then
+        task.spawn(function()
+            local hue = 0
+            while getgenv()._rbodyOn do
+                hue = (hue + 0.01) % 1
+                local col = Color3.fromHSV(hue, 1, 1)
+                pcall(function()
+                    local char = LocalPlayer.Character
+                    if char then
+                        for _, p in pairs(char:GetDescendants()) do
+                            if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then
+                                p.BrickColor = BrickColor.new(col)
+                            end
+                        end
+                    end
+                end)
+                task.wait(0.05)
+            end
+        end)
+        Notify("Troll","Rainbow body ON",2)
+    else Notify("Troll","Rainbow body OFF",2) end
+end)
+UI:AddToggle(TrollingTab, "⚡ Seizure Walk (Random TP)", false, function(state)
+    getgenv()._seizureOn = state
+    if state then
+        task.spawn(function()
+            while getgenv()._seizureOn do
+                pcall(function()
+                    local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                    if hrp then
+                        hrp.CFrame = hrp.CFrame * CFrame.new(math.random(-8,8), 0, math.random(-8,8))
+                    end
+                end)
+                task.wait(0.08)
+            end
+        end)
+        Notify("Troll","Seizure walk ON (toggled again to stop)",2)
+    end
+end)
+UI:AddButton(TrollingTab, "💀 Fake Kill Feed (Chat)", function()
+    task.spawn(function()
+        local targets = {}
+        for _, p in pairs(Players:GetPlayers()) do if p ~= LocalPlayer then table.insert(targets, p.Name) end end
+        if #targets == 0 then Notify("Troll","Need other players",2); return end
+        local victim = targets[math.random(1, #targets)]
+        local msg = "☠️ "..LocalPlayer.Name.." eliminated "..victim.." • WICKZLEAKZ"
+        pcall(function()
+            local chatSrv = game:GetService("TextChatService")
+            local channel = chatSrv:FindFirstChild("TextChannels") and chatSrv.TextChannels:FindFirstChild("RBXGeneral")
+            if channel then channel:SendAsync(msg)
+            else game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(msg,"All") end
+        end)
+        Notify("Troll","Fake kill feed sent!",2)
+    end)
+end)
+UI:AddButton(TrollingTab, "🚀 Launch Self Into Sky", function()
+    pcall(function()
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            local bv = Instance.new("BodyVelocity", hrp)
+            bv.Velocity = Vector3.new(0, 2500, 0)
+            bv.MaxForce = Vector3.new(0, math.huge, 0)
+            task.delay(0.3, function() pcall(function() bv:Destroy() end) end)
+            Notify("Troll","Yeet!",2)
+        end
+    end)
+end)
+
 UI:AddSection(SettingsTab, "⚙️ GUI Settings")
 UI:AddButton(SettingsTab, "Copy Discord Link", function() pcall(function() setclipboard("https://discord.gg/cD42ETQ9jd") end); Notify("Discord","Copied!",2) end)
 UI:AddButton(SettingsTab, "Reset GUI Position", function() MainFrame.Position=UDim2.new(0.5,-currentWidth/2,0.5,-currentHeight/2); Notify("GUI","Position reset!",2) end)
