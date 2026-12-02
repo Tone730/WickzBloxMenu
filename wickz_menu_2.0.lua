@@ -781,7 +781,7 @@ local Colors = {
 local ScreenGui, MainFrame, MainStroke, UI
 local currentWidth, currentHeight
 do
-    local Logos = { 91767497560258, 86424706707673, 111702201685111 }
+    local Logos = { 134779178135651, 86424706707673, 111702201685111 }
     local T = {
         Accent = Color3.fromRGB(0,190,80), AccentDim = Color3.fromRGB(0,130,55), Spark = Color3.fromRGB(120,255,170),
         Bg = Color3.fromRGB(11,14,21), Panel = Color3.fromRGB(16,20,30), Element = Color3.fromRGB(24,30,44),
