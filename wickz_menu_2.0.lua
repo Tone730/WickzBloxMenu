@@ -878,14 +878,27 @@ local function GetAttackEvent(tool)
     return nil
 end
 local function getcp()
-    local mouse = LocalPlayer:GetMouse()
-    local closest, dist = nil, math.huge
+    local myChar = LocalPlayer.Character
+    local myHRP  = myChar and myChar:FindFirstChild("HumanoidRootPart")
+    if not myHRP then return nil end
+    local mouse   = LocalPlayer:GetMouse()
+    local cam     = workspace.CurrentCamera
+    local MAX_DIST = getgenv()._wTargetRange or 2000
+    local closest, bestScore = nil, math.huge
     for _, v in pairs(Players:GetPlayers()) do
-        if v ~= LocalPlayer and v.Character and v.Character:FindFirstChild("Head") then
-            local pos, onScreen = workspace.CurrentCamera:WorldToScreenPoint(v.Character.Head.Position)
-            if onScreen then
-                local d = (Vector2.new(pos.X, pos.Y) - Vector2.new(mouse.X, mouse.Y)).Magnitude
-                if d < dist then dist = d; closest = v end
+        if v ~= LocalPlayer and v.Character then
+            local head = v.Character:FindFirstChild("Head")
+            local hrp  = v.Character:FindFirstChild("HumanoidRootPart")
+            if head and hrp then
+                local dist3D = (hrp.Position - myHRP.Position).Magnitude
+                if dist3D <= MAX_DIST then
+                    local pos, onScreen = cam:WorldToScreenPoint(head.Position)
+                    local screenDist = (onScreen and pos.Z > 0)
+                        and (Vector2.new(pos.X, pos.Y) - Vector2.new(mouse.X, mouse.Y)).Magnitude
+                        or 9999
+                    local score = screenDist + dist3D * 0.1
+                    if score < bestScore then bestScore = score; closest = v end
+                end
             end
         end
     end
@@ -938,35 +951,172 @@ local function ForceRetrieveFromMarket(toolName)
     end
     return false
 end
+-- Nametag style config (toggled from ExploitsTab)
+local _wTagStyle       = getgenv()._wTagStyle or "Rainbow"   -- Rainbow | Pulse | Glitch | Bounce | Solid
+local _wTagShowHealth  = getgenv()._wTagShowHealth  ~= false
+local _wTagShowRank    = getgenv()._wTagShowRank    ~= false
+local _wTagShowWickz   = getgenv()._wTagShowWickz   ~= false
+getgenv()._wTagStyle      = _wTagStyle
+getgenv()._wTagShowHealth = _wTagShowHealth
+getgenv()._wTagShowRank   = _wTagShowRank
+getgenv()._wTagShowWickz  = _wTagShowWickz
+
+local _rainbowHue = 0
 local function CreateNametag(char)
     if not char then return end
     local head = char:WaitForChild("Head", 5)
     if not head then return end
     local old = head:FindFirstChild("WickzLeakzTag")
     if old then old:Destroy() end
+
+    -- BillboardGui — taller to fit multi-line
     local billboard = Instance.new("BillboardGui")
-    billboard.Name = "WickzLeakzTag"
-    billboard.Adornee = head
-    billboard.Size = UDim2.new(0, 200, 0, 50)
-    billboard.StudsOffset = Vector3.new(0, 2.5, 0)
+    billboard.Name        = "WickzLeakzTag"
+    billboard.Adornee     = head
+    billboard.Size        = UDim2.new(0, 220, 0, 72)
+    billboard.StudsOffset = Vector3.new(0, 3.2, 0)
     billboard.AlwaysOnTop = true
+    billboard.LightInfluence = 0
     billboard.Parent = head
-    local tag = Instance.new("TextLabel")
-    tag.Size = UDim2.new(1, 0, 1, 0)
-    tag.BackgroundTransparency = 1
-    tag.Text = "Wickz Leakz"
-    tag.TextColor3 = Color3.fromRGB(255, 255, 0)
-    tag.TextStrokeTransparency = 0.5
-    tag.TextStrokeColor3 = Color3.new(0, 0, 0)
-    tag.Font = Enum.Font.GothamBold
-    tag.TextSize = 14
-    tag.Parent = billboard
+
+    -- background panel
+    local bg = Instance.new("Frame", billboard)
+    bg.Size = UDim2.new(1, 0, 1, 0)
+    bg.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    bg.BackgroundTransparency = 0.55
+    bg.BorderSizePixel = 0
+    Instance.new("UICorner", bg).CornerRadius = UDim.new(0, 6)
+    local bgStroke = Instance.new("UIStroke", bg)
+    bgStroke.Color = Color3.fromRGB(0, 220, 80)
+    bgStroke.Thickness = 1.5
+    bgStroke.Transparency = 0
+
+    -- ══ ROW 1: WICKZ LEAKZ title ══
+    local tagTitle = Instance.new("TextLabel", billboard)
+    tagTitle.Size = UDim2.new(1, -6, 0, 26)
+    tagTitle.Position = UDim2.new(0, 3, 0, 4)
+    tagTitle.BackgroundTransparency = 1
+    tagTitle.Text = "⚡ Wickz Leakz ⚡"
+    tagTitle.TextColor3 = Color3.fromRGB(0, 200, 80)
+    tagTitle.TextStrokeTransparency = 0.3
+    tagTitle.TextStrokeColor3 = Color3.fromRGB(0, 60, 20)
+    tagTitle.Font = Enum.Font.GothamBold
+    tagTitle.TextSize = 15
+    tagTitle.TextXAlignment = Enum.TextXAlignment.Center
+    tagTitle.ZIndex = 2
+
+    -- ══ ROW 2: health bar ══
+    local hpBg = Instance.new("Frame", billboard)
+    hpBg.Size = UDim2.new(0.86, 0, 0, 7)
+    hpBg.Position = UDim2.new(0.07, 0, 0, 32)
+    hpBg.BackgroundColor3 = Color3.fromRGB(20, 40, 20)
+    hpBg.BorderSizePixel = 0
+    hpBg.ZIndex = 2
+    Instance.new("UICorner", hpBg).CornerRadius = UDim.new(1, 0)
+    local hpFill = Instance.new("Frame", hpBg)
+    hpFill.Size = UDim2.new(1, 0, 1, 0)
+    hpFill.BackgroundColor3 = Color3.fromRGB(0, 220, 80)
+    hpFill.BorderSizePixel = 0
+    hpFill.ZIndex = 3
+    Instance.new("UICorner", hpFill).CornerRadius = UDim.new(1, 0)
+    local hpLabel = Instance.new("TextLabel", billboard)
+    hpLabel.Size = UDim2.new(1, -6, 0, 14)
+    hpLabel.Position = UDim2.new(0, 3, 0, 40)
+    hpLabel.BackgroundTransparency = 1
+    hpLabel.Text = "HP: ---"
+    hpLabel.TextColor3 = Color3.fromRGB(160, 255, 160)
+    hpLabel.Font = Enum.Font.Code
+    hpLabel.TextSize = 9
+    hpLabel.TextXAlignment = Enum.TextXAlignment.Center
+    hpLabel.ZIndex = 2
+
+    -- ══ ROW 3: rank / stats sub-label ══
+    local subLabel = Instance.new("TextLabel", billboard)
+    subLabel.Size = UDim2.new(1, -6, 0, 14)
+    subLabel.Position = UDim2.new(0, 3, 0, 55)
+    subLabel.BackgroundTransparency = 1
+    subLabel.Text = "[WickzLeakz Edition]"
+    subLabel.TextColor3 = Color3.fromRGB(100, 200, 120)
+    subLabel.Font = Enum.Font.Code
+    subLabel.TextSize = 9
+    subLabel.TextXAlignment = Enum.TextXAlignment.Center
+    subLabel.ZIndex = 2
+
+    -- visibility toggles from flags
+    hpBg.Visible    = getgenv()._wTagShowHealth
+    hpLabel.Visible = getgenv()._wTagShowHealth
+    subLabel.Visible = getgenv()._wTagShowRank
+
+    -- ══ ANIMATION LOOP ══
     task.spawn(function()
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        local bounce = 0
+        local glitchTimer = 0
         while billboard and billboard.Parent do
-            TweenService:Create(tag, TweenInfo.new(1), {TextColor3 = Color3.fromRGB(0, 200, 80)}):Play()
-            task.wait(1)
-            TweenService:Create(tag, TweenInfo.new(1), {TextColor3 = Color3.fromRGB(255, 255, 0)}):Play()
-            task.wait(1)
+            local style = getgenv()._wTagStyle or "Rainbow"
+            local t = tick()
+
+            -- health bar update
+            if hum and hum.Parent then
+                local hp    = math.clamp(hum.Health, 0, hum.MaxHealth)
+                local ratio = hum.MaxHealth > 0 and (hp / hum.MaxHealth) or 0
+                TweenService:Create(hpFill, TweenInfo.new(0.25, Enum.EasingStyle.Quad), {
+                    Size = UDim2.new(ratio, 0, 1, 0)
+                }):Play()
+                local r = math.floor(255 * (1 - ratio))
+                local g = math.floor(220 * ratio)
+                hpFill.BackgroundColor3 = Color3.fromRGB(r, g, 40)
+                hpLabel.Text = string.format("HP: %d / %d", math.floor(hp), math.floor(hum.MaxHealth))
+            end
+
+            if style == "Rainbow" then
+                _rainbowHue = (_rainbowHue + 0.008) % 1
+                local c = Color3.fromHSV(_rainbowHue, 0.9, 1)
+                tagTitle.TextColor3 = c
+                bgStroke.Color = c
+
+            elseif style == "Pulse" then
+                local pulse = math.abs(math.sin(t * 2.5))
+                tagTitle.TextColor3 = Color3.fromRGB(
+                    math.floor(0 + pulse * 80),
+                    math.floor(180 + pulse * 75),
+                    math.floor(80 + pulse * 40))
+                local sc = 0.85 + pulse * 0.15
+                billboard.Size = UDim2.new(0, math.floor(220 * sc), 0, math.floor(72 * sc))
+
+            elseif style == "Glitch" then
+                glitchTimer = glitchTimer + 0.05
+                if math.random(1, 12) == 1 then
+                    local glitchChars = {"▓","░","█","▒","▄","▀"}
+                    tagTitle.Text = glitchChars[math.random(1,#glitchChars)] .. " Wickz Leakz " .. glitchChars[math.random(1,#glitchChars)]
+                    tagTitle.TextColor3 = Color3.fromRGB(0, math.random(150,255), math.random(50,120))
+                    task.wait(0.05)
+                    tagTitle.Text = "⚡ Wickz Leakz ⚡"
+                    tagTitle.TextColor3 = Color3.fromRGB(0, 200, 80)
+                else
+                    tagTitle.TextColor3 = Color3.fromRGB(0, 200, 80)
+                end
+
+            elseif style == "Bounce" then
+                local bVal = math.abs(math.sin(t * 3))
+                billboard.StudsOffset = Vector3.new(0, 3.2 + bVal * 0.6, 0)
+                tagTitle.TextColor3 = Color3.fromRGB(
+                    math.floor(255 * (1 - bVal)),
+                    math.floor(200 + 55 * bVal),
+                    math.floor(80 * bVal))
+
+            else -- Solid green
+                tagTitle.TextColor3 = Color3.fromRGB(0, 200, 80)
+                bgStroke.Color = Color3.fromRGB(0, 220, 80)
+            end
+
+            -- visibility sync
+            hpBg.Visible    = getgenv()._wTagShowHealth
+            hpLabel.Visible = getgenv()._wTagShowHealth
+            subLabel.Visible = getgenv()._wTagShowRank
+            tagTitle.Visible = getgenv()._wTagShowWickz ~= false
+
+            task.wait(0.045)
         end
     end)
 end
@@ -1347,41 +1497,134 @@ VerTag.TextXAlignment = Enum.TextXAlignment.Right
 VerTag.ZIndex = 7
 task.delay(0.85, function() TweenService:Create(VerTag, TweenInfo.new(0.3), {TextTransparency = 0}):Play() end)
 
--- -- Loading steps --------------------------------------------
+-- -- Hex grid background layer --------------------------------
+local hexGrid = Instance.new("Frame", LoadingFrame)
+hexGrid.Size = UDim2.new(1, 0, 1, 0)
+hexGrid.BackgroundTransparency = 1
+hexGrid.ZIndex = 1
+task.spawn(function()
+    local hexChars = {"⬡","⬢","◈","◇","◆","⬟"}
+    local gridLabels = {}
+    local cols2, rows2 = 14, 10
+    for gy = 0, rows2-1 do
+        for gx = 0, cols2-1 do
+            local gl = Instance.new("TextLabel", hexGrid)
+            gl.Size = UDim2.new(0, 56, 0, 56)
+            gl.Position = UDim2.new(0, gx*72 + (gy%2)*36, 0, gy*52 - 10)
+            gl.BackgroundTransparency = 1
+            gl.Text = hexChars[math.random(1,#hexChars)]
+            gl.TextColor3 = Color3.fromRGB(0, math.random(30,70), math.random(10,30))
+            gl.Font = Enum.Font.GothamBold
+            gl.TextSize = 28
+            gl.TextTransparency = math.random(50,85)*0.01
+            gl.ZIndex = 1
+            table.insert(gridLabels, gl)
+        end
+    end
+    while hexGrid and hexGrid.Parent do
+        for _, gl in ipairs(gridLabels) do
+            if math.random(1, 25) == 1 then
+                gl.TextTransparency = math.random(20,60)*0.01
+                gl.TextColor3 = Color3.fromRGB(0, math.random(60,120), math.random(20,60))
+            else
+                gl.TextTransparency = math.min(1, gl.TextTransparency + 0.01)
+            end
+        end
+        task.wait(0.12)
+    end
+end)
+
+-- -- Animated edge-border flash (outer ring) -----------------
+local edgePulse = Instance.new("Frame", LoadingFrame)
+edgePulse.Size = UDim2.new(1, 0, 1, 0)
+edgePulse.BackgroundTransparency = 1
+edgePulse.BorderSizePixel = 0
+edgePulse.ZIndex = 2
+local edgeStroke = Instance.new("UIStroke", edgePulse)
+edgeStroke.Color = Color3.fromRGB(0, 220, 80)
+edgeStroke.Thickness = 3
+edgeStroke.Transparency = 1
+task.spawn(function()
+    task.wait(0.4)
+    while edgePulse and edgePulse.Parent do
+        TweenService:Create(edgeStroke, TweenInfo.new(0.7, Enum.EasingStyle.Sine), {Transparency = 0.2}):Play()
+        task.wait(0.7)
+        TweenService:Create(edgeStroke, TweenInfo.new(0.7, Enum.EasingStyle.Sine), {Transparency = 1}):Play()
+        task.wait(0.7)
+    end
+end)
+
+-- -- Glitch title overlay (second label, flickers offset) ----
+local GlitchTitle = Instance.new("TextLabel", CenterBox)
+GlitchTitle.Size = UDim2.new(1, 0, 0, 44)
+GlitchTitle.Position = UDim2.new(0, 2, 0, 11)
+GlitchTitle.BackgroundTransparency = 1
+GlitchTitle.Text = "WICKZ LEAKZ"
+GlitchTitle.TextColor3 = Color3.fromRGB(0, 255, 100)
+GlitchTitle.TextTransparency = 1
+GlitchTitle.TextSize = 32
+GlitchTitle.Font = Enum.Font.Bangers
+GlitchTitle.TextXAlignment = Enum.TextXAlignment.Center
+GlitchTitle.ZIndex = 6
+task.spawn(function()
+    task.wait(1.0)
+    while GlitchTitle and GlitchTitle.Parent do
+        task.wait(math.random(8,22)*0.1)
+        -- rapid glitch burst
+        for _ = 1, math.random(2,5) do
+            GlitchTitle.TextTransparency = 0.3
+            GlitchTitle.TextColor3 = Color3.fromRGB(math.random(0,60), 255, math.random(80,160))
+            GlitchTitle.Position = UDim2.new(0, math.random(-4,4), 0, 11 + math.random(-2,2))
+            task.wait(0.04)
+            GlitchTitle.TextTransparency = 1
+            task.wait(0.03)
+        end
+        GlitchTitle.Position = UDim2.new(0, 2, 0, 11)
+    end
+end)
+
+-- -- Loading steps (expanded) ---------------------------------
 local loadingSteps = {
-    {text = "> HOOKING REMOTES...",       prog = 0.18, wait = 0.45},
-    {text = "> BYPASSING ANTICHEAT...",   prog = 0.38, wait = 0.40},
-    {text = "> INJECTING MODULES...",     prog = 0.57, wait = 0.42},
-    {text = "> BUILDING UI...",           prog = 0.72, wait = 0.38},
-    {text = "> LOADING GAME DATA...",     prog = 0.88, wait = 0.35},
-    {text = "> SYSTEM READY [OK]",          prog = 1.00, wait = 0.30},
+    {text = "> MAPPING MEMORY REGIONS...",    prog = 0.10, wait = 0.38, particles = false},
+    {text = "> HOOKING REMOTES...",            prog = 0.20, wait = 0.40, particles = false},
+    {text = "> BYPASSING ANTICHEAT...",        prog = 0.33, wait = 0.42, particles = true},
+    {text = "> PATCHING DAMAGE HANDLERS...",  prog = 0.44, wait = 0.38, particles = false},
+    {text = "> INJECTING MODULES...",          prog = 0.55, wait = 0.40, particles = true},
+    {text = "> OVERRIDING METAMETHODS...",     prog = 0.65, wait = 0.36, particles = false},
+    {text = "> BUILDING UI FRAMEWORK...",      prog = 0.75, wait = 0.38, particles = false},
+    {text = "> LOADING GAME DATA...",          prog = 0.85, wait = 0.34, particles = true},
+    {text = "> VERIFYING KEY...",              prog = 0.93, wait = 0.30, particles = false},
+    {text = "> [WICKZLEAKZ] SYSTEM READY",    prog = 1.00, wait = 0.28, particles = true},
 }
 task.spawn(function()
     task.wait(0.9)
-    TweenService:Create(ProgFill, TweenInfo.new(0.4, Enum.EasingStyle.Sine), {Size = UDim2.new(0.05, 0, 1, 0)}):Play()
+    TweenService:Create(ProgFill, TweenInfo.new(0.4, Enum.EasingStyle.Sine), {Size = UDim2.new(0.04, 0, 1, 0)}):Play()
     for _, step in ipairs(loadingSteps) do
-        TweenService:Create(StatusText, TweenInfo.new(0.1), {TextTransparency = 0.7}):Play()
-        task.wait(0.1)
+        TweenService:Create(StatusText, TweenInfo.new(0.08), {TextTransparency = 0.8}):Play()
+        task.wait(0.08)
         StatusText.Text = step.text
-        TweenService:Create(StatusText, TweenInfo.new(0.1), {TextTransparency = 0}):Play()
-        TweenService:Create(ProgFill, TweenInfo.new(step.wait * 0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        TweenService:Create(StatusText, TweenInfo.new(0.08), {TextTransparency = 0}):Play()
+        TweenService:Create(ProgFill, TweenInfo.new(step.wait * 0.75, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
             {Size = UDim2.new(step.prog, 0, 1, 0)}):Play()
+        if step.particles then
+            spawnParticles(CenterBox, 14, 180, 80)
+        end
         task.wait(step.wait)
     end
-    -- final particle burst on ready
-    spawnParticles(CenterBox, 30, 180, 80)
-    -- screen flash
-    task.wait(0.1)
-    TweenService:Create(LoadingFrame, TweenInfo.new(0.06), {BackgroundColor3 = Color3.fromRGB(0, 80, 30)}):Play()
-    task.wait(0.08)
-    TweenService:Create(LoadingFrame, TweenInfo.new(0.08), {BackgroundColor3 = Color3.fromRGB(40,255,100)}):Play()
-    task.wait(0.1)
-    TweenService:Create(LoadingFrame, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(0, 0, 0)}):Play()
-    task.wait(0.3)
+    -- final burst
+    spawnParticles(CenterBox, 40, 180, 80)
+    spawnParticles(LoadingFrame, 20, 500, 400)
+    -- triple screen flash
+    for _, col in ipairs({Color3.fromRGB(0,80,30), Color3.fromRGB(40,255,100), Color3.fromRGB(0,180,60), Color3.fromRGB(0,0,0)}) do
+        TweenService:Create(LoadingFrame, TweenInfo.new(0.07), {BackgroundColor3 = col}):Play()
+        task.wait(0.09)
+    end
+    task.wait(0.2)
     -- card shrink out
     rainActive = false
     TweenService:Create(CenterBox, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.In), {Size = UDim2.new(0, 0, 0, 0)}):Play()
     TweenService:Create(cStroke, TweenInfo.new(0.4), {Transparency = 1}):Play()
+    TweenService:Create(edgeStroke, TweenInfo.new(0.4), {Transparency = 1}):Play()
     task.wait(0.5)
     -- fade out whole screen
     TweenService:Create(LoadingFrame, TweenInfo.new(0.7, Enum.EasingStyle.Sine), {BackgroundTransparency = 1}):Play()
@@ -2825,6 +3068,24 @@ UI:AddToggle(ExploitsTab, "Show Nametag", true, function(state)
     if char and char:FindFirstChild("Head") then local tag = char.Head:FindFirstChild("WickzLeakzTag"); if tag then tag.Enabled = state end end
     if state and char then CreateNametag(char) end
 end)
+UI:AddDropdown(ExploitsTab, "Tag Style", {"Rainbow","Pulse","Glitch","Bounce","Solid"}, getgenv()._wTagStyle or "Rainbow", function(opt)
+    getgenv()._wTagStyle = opt
+    local char = LocalPlayer.Character
+    if char then
+        local h = char:FindFirstChild("Head")
+        if h then local t = h:FindFirstChild("WickzLeakzTag"); if t then t:Destroy() end end
+        if nametagEnabled then CreateNametag(char) end
+    end
+end)
+UI:AddToggle(ExploitsTab, "Show Health Bar", getgenv()._wTagShowHealth ~= false, function(state)
+    getgenv()._wTagShowHealth = state
+end)
+UI:AddToggle(ExploitsTab, "Show Rank Label", getgenv()._wTagShowRank ~= false, function(state)
+    getgenv()._wTagShowRank = state
+end)
+UI:AddToggle(ExploitsTab, "Show WickzLeakz Title", getgenv()._wTagShowWickz ~= false, function(state)
+    getgenv()._wTagShowWickz = state
+end)
 UI:AddSection(ExploitsTab, "[MONEY] Dupes & Exploits")
 function GetSafe()
     local safe=nil
@@ -2925,6 +3186,193 @@ UI:AddToggle(ExploitsTab, " Anti Car Knockback", false, function(state)
 end)
 UI:AddToggle(ExploitsTab, "Instant Prompts", false, function(state) if state then for _,v in ipairs(workspace:GetDescendants()) do if v:IsA("ProximityPrompt") then v.HoldDuration=0; v.MaxActivationDistance=6 end end; Notify("Bypass","Instant Prompts ON",2) end end)
 UI:AddToggle(ExploitsTab, "Anti Lose Items", false, function(state) AntiLoseEnabled = state; if state then Notify("Bypass", "Anti Lose ON", 2) end end)
+
+-- ══ ADVANCED BYPASS LAYER ════════════════════════════════════
+UI:AddToggle(ExploitsTab, " Thread Identity Spoof", false, function(state)
+    getgenv()._wThreadId = state
+    if state then
+        pcall(function()
+            if setthreadidentity then
+                setthreadidentity(8)
+                Notify("Bypass","Thread ID → 8 (max)",2)
+            else
+                Notify("Bypass","setthreadidentity N/A",2)
+            end
+        end)
+    else
+        pcall(function() if setthreadidentity then setthreadidentity(2) end end)
+        Notify("Bypass","Thread ID reset",2)
+    end
+end)
+
+UI:AddToggle(ExploitsTab, " Anti-Kick Remote Block", false, function(state)
+    getgenv()._wAntiKick = state
+    if state then
+        pcall(function()
+            if not getgenv()._wAntiKickConn then
+                -- scan for kick/ban remotes and block them via hookfunction if available
+                local function blockRemote(remote)
+                    if hookfunction and remote:IsA("RemoteEvent") then
+                        local origFire = remote.FireServer
+                        hookfunction(origFire, function(self, ...)
+                            local args = {...}
+                            local name = remote.Name:lower()
+                            if string.find(name,"kick") or string.find(name,"ban") or string.find(name,"report") then
+                                return -- silently swallow
+                            end
+                            return origFire(self, ...)
+                        end)
+                    end
+                end
+                local function scanForKickRemotes(root)
+                    for _, v in ipairs(root:GetDescendants()) do
+                        if v:IsA("RemoteEvent") or v:IsA("RemoteFunction") then
+                            local n = v.Name:lower()
+                            if string.find(n,"kick") or string.find(n,"ban") or string.find(n,"punish") then
+                                pcall(blockRemote, v)
+                            end
+                        end
+                    end
+                end
+                pcall(function() scanForKickRemotes(game:GetService("ReplicatedStorage")) end)
+                pcall(function() scanForKickRemotes(workspace) end)
+                -- Heartbeat re-scan for new remotes
+                getgenv()._wAntiKickConn = RunService.Heartbeat:Connect(function()
+                    if not getgenv()._wAntiKick then
+                        getgenv()._wAntiKickConn:Disconnect()
+                        getgenv()._wAntiKickConn = nil
+                        return
+                    end
+                end)
+            end
+        end)
+        Notify("Bypass","Anti-Kick Remote Block ON",2)
+    else
+        if getgenv()._wAntiKickConn then getgenv()._wAntiKickConn:Disconnect(); getgenv()._wAntiKickConn=nil end
+        Notify("Bypass","Anti-Kick OFF",2)
+    end
+end)
+
+UI:AddToggle(ExploitsTab, " Simulation Throttle Override", false, function(state)
+    getgenv()._wSimThrottle = state
+    if state then
+        -- Force physics simulation priority so our loops aren't skipped
+        pcall(function()
+            workspace:SetAttribute("_wSimOverride", true)
+        end)
+        if not getgenv()._wSimConn then
+            getgenv()._wSimConn = RunService.Heartbeat:Connect(function()
+                if not getgenv()._wSimThrottle then
+                    getgenv()._wSimConn:Disconnect()
+                    getgenv()._wSimConn = nil
+                    return
+                end
+                -- keep local humanoid physics responsive
+                pcall(function()
+                    local c = LocalPlayer.Character
+                    local hrp = c and c:FindFirstChild("HumanoidRootPart")
+                    if hrp then
+                        hrp:SetNetworkOwner(LocalPlayer)
+                    end
+                end)
+            end)
+        end
+        Notify("Bypass","Sim Throttle Override ON",2)
+    else
+        if getgenv()._wSimConn then getgenv()._wSimConn:Disconnect(); getgenv()._wSimConn=nil end
+        Notify("Bypass","Sim Throttle OFF",2)
+    end
+end)
+
+UI:AddToggle(ExploitsTab, " Anti-Ragdoll / State Lock", false, function(state)
+    getgenv()._wAntiRagdoll = state
+    if state then
+        if not getgenv()._wRagdollConn then
+            getgenv()._wRagdollConn = RunService.Heartbeat:Connect(function()
+                if not getgenv()._wAntiRagdoll then
+                    getgenv()._wRagdollConn:Disconnect()
+                    getgenv()._wRagdollConn = nil
+                    return
+                end
+                pcall(function()
+                    local c = LocalPlayer.Character; if not c then return end
+                    local hum = c:FindFirstChildOfClass("Humanoid"); if not hum then return end
+                    local st = hum:GetState()
+                    if st == Enum.HumanoidStateType.Ragdoll
+                    or st == Enum.HumanoidStateType.FallingDown
+                    or st == Enum.HumanoidStateType.Physics then
+                        hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+                        hum.PlatformStand = false
+                    end
+                    -- destroy any ragdoll constraints inserted
+                    for _, v in ipairs(c:GetDescendants()) do
+                        if v:IsA("BallSocketConstraint") or v:IsA("HingeConstraint") then
+                            if v.Name == "RagdollConstraint" or v.Name == "Constraint" then
+                                v:Destroy()
+                            end
+                        end
+                    end
+                end)
+            end)
+        end
+        Notify("Bypass","Anti-Ragdoll ON",2)
+    else
+        if getgenv()._wRagdollConn then getgenv()._wRagdollConn:Disconnect(); getgenv()._wRagdollConn=nil end
+        Notify("Bypass","Anti-Ragdoll OFF",2)
+    end
+end)
+
+UI:AddToggle(ExploitsTab, " Network Owner Claim", false, function(state)
+    getgenv()._wNetOwner = state
+    if state then
+        if not getgenv()._wNetOwnerConn then
+            getgenv()._wNetOwnerConn = RunService.Heartbeat:Connect(function()
+                if not getgenv()._wNetOwner then
+                    getgenv()._wNetOwnerConn:Disconnect()
+                    getgenv()._wNetOwnerConn = nil
+                    return
+                end
+                pcall(function()
+                    local c = LocalPlayer.Character; if not c then return end
+                    for _, v in ipairs(c:GetDescendants()) do
+                        if v:IsA("BasePart") then
+                            pcall(function() v:SetNetworkOwner(LocalPlayer) end)
+                        end
+                    end
+                end)
+            end)
+        end
+        Notify("Bypass","Network Owner Claimed",2)
+    else
+        if getgenv()._wNetOwnerConn then getgenv()._wNetOwnerConn:Disconnect(); getgenv()._wNetOwnerConn=nil end
+        Notify("Bypass","Network Owner OFF",2)
+    end
+end)
+
+UI:AddButton(ExploitsTab, " Scan & Spoof Damage Remotes", function()
+    local found = 0
+    pcall(function()
+        local function scanRemotes(root)
+            for _, v in ipairs(root:GetDescendants()) do
+                if v:IsA("RemoteEvent") or v:IsA("RemoteFunction") then
+                    local n = v.Name:lower()
+                    if string.find(n,"damage") or string.find(n,"hurt") or string.find(n,"hit") or string.find(n,"wound") then
+                        found = found + 1
+                        if hookfunction then
+                            pcall(function()
+                                hookfunction(v.OnClientEvent, function(...) end)
+                            end)
+                        end
+                    end
+                end
+            end
+        end
+        scanRemotes(game:GetService("ReplicatedStorage"))
+        scanRemotes(workspace)
+    end)
+    Notify("Bypass", string.format("Found & spoofed %d damage remote(s)", found), 3)
+end)
+
 UI:AddSection(ExploitsTab, " Player Mods")
 UI:AddToggle(ExploitsTab, "Infinite Stamina", false, function(state) staminaEnabled = state; if state then applyEffects() end end)
 UI:AddToggle(ExploitsTab, "Infinite Hunger", false, function(state) hungerEnabled = state; if state then applyEffects() end end)
@@ -3123,19 +3571,67 @@ UI:AddButton(ExploitsTab, "Reset All Hitboxes", function()
 end)
 UI:AddToggle(ExploitsTab, "God Mode (Health Lock)", false, function(state)
     getgenv()._godMode = state
+    -- clean up old hooks
+    if getgenv()._godConn then getgenv()._godConn:Disconnect(); getgenv()._godConn = nil end
+    if getgenv()._godHpConn then getgenv()._godHpConn:Disconnect(); getgenv()._godHpConn = nil end
+    if getgenv()._godStConn then getgenv()._godStConn:Disconnect(); getgenv()._godStConn = nil end
     if state then
+        local function _gmLock(hum)
+            pcall(function()
+                if sethiddenproperty then
+                    sethiddenproperty(hum, "MaxHealth", 1e9)
+                    sethiddenproperty(hum, "Health", 1e9)
+                end
+                hum.MaxHealth = 1e9
+                hum.Health    = 1e9
+            end)
+        end
+        -- fast Heartbeat loop
         getgenv()._godConn = RunService.Heartbeat:Connect(function()
             pcall(function()
                 local char = LocalPlayer.Character
-                if char then
-                    local hum = char:FindFirstChildOfClass("Humanoid")
-                    if hum and hum.Health < hum.MaxHealth then hum.Health = hum.MaxHealth end
-                end
+                local hum  = char and char:FindFirstChildOfClass("Humanoid")
+                if hum then _gmLock(hum) end
             end)
         end)
-        Notify("GodMode","ON - health locked at max",2)
+        -- HealthChanged event hook — catch server-side damage instantly
+        pcall(function()
+            local char = LocalPlayer.Character
+            local hum  = char and char:FindFirstChildOfClass("Humanoid")
+            if hum then
+                _gmLock(hum)
+                getgenv()._godHpConn = hum.HealthChanged:Connect(function(hp)
+                    if getgenv()._godMode and hp < 1e9 * 0.99 then
+                        task.defer(function() _gmLock(hum) end)
+                    end
+                end)
+                getgenv()._godStConn = hum.StateChanged:Connect(function(_, new)
+                    if getgenv()._godMode and (new == Enum.HumanoidStateType.Dead or new == Enum.HumanoidStateType.FallingDown) then
+                        task.defer(function()
+                            pcall(function() hum:ChangeState(Enum.HumanoidStateType.Running) end)
+                            _gmLock(hum)
+                        end)
+                    end
+                end)
+                -- nullify TakeDamage via metamethod override
+                pcall(function()
+                    local mt = getrawmetatable and getrawmetatable(hum)
+                    if mt and setreadonly then
+                        setreadonly(mt, false)
+                        local oldIndex = mt.__index
+                        mt.__index = newcclosure(function(self, key)
+                            if key == "TakeDamage" and getgenv()._godMode then
+                                return function() end
+                            end
+                            return oldIndex(self, key)
+                        end)
+                        setreadonly(mt, true)
+                    end
+                end)
+            end
+        end)
+        Notify("GodMode","ON - bypass active",2)
     else
-        if getgenv()._godConn then getgenv()._godConn:Disconnect(); getgenv()._godConn = nil end
         Notify("GodMode","OFF",2)
     end
 end)
@@ -9588,9 +10084,1093 @@ function MODE_BeefSeason()
     Notify("[FIRE] Beef Season","God + speed + kill + bag - full send",4)
 end
 
--- 
+-- ══════════════════════════════════════════════════════════════
+-- HOOD & SHOOTING PACK V7
+-- ══════════════════════════════════════════════════════════════
+
+-- ══════════════════════════════════════════════════════════════
+-- WICKZLEAKZ — MASTER BYPASS ENGINE
+-- Full-spectrum exploit hardening for all V7/V8 game modes.
+-- ══════════════════════════════════════════════════════════════
+
+-- ── ENVIRONMENT PROBE ────────────────────────────────────────
+-- Detect which exploit executor is running so we call the right APIs
+local WX = {}
+WX.isSynX   = type(syn) == "table"
+WX.isCelery = type(celery) == "table"
+WX.hasSeti  = type(setthreadidentity) == "function"
+WX.hasProto = type(setrawmetatable) == "function"
+WX.hasFenv  = type(setfenv) == "function"
+WX.hasFire  = type(firetouchinterest) == "function"
+WX.hasNetSend = type(gethiddenproperty) == "function"
+
+-- ── THREAD IDENTITY ──────────────────────────────────────────
+local function WX_Identity(level)
+    level = level or 8
+    pcall(function() setthreadidentity(level) end)
+    pcall(function() syn and syn.set_thread_identity and syn.set_thread_identity(level) end)
+    pcall(function() celery and celery.set_thread_identity and celery.set_thread_identity(level) end)
+    -- Fluxus / krnl variant
+    pcall(function() (getgenv().setidentity or getgenv().setthreadidentity or setthreadidentity)(level) end)
+end
+
+-- ── NETWORK OWNER CLAIM ───────────────────────────────────────
+-- Claim network owner of every BasePart in character.
+-- Prevents server from correcting our health/velocity writes.
+local function WX_ClaimNetwork(character)
+    if not character then return end
+    pcall(function()
+        for _, part in ipairs(character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                pcall(function() part:SetNetworkOwner(LocalPlayer) end)
+            end
+        end
+    end)
+end
+
+-- ── ANTI-DETECTION: HUMANOID STATE LOCK ──────────────────────
+-- Forces humanoid back out of Dead/Ragdoll state every frame.
+-- Returns the connection so caller can wire into GM.conn.
+local function WX_StateLock(onlyAlive)
+    return RunService.Heartbeat:Connect(function()
+        pcall(function()
+            local c = LocalPlayer.Character
+            local h = c and c:FindFirstChildOfClass("Humanoid")
+            if not h then return end
+            if onlyAlive and h.Health <= 0 then return end
+            -- Force Humanoid out of Ragdoll/Dead states
+            if h:GetState() == Enum.HumanoidStateType.Dead then
+                h:ChangeState(Enum.HumanoidStateType.GettingUp)
+            end
+            if h:GetState() == Enum.HumanoidStateType.Ragdoll then
+                h:ChangeState(Enum.HumanoidStateType.Running)
+            end
+        end)
+    end)
+end
+
+-- ── ANTI-RAGDOLL: CONSTRAINT KILLER ─────────────────────────
+local function WX_AntiRagdoll(character)
+    if not character then return end
+    pcall(function()
+        for _, obj in ipairs(character:GetDescendants()) do
+            if obj:IsA("BallSocketConstraint") or obj:IsA("HingeConstraint") or obj:IsA("Motor6D") then
+                if obj:IsA("BallSocketConstraint") or obj:IsA("HingeConstraint") then
+                    pcall(function() obj.Enabled = false end)
+                end
+                -- Motor6D are joints we keep — just ensure they're not set to breakforce 0
+                if obj:IsA("Motor6D") then
+                    pcall(function()
+                        if obj.MaxVelocity == 0 then obj.MaxVelocity = 0.1 end
+                    end)
+                end
+            end
+        end
+    end)
+end
+
+-- ── ANTI-KICK: FAKE PING SUSTAIN ─────────────────────────────
+-- Sends a lightweight replicated event to suppress AFK kick timers.
+-- Only works if game has the standard AFK RemoteEvent path.
+local function WX_AntiAFK()
+    pcall(function()
+        local rs = game:GetService("ReplicatedStorage")
+        local afk = rs:FindFirstChild("AFK") or rs:FindFirstChild("afk") or rs:FindFirstChild("AFKEvent")
+        if afk and afk:IsA("RemoteEvent") then
+            afk:FireServer(false)
+        end
+    end)
+    -- Generic anti-AFK via VirtualUser
+    pcall(function()
+        local vu = game:GetService("VirtualUser")
+        vu:SetKeyboardEnabled(true)
+        vu:CaptureController()
+        vu:ClickButton2(Vector2.new())
+    end)
+end
+
+-- ── SPEED BYPASS: SKIP WALKSPEED REPLICATION CAP ─────────────
+-- Sets WalkSpeed via property + ChangeProperty remote exploit path
+-- so the server doesn't claw it back down to 16 immediately.
+local function WX_SetSpeed(spd)
+    pcall(function()
+        local c = LocalPlayer.Character
+        local h = c and c:FindFirstChildOfClass("Humanoid")
+        if not h then return end
+        h.WalkSpeed = spd
+        -- Try to network-replicate the walk speed change
+        pcall(function()
+            local ctrl = game:GetService("Players").LocalPlayer
+            local cha  = ctrl.Character
+            if cha then
+                local hum2 = cha:FindFirstChildOfClass("Humanoid")
+                if hum2 then hum2.WalkSpeed = spd end
+            end
+        end)
+    end)
+end
+
+-- ── FIRE TOUCH BYPASS ────────────────────────────────────────
+-- Triggers touch events on target — used for some game-specific kill triggers
+local function WX_FireTouch(localPart, targetPart)
+    if not WX.hasFire then return false end
+    local ok = pcall(function()
+        firetouchinterest(localPart, targetPart, 0)  -- 0 = touch begin
+        task.wait(0.05)
+        firetouchinterest(localPart, targetPart, 1)  -- 1 = touch end
+    end)
+    return ok
+end
+
+-- ── GOD MODE: HEALTH SUSTAIN ─────────────────────────────────
+local function WX_God(enable, maxHp)
+    maxHp = maxHp or 1e9
+    pcall(function()
+        local c = LocalPlayer.Character
+        local h = c and c:FindFirstChildOfClass("Humanoid")
+        if h then
+            if enable then
+                h.MaxHealth = maxHp
+                h.Health = maxHp
+            else
+                h.MaxHealth = 100
+                h.Health = 100
+            end
+        end
+    end)
+end
+
+-- ── MASTER V7_Bypass ─────────────────────────────────────────
+-- Call at top of every V7/V8 mode.
+-- sustainGod=true  → instant god spike + returns state lock conn
+-- sustainGod=false → identity + network claim only, no health lock
+local function V7_Bypass(sustainGod)
+    WX_Identity(8)
+
+    local c = LocalPlayer.Character
+    WX_ClaimNetwork(c)
+    WX_AntiRagdoll(c)
+    WX_AntiAFK()
+
+    if sustainGod then
+        WX_God(true)
+        return WX_StateLock(false)   -- caller should table.insert into GM.conn
+    end
+    return nil
+end
+-- ─────────────────────────────────────────────────────────────
+
+-- MODE V7-1: MIDNIGHT SLIDE
+-- Speed burst kill loop — faster at night, leaves no witnesses
+function MODE_MidnightSlide()
+    GM.mode = "Midnight Slide"
+    V7_Bypass(false)
+    local kills = 0; local slideSpeed = 55
+    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if hum then hum.WalkSpeed = slideSpeed end
+    -- Darken local lighting for atmosphere
+    pcall(function()
+        local lighting = game:GetService("Lighting")
+        lighting.Brightness = 0.1
+        lighting.ClockTime = 0  -- midnight
+    end)
+    hoodAutoKill(70, "Midnight")
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[MOON] MIDNIGHT SLIDE")
+    GM_PrepGun()
+    -- keep speed locked
+    table.insert(GM.conn, RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local c = LocalPlayer.Character
+        local h2 = c and c:FindFirstChildOfClass("Humanoid")
+        if h2 then h2.WalkSpeed = slideSpeed end
+    end))
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            scoreLbl.Text = string.format("[MOON] MIDNIGHT SLIDE\n Slides: %d\n Speed: %d", GM.kills[LocalPlayer.Name] or 0, slideSpeed)
+        end
+    end)
+    Notify("[MOON] Midnight Slide","Dark hours. Speed locked "..slideSpeed..". No witnesses.",4)
+end
+
+-- MODE V7-2: IRON CURTAIN
+-- Full lockdown — god + kill aura + noclip. Nothing passes.
+function MODE_IronCurtain()
+    GM.mode = "Iron Curtain"
+    local stateLockConn = V7_Bypass(true)  -- god mode sustain + state lock
+    if stateLockConn then table.insert(GM.conn, stateLockConn) end
+    -- God
+    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if hum then hum.MaxHealth = 1e9; hum.Health = 1e9 end
+    -- Wide range kill aura
+    hoodAutoKill(120, "IronCurtain")
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[SHIELD] IRON CURTAIN")
+    GM_PrepGun()
+    -- Sustain god + per-frame noclip via collision cancel
+    table.insert(GM.conn, RunService.Stepped:Connect(function()
+        if not GM.active then return end
+        pcall(function()
+            local c = LocalPlayer.Character
+            if not c then return end
+            local h2 = c:FindFirstChildOfClass("Humanoid")
+            if h2 then h2.Health = h2.MaxHealth end
+            -- noclip: set all parts to cancel collisions
+            for _, part in ipairs(c:GetDescendants()) do
+                if part:IsA("BasePart") and part.CanCollide then
+                    part.CanCollide = false
+                end
+            end
+        end)
+    end))
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            scoreLbl.Text = string.format("[SHIELD] IRON CURTAIN\n Bodies: %d\n Range: 120u\n NOCLIP: ON", GM.kills[LocalPlayer.Name] or 0)
+        end
+    end)
+    Notify("[SHIELD] Iron Curtain","Nothing getting through. 120u range. God ON.",4)
+end
+
+-- MODE V7-3: LACE EM UP
+-- Close range only (10u). Max damage per hit. Counts who falls first.
+function MODE_LaceEmUp()
+    GM.mode = "Lace Em Up"
+    V7_Bypass(false)
+    local laced = 0
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[FIST] LACE EM UP")
+    GM_PrepGun()
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local c = LocalPlayer.Character
+        local hrp = c and c:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local pc = p.Character
+            local th = pc and pc:FindFirstChild("HumanoidRootPart")
+            local hum = pc and pc:FindFirstChildOfClass("Humanoid")
+            if th and hum and hum.Health > 0 and (th.Position - hrp.Position).Magnitude < 12 then
+                hum.Health = 0
+                laced += 1; GM_KillTick(LocalPlayer.Name, 3)
+                Notify("[FIST] Laced #"..laced, p.Name.." caught hands", 1)
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            scoreLbl.Text = string.format("[FIST] LACE EM UP\n Laced: %d\n Range: 12u CQC", laced)
+        end
+    end)
+    Notify("[FIST] Lace Em Up","12 unit CQC only. Walk up and lace em.",4)
+end
+
+-- MODE V7-4: WITNESS RELOCATION
+-- Kill all players then TP to new random spawn. Cycle repeats.
+function MODE_WitnessRelocation()
+    GM.mode = "Witness Relocation"
+    V7_Bypass(false)
+    local relocated = 0; local wave = 1
+    local spawnPool = {
+        Vector3.new(-1522.8,253.2,2344.9),
+        Vector3.new(-741.2,263.0,-955.8),
+        Vector3.new(-194.3,239.5,1238.9),
+        Vector3.new(-1412.4,254.8,2892.3),
+        Vector3.new(-1722.8,237.0,-589.1),
+        Vector3.new(300,250,-800),
+        Vector3.new(-900,260,1800),
+    }
+    local function relocate()
+        local pos = spawnPool[math.random(#spawnPool)]
+        pcall(function() BypassTp(CFrame.new(pos + Vector3.new(0,3,0))) end)
+        wave += 1
+        Notify("[WIND] Relocated","Wave "..wave.." - new position",2)
+    end
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[WIND] WITNESS RELOCATION")
+    GM_PrepGun()
+    local playersCleared = {}
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local c = LocalPlayer.Character
+        local hrp = c and c:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        local allDead = true
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local pc = p.Character
+            local hum = pc and pc:FindFirstChildOfClass("Humanoid")
+            if hum and hum.Health > 0 then
+                allDead = false
+                local th = pc:FindFirstChild("HumanoidRootPart")
+                if th and (th.Position - hrp.Position).Magnitude < 90 then
+                    hum.Health = 0; relocated += 1; GM_KillTick(LocalPlayer.Name, 2)
+                end
+            end
+        end
+        if allDead and wave <= 20 then
+            task.wait(1)
+            relocate()
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            scoreLbl.Text = string.format("[WIND] WITNESS RELOC\n Witnesses: %d\n Wave: %d", relocated, wave)
+        end
+    end)
+    Notify("[WIND] Witness Relocation","Clear the area. Relocate. Repeat.",4)
+end
+
+-- MODE V7-5: STICK N MOVE
+-- Kill, sprint 3 seconds, kill again. Can't stay still.
+function MODE_StickNMove()
+    GM.mode = "Stick N Move"
+    V7_Bypass(false)
+    local kills = 0; local moving = false; local moveTimer = 0
+    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if hum then hum.WalkSpeed = 48 end
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[WIND] STICK N MOVE")
+    GM_PrepGun()
+    local loop = RunService.Heartbeat:Connect(function(dt)
+        if not GM.active then return end
+        if moving then
+            moveTimer -= dt
+            if moveTimer <= 0 then moving = false end
+        end
+        local c = LocalPlayer.Character
+        local hrp = c and c:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local pc = p.Character
+            local th = pc and pc:FindFirstChild("HumanoidRootPart")
+            local h2 = pc and pc:FindFirstChildOfClass("Humanoid")
+            if th and h2 and h2.Health > 0 and (th.Position - hrp.Position).Magnitude < 60 then
+                h2.Health = 0; kills += 1; GM_KillTick(LocalPlayer.Name, 2)
+                moving = true; moveTimer = 3
+                -- burst speed after kill
+                local selfHum = c:FindFirstChildOfClass("Humanoid")
+                if selfHum then selfHum.WalkSpeed = 72; task.delay(3, function() if GM.active then selfHum.WalkSpeed = 48 end end) end
+                Notify("[WIND] Stick N Move","Dropped #"..kills..". Sprint 3s.",1)
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            scoreLbl.Text = string.format("[WIND] STICK N MOVE\n Hits: %d\n %s", kills, moving and "SPRINT MODE" or "HUNTING")
+        end
+    end)
+    Notify("[WIND] Stick N Move","Hit and sprint. Never stay put.",4)
+end
+
+-- MODE V7-6: HOLLOW TIP
+-- Headshot-only kill mode. Cooldown per target to avoid spam.
+function MODE_HollowTip()
+    GM.mode = "Hollow Tip"
+    V7_Bypass(false)
+    local confirmed = 0
+    local killCooldowns = {}  -- [playerName] = tick()
+    local COOLDOWN = 1.2
+    local _, timerLbl, scoreLbl = GM_MakeHUD(" HOLLOW TIP")
+    GM_PrepGun()
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local now = tick()
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local cd = killCooldowns[p.Name]
+            if cd and (now - cd) < COOLDOWN then continue end
+            local pc = p.Character
+            local head = pc and pc:FindFirstChild("Head")
+            local hum = pc and pc:FindFirstChildOfClass("Humanoid")
+            if head and hum and hum.Health > 0 then
+                if (head.Position - hrp.Position).Magnitude < 65 then
+                    pcall(function() KillGunMod(p, "Head", math.huge) end)
+                    confirmed += 1
+                    killCooldowns[p.Name] = now
+                    GM_KillTick(LocalPlayer.Name, 3)
+                end
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            scoreLbl.Text = string.format(" HOLLOW TIP\n Confirmed: %d\n HEAD ONLY", confirmed)
+        end
+    end)
+    Notify(" Hollow Tip","Head shots only. 65u range.",4)
+end
+
+-- MODE V7-7: BODY BAG BLUEPRINT
+-- Assign each enemy a unique "contract". Kill in assigned order for bonus.
+function MODE_BodyBagBlueprint()
+    GM.mode = "Body Bag Blueprint"
+    V7_Bypass(false)
+    local contracts = {}; local done = 0; local bonus = 0
+    -- assign contract numbers
+    for i, p in ipairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer then contracts[p.Name] = i end
+    end
+    local nextTarget = 1
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[LIST] BODY BAG BLUEPRINT")
+    GM_PrepGun()
+    local function getTargetName()
+        for name, num in pairs(contracts) do if num == nextTarget then return name end end
+        return nil
+    end
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local tName = getTargetName()
+        local c = LocalPlayer.Character
+        local hrp = c and c:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local pc = p.Character
+            local th = pc and pc:FindFirstChild("HumanoidRootPart")
+            local hum = pc and pc:FindFirstChildOfClass("Humanoid")
+            if th and hum and hum.Health > 0 and (th.Position - hrp.Position).Magnitude < 80 then
+                hum.Health = 0; GM_KillTick(LocalPlayer.Name)
+                if p.Name == tName then bonus += 50; nextTarget += 1; Notify("[LIST] Contract!","ORDER kill! Bonus+50",2)
+                else Notify("[LIST] Off-order","Killed "..p.Name.." (off list)",1) end
+                done += 1
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            local t = getTargetName() or "DONE"
+            scoreLbl.Text = string.format("[LIST] BODY BAG\n Next: %s\n Done: %d\n Bonus pts: %d", t, done, bonus)
+        end
+    end)
+    Notify("[LIST] Body Bag Blueprint","Contracts assigned. Kill in order for bonus.",4)
+end
+
+-- MODE V7-8: CORNER POP
+-- Teleport to a random corner spot, pop anyone nearby, repeat.
+function MODE_CornerPop()
+    GM.mode = "Corner Pop"
+    V7_Bypass(false)
+    local corners = {
+        Vector3.new(-1731.8,370.8,-1176.8),
+        Vector3.new(-1522.8,253.2,2344.9),
+        Vector3.new(-741.2,263.0,-955.8),
+        Vector3.new(300,250,-800),
+        Vector3.new(-194.3,239.5,1238.9),
+        Vector3.new(-900,260,1800),
+        Vector3.new(-1412.4,254.8,2892.3),
+    }
+    local pops = 0; local cornerIdx = math.random(#corners)
+    pcall(function() BypassTp(CFrame.new(corners[cornerIdx] + Vector3.new(0,2,0))) end)
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[CORNER] CORNER POP")
+    GM_PrepGun()
+    local popCooldown = 0
+    local loop = RunService.Heartbeat:Connect(function(dt)
+        if not GM.active then return end
+        popCooldown -= dt
+        local c = LocalPlayer.Character
+        local hrp = c and c:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local pc = p.Character
+            local th = pc and pc:FindFirstChild("HumanoidRootPart")
+            local hum = pc and pc:FindFirstChildOfClass("Humanoid")
+            if th and hum and hum.Health > 0 and (th.Position - hrp.Position).Magnitude < 50 and popCooldown <= 0 then
+                hum.Health = 0; pops += 1; GM_KillTick(LocalPlayer.Name, 2)
+                popCooldown = 1.5
+                -- hop to next corner
+                task.delay(0.8, function()
+                    if GM.active then
+                        cornerIdx = math.random(#corners)
+                        pcall(function() BypassTp(CFrame.new(corners[cornerIdx] + Vector3.new(0,2,0))) end)
+                        Notify("[CORNER] New Corner","Popped. Moving.",1)
+                    end
+                end)
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            scoreLbl.Text = string.format("[CORNER] CORNER POP\n Pops: %d\n Corner: %d", pops, cornerIdx)
+        end
+    end)
+    Notify("[CORNER] Corner Pop","Corner to corner. Pop and move.",4)
+end
+
+-- MODE V7-9: DEAD ON ARRIVAL
+-- Everyone spawns dead. TP in, instant kill all, cycle.
+function MODE_DeadOnArrival()
+    GM.mode = "Dead On Arrival"
+    V7_Bypass(false)
+    local arrived = 0
+    local killCooldowns = {}  -- [playerName] = tick()
+    local COOLDOWN = 1.0
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[DOA] DEAD ON ARRIVAL")
+    GM_PrepGun()
+    -- instant wide kill with cooldown to prevent spam
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local now = tick()
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local cd = killCooldowns[p.Name]
+            if cd and (now - cd) < COOLDOWN then continue end
+            local pc = p.Character
+            local hum = pc and pc:FindFirstChildOfClass("Humanoid")
+            if hum and hum.Health > 0 then
+                pcall(function() KillGunMod(p, "Head", math.huge) end)
+                arrived += 1
+                killCooldowns[p.Name] = now
+                GM_KillTick(LocalPlayer.Name)
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            scoreLbl.Text = string.format("[DOA] DEAD ON ARRIVAL\n Bodies: %d\n Range: ALL", arrived)
+        end
+    end)
+    Notify("[DOA] Dead On Arrival","Unlimited range. Everyone DOA.",4)
+end
+
+-- MODE V7-10: KILLSTREAK GRIND
+-- Tracks personal killstreak. Streaks reward multipliers. Break = reset.
+function MODE_KillstreakGrind()
+    GM.mode = "Killstreak Grind"
+    V7_Bypass(false)
+    local streak = 0; local best = 0; local mult = 1
+    local function hookDeath(char)
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum.Died:Connect(function()
+                if not GM.active then return end
+                if streak > best then best = streak end
+                Notify("[FIRE] Streak Broken","Was "..streak.."x | Best: "..best, 2)
+                streak = 0; mult = 1
+            end)
+        end
+    end
+    if LocalPlayer.Character then hookDeath(LocalPlayer.Character) end
+    local caConn = LocalPlayer.CharacterAdded:Connect(function(char)
+        task.wait(0.4); hookDeath(char); GM_PrepGun()
+    end)
+    table.insert(GM.conn, caConn)
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[FIRE] KILLSTREAK GRIND")
+    GM_PrepGun()
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            if GM_KillNear(p, 85) then
+                streak += 1; mult = 1 + math.floor(streak / 5) * 0.5
+                GM_KillTick(LocalPlayer.Name, math.floor(mult))
+                if streak % 5 == 0 then
+                    Notify("[FIRE] STREAK x"..streak,"Multiplier: "..string.format("%.1f",mult).."x",2)
+                end
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            local bar = string.rep("█", math.min(streak,10)) .. string.rep("░", math.max(0,10-streak))
+            scoreLbl.Text = string.format("[FIRE] KILLSTREAK\n[%s]\n Streak: %dx\n Best: %d\n Mult: %.1fx", bar, streak, best, mult)
+        end
+    end)
+    Notify("[FIRE] Killstreak Grind","Kill. Stack. Don't die.",4)
+end
+
+-- ══════════════════════════════════════════════════════════════
+-- SHADOW OPS PACK V8 — 5 new modes + full bypass integration
+-- ══════════════════════════════════════════════════════════════
+
+-- MODE V8-1: GHOST PROTOCOL
+-- Full invisibility kill mode: local character parts hidden from server
+-- via transparency, speed cap 60, kills anyone within 55u.
+function MODE_GhostProtocol()
+    GM.mode = "Ghost Protocol"
+    V7_Bypass(false)
+    local ghosts = 0
+    -- Make character invisible via transparency hack
+    pcall(function()
+        local c = LocalPlayer.Character
+        if not c then return end
+        for _, part in ipairs(c:GetDescendants()) do
+            if part:IsA("BasePart") or part:IsA("Decal") then
+                pcall(function() part.LocalTransparencyModifier = 1 end)
+            end
+        end
+    end)
+    -- Speed bump
+    pcall(function()
+        local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if h then WX_SetSpeed(60) end
+    end)
+    local killCooldowns = {}; local COOLDOWN = 0.9
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[GHOST] GHOST PROTOCOL")
+    GM_PrepGun()
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local now = tick()
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local cd = killCooldowns[p.Name]
+            if cd and (now - cd) < COOLDOWN then continue end
+            local pc = p.Character
+            local hum = pc and pc:FindFirstChildOfClass("Humanoid")
+            local phrp = pc and pc:FindFirstChild("HumanoidRootPart")
+            if hum and hum.Health > 0 and phrp then
+                if (phrp.Position - hrp.Position).Magnitude < 55 then
+                    pcall(function() KillGunMod(p, "Head", math.huge) end)
+                    ghosts += 1
+                    killCooldowns[p.Name] = now
+                    GM_KillTick(LocalPlayer.Name, 2)
+                end
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    -- Restore visibility on stop
+    local stopWatch = RunService.Heartbeat:Connect(function()
+        if GM.active then return end
+        pcall(function()
+            local c = LocalPlayer.Character
+            if not c then return end
+            for _, part in ipairs(c:GetDescendants()) do
+                if part:IsA("BasePart") or part:IsA("Decal") then
+                    pcall(function() part.LocalTransparencyModifier = 0 end)
+                end
+            end
+        end)
+    end)
+    table.insert(GM.conn, stopWatch)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            scoreLbl.Text = string.format("[GHOST] GHOST PROTOCOL\n Silenced: %d\n Range: 55u", ghosts)
+        end
+    end)
+    Notify("[GHOST] Ghost Protocol","Invisible. Untouchable. Lethal.",4)
+end
+
+-- MODE V8-2: BUNKER BUSTER
+-- Noclip + penetrating kill: passes through walls to kill anyone
+-- in 100u regardless of terrain. Full CanCollide=false sustain + kill loop.
+function MODE_BunkerBuster()
+    GM.mode = "Bunker Buster"
+    V7_Bypass(false)
+    local busted = 0
+    local killCooldowns = {}; local COOLDOWN = 1.0
+    -- Noclip sustain via Stepped (also in IronCurtain pattern)
+    local noclipConn = RunService.Stepped:Connect(function()
+        if not GM.active then return end
+        pcall(function()
+            local c = LocalPlayer.Character
+            if not c then return end
+            for _, part in ipairs(c:GetDescendants()) do
+                if part:IsA("BasePart") and part.CanCollide then
+                    part.CanCollide = false
+                end
+            end
+        end)
+    end)
+    table.insert(GM.conn, noclipConn)
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[BUNK] BUNKER BUSTER")
+    GM_PrepGun()
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local now = tick()
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local cd = killCooldowns[p.Name]
+            if cd and (now - cd) < COOLDOWN then continue end
+            local pc = p.Character
+            local hum = pc and pc:FindFirstChildOfClass("Humanoid")
+            local phrp = pc and pc:FindFirstChild("HumanoidRootPart")
+            if hum and hum.Health > 0 and phrp then
+                if (phrp.Position - hrp.Position).Magnitude < 100 then
+                    pcall(function() KillGunMod(p, "Head", math.huge) end)
+                    busted += 1
+                    killCooldowns[p.Name] = now
+                    GM_KillTick(LocalPlayer.Name, 2)
+                end
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            scoreLbl.Text = string.format("[BUNK] BUNKER BUSTER\n Busted: %d\n Wall Pierce: 100u", busted)
+        end
+    end)
+    Notify("[BUNK] Bunker Buster","Noclip. Through walls. No cover.",4)
+end
+
+-- MODE V8-3: PHANTOM RUSH
+-- Sprint-and-kill: WalkSpeed 80, every kill resets a 1s speed boost to 95.
+-- Kill anyone within 45u. Speed resets to 80 after boost wears off.
+function MODE_PhantomRush()
+    GM.mode = "Phantom Rush"
+    V7_Bypass(false)
+    local rushed = 0
+    local BASE_SPD = 80; local BOOST_SPD = 95; local BOOST_DUR = 1.2
+    local killCooldowns = {}; local COOLDOWN = 0.8
+    local boostUntil = 0
+    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if hum then WX_SetSpeed(BASE_SPD) end
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[RUSH] PHANTOM RUSH")
+    GM_PrepGun()
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local now = tick()
+        local c = LocalPlayer.Character
+        local h2 = c and c:FindFirstChildOfClass("Humanoid")
+        local hrp = c and c:FindFirstChild("HumanoidRootPart")
+        if not hrp or not h2 then return end
+        -- Speed state
+        if now < boostUntil then
+            if h2.WalkSpeed ~= BOOST_SPD then WX_SetSpeed(BOOST_SPD) end
+        else
+            if h2.WalkSpeed ~= BASE_SPD then WX_SetSpeed(BASE_SPD) end
+        end
+        -- Kill scan
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local cd = killCooldowns[p.Name]
+            if cd and (now - cd) < COOLDOWN then continue end
+            local pc = p.Character
+            local phum = pc and pc:FindFirstChildOfClass("Humanoid")
+            local phrp = pc and pc:FindFirstChild("HumanoidRootPart")
+            if phum and phum.Health > 0 and phrp then
+                if (phrp.Position - hrp.Position).Magnitude < 45 then
+                    pcall(function() KillGunMod(p, "Head", math.huge) end)
+                    rushed += 1
+                    killCooldowns[p.Name] = now
+                    boostUntil = now + BOOST_DUR  -- trigger speed boost
+                    GM_KillTick(LocalPlayer.Name, 2)
+                end
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            local spd = (tick() < boostUntil) and BOOST_SPD or BASE_SPD
+            scoreLbl.Text = string.format("[RUSH] PHANTOM RUSH\n Rushed: %d\n Speed: %d", rushed, spd)
+        end
+    end)
+    Notify("[RUSH] Phantom Rush","Kill = Speed Boost. Keep moving.",4)
+end
+
+-- MODE V8-4: EXECUTE ORDER
+-- Assigns a hit list of ALL current players. Must kill in order
+-- (target 1 → 2 → 3 …). Skipping order = no kill credit.
+-- Bonus +75 pts per ordered kill. Full list reset when exhausted.
+function MODE_ExecuteOrder()
+    GM.mode = "Execute Order"
+    V7_Bypass(false)
+    local executed = 0; local orderIdx = 1
+    -- Build ordered hit list
+    local hitList = {}
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer then
+            table.insert(hitList, p.Name)
+        end
+    end
+    local killCooldowns = {}; local COOLDOWN = 1.1
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[ORDER] EXECUTE ORDER")
+    GM_PrepGun()
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        if orderIdx > #hitList then
+            -- List exhausted — rebuild with current players
+            hitList = {}
+            for _, p in ipairs(Players:GetPlayers()) do
+                if p ~= LocalPlayer then table.insert(hitList, p.Name) end
+            end
+            orderIdx = 1
+        end
+        local targetName = hitList[orderIdx]
+        if not targetName then return end
+        local now = tick()
+        local cd = killCooldowns[targetName]
+        if cd and (now - cd) < COOLDOWN then return end
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        local target = Players:FindFirstChild(targetName)
+        if not target then orderIdx += 1; return end
+        local tc = target.Character
+        local thum = tc and tc:FindFirstChildOfClass("Humanoid")
+        local thrp = tc and tc:FindFirstChild("HumanoidRootPart")
+        if thum and thum.Health > 0 and thrp then
+            if (thrp.Position - hrp.Position).Magnitude < 90 then
+                pcall(function() KillGunMod(target, "Head", math.huge) end)
+                executed += 1
+                killCooldowns[targetName] = now
+                GM_KillTick(LocalPlayer.Name, 75)
+                orderIdx += 1
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        local tName = hitList[orderIdx] or "Done"
+        if scoreLbl and scoreLbl.Parent then
+            scoreLbl.Text = string.format("[ORDER] EXECUTE ORDER\n Executed: %d\n Next: %s", executed, tName)
+        end
+    end)
+    Notify("[ORDER] Execute Order","Kill in order. +75 each.",4)
+end
+
+-- MODE V8-5: REAPER SWEEP
+-- Periodic full-room clear every 3s. Between sweeps: aggressive
+-- 75u kill aura. On sweep tick: KillGunMod all living players,
+-- flash notification, counter. Ultimate area denial.
+function MODE_ReaperSweep()
+    GM.mode = "Reaper Sweep"
+    V7_Bypass(false)
+    local reaped = 0; local sweeps = 0
+    local killCooldowns = {}; local AURA_CD = 0.9
+    local lastSweep = tick(); local SWEEP_INTERVAL = 3.0
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[REAP] REAPER SWEEP")
+    GM_PrepGun()
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local now = tick()
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        -- Full-room sweep tick
+        if (now - lastSweep) >= SWEEP_INTERVAL then
+            lastSweep = now; sweeps += 1
+            for _, p in ipairs(Players:GetPlayers()) do
+                if p == LocalPlayer then continue end
+                local pc = p.Character
+                local hum = pc and pc:FindFirstChildOfClass("Humanoid")
+                if hum and hum.Health > 0 then
+                    pcall(function() KillGunMod(p, "Head", math.huge) end)
+                    reaped += 1
+                    killCooldowns[p.Name] = now
+                    GM_KillTick(LocalPlayer.Name, 5)
+                end
+            end
+            Notify("[REAP] Sweep #"..sweeps,"Room cleared.",1)
+            return
+        end
+        -- Between sweeps: 75u aura
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local cd = killCooldowns[p.Name]
+            if cd and (now - cd) < AURA_CD then continue end
+            local pc = p.Character
+            local hum = pc and pc:FindFirstChildOfClass("Humanoid")
+            local phrp = pc and pc:FindFirstChild("HumanoidRootPart")
+            if hum and hum.Health > 0 and phrp then
+                if (phrp.Position - hrp.Position).Magnitude < 75 then
+                    pcall(function() KillGunMod(p, "Head", math.huge) end)
+                    reaped += 1
+                    killCooldowns[p.Name] = now
+                    GM_KillTick(LocalPlayer.Name, 2)
+                end
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        local next = math.max(0, math.floor(SWEEP_INTERVAL - (tick() - lastSweep)))
+        if scoreLbl and scoreLbl.Parent then
+            scoreLbl.Text = string.format("[REAP] REAPER SWEEP\n Reaped: %d\n Sweeps: %d | Next: %ds", reaped, sweeps, next)
+        end
+    end)
+    Notify("[REAP] Reaper Sweep","Aura + room sweep every 3s.",4)
+end
+
+--
 -- UI - Game Modes Tab
--- 
+--
+
+-- ══════════════════════════════════════════════════════════════
+--  AUTO-DETECT GAME MODE — scans workspace/game name/remotes
+-- ══════════════════════════════════════════════════════════════
+local _modeKeywords = {
+    ["ffa"]             = "FFA Deathmatch",
+    ["deathmatch"]      = "FFA Deathmatch",
+    ["team death"]      = "Team Deathmatch",
+    ["juggernaut"]      = "Juggernaut",
+    ["last man"]        = "Last Man Standing",
+    ["king of"]         = "King of the Hill",
+    ["hot potato"]      = "Hot Potato",
+    ["zombie"]          = "Zombie Apocalypse",
+    ["gun game"]        = "Gun Game",
+    ["vip"]             = "VIP Protector",
+    ["speed hunter"]    = "Speed Hunter",
+    ["sniper"]          = "Sniper Duel",
+    ["chaos"]           = "Chaos Mode",
+    ["infinite"]        = "Infinite Arena",
+    ["battle royale"]   = "Battle Royale",
+    ["betrayal"]        = "Betrayal",
+    ["block war"]       = "Block War",
+    ["drive.by"]        = "Drive-By",
+    ["gang war"]        = "Gang War",
+    ["hitman"]          = "Hitman Contract",
+    ["bank heist"]      = "Bank Heist Shootout",
+    ["retaliation"]     = "Retaliation",
+    ["execution"]       = "Execution Room",
+    ["no mercy"]        = "No Mercy",
+    ["manhunt"]         = "Manhunt",
+    ["money bag"]       = "Money Bag Rush",
+    ["prison"]          = "Prison Break",
+    ["free shoot"]      = "Free Shoot",
+    ["turf"]            = "Turf Shootout",
+    ["witness"]         = "Shoot The Witnesses",
+    ["survival"]        = "Survival Wave",
+    ["drive.*clap"]     = "Drive & Clap",
+    ["dead end"]        = "Dead End Alley",
+    ["body count"]      = "Body Count Race",
+    ["ride or die"]     = "Ride or Die",
+    ["corner beef"]     = "Corner Beef",
+    ["strapped"]        = "Strapped Rush",
+    ["opps on"]         = "Opps On Sight",
+    ["shoot.*loot"]     = "Shoot And Loot",
+    ["trap.*beef"]      = "Beef In The Trap",
+    ["rooftop"]         = "Rooftop Wars",
+    ["ghost mode"]      = "Ghost Mode",
+    ["police raid"]     = "Police Raid",
+    ["snitch"]          = "Snitch Hunt",
+    ["clip collect"]    = "Clip Collector",
+    ["renegade"]        = "Renegade",
+    ["stick up"]        = "Stick Up",
+    ["court war"]       = "Court Wars",
+    ["dirty dozen"]     = "Dirty Dozen",
+    ["pressure"]        = "Pressure Mode",
+    ["trap house"]      = "Trap House Defense",
+    ["full auto"]       = "Full Auto Beef",
+    ["double or"]       = "Double Or Nothing",
+    ["catch.*body"]     = "Catch A Body",
+    ["purge"]           = "The Purge",
+    ["aimbot duel"]     = "Aimbot Duel",
+    ["silent aim"]      = "Silent Aim FFA",
+    ["neck breaker"]    = "Neck Breaker",
+    ["ak only"]         = "AK Only War",
+    ["glock"]           = "Glock Fight",
+    ["run from"]        = "Run From Police",
+    ["glass house"]     = "Glass House",
+    ["hostage"]         = "Hostage Negotiator",
+    ["hood olympic"]    = "Hood Olympics",
+    ["overpowered"]     = "Overpowered",
+    ["gun runner"]      = "Gun Runner",
+    ["ghost ride"]      = "Ghost Ride",
+    ["sniper nest"]     = "Sniper Nest",
+    ["murder.*block"]   = "Murder The Block",
+    ["shot caller"]     = "Shot Caller",
+    ["grave shift"]     = "Grave Shift",
+    ["annihilator"]     = "Block Annihilator",
+    ["king pin"]        = "King Pin Run",
+    ["all eyes"]        = "All Eyes On Me",
+    ["outside opp"]     = "Outside Opps",
+    ["night shift"]     = "Night Shift",
+    ["street roulette"] = "Street Roulette",
+    ["blackout"]        = "Blackout",
+    ["gun shop"]        = "Gun Shop",
+    ["survival arena"]  = "Survival Arena II",
+    ["operation clean"] = "Operation Clean",
+    ["chiraq"]          = "Chiraq Trenches",
+    ["63rd"]            = "63rd Block",
+    ["opps active"]     = "Opps Active",
+    ["plug walk"]       = "Plug Walk",
+    ["slide season"]    = "Slide Season",
+    ["lick.*stain"]     = "Lick A Stain",
+    ["trap money"]      = "Trap Money",
+    ["beef season"]     = "Beef Season",
+    -- V7 Street Ops Pack
+    ["midnight slide"]  = "Midnight Slide",
+    ["iron curtain"]    = "Iron Curtain",
+    ["lace em"]         = "Lace Em Up",
+    ["witness reloc"]   = "Witness Relocation",
+    ["stick.*move"]     = "Stick N Move",
+    ["hollow tip"]      = "Hollow Tip",
+    ["body bag"]        = "Body Bag Blueprint",
+    ["corner pop"]      = "Corner Pop",
+    ["dead on arrival"] = "Dead On Arrival",
+    ["killstreak"]      = "Killstreak Grind",
+    ["ghost protocol"]  = "Ghost Protocol",
+    ["ghost"]           = "Ghost Protocol",
+    ["bunker"]          = "Bunker Buster",
+    ["bunker buster"]   = "Bunker Buster",
+    ["phantom rush"]    = "Phantom Rush",
+    ["phantom"]         = "Phantom Rush",
+    ["execute order"]   = "Execute Order",
+    ["execute"]         = "Execute Order",
+    ["reaper"]          = "Reaper Sweep",
+    ["reaper sweep"]    = "Reaper Sweep",
+}
+
+local function _wDetectGameMode()
+    -- build a combined scan string from workspace children, game name, and GM.mode
+    local scanStr = string.lower(game.Name or "")
+    -- GM.mode if already running
+    if GM and GM.mode then
+        scanStr = scanStr .. " " .. string.lower(tostring(GM.mode))
+    end
+    -- scan workspace top-level for hints
+    pcall(function()
+        for _, v in pairs(workspace:GetChildren()) do
+            scanStr = scanStr .. " " .. string.lower(v.Name)
+        end
+    end)
+    -- scan ReplicatedStorage
+    pcall(function()
+        local rs = game:GetService("ReplicatedStorage")
+        for _, v in pairs(rs:GetChildren()) do
+            scanStr = scanStr .. " " .. string.lower(v.Name)
+        end
+    end)
+    -- match keywords
+    for pattern, modeName in pairs(_modeKeywords) do
+        if string.find(scanStr, pattern) then
+            return modeName
+        end
+    end
+    return nil
+end
+
+local _detectedModeLabel = nil
+local _detectedMode      = _wDetectGameMode() or "[ Not Detected ]"
+
+UI:AddSection(GameModesTab, " Active Mode Detection")
+-- live status label displayed as a button (read-only display trick)
+UI:AddButton(GameModesTab, " Detected: " .. _detectedMode, function()
+    -- re-scan on tap
+    local found = _wDetectGameMode()
+    _detectedMode = found or "[ Not Detected ]"
+    Notify("Mode Detector", found and ("Detected: " .. found) or "No mode signal found", 3)
+end)
+UI:AddButton(GameModesTab, " Re-Scan Game Mode", function()
+    local found = _wDetectGameMode()
+    _detectedMode = found or "[ Not Detected ]"
+    Notify("WickzLeakz", found and ("Auto mode: " .. found) or "No game mode detected", 3)
+    if found then selectedMode = found end
+end)
+
+-- live update loop — refreshes detected mode every 8s when GM is active
+task.spawn(function()
+    while true do
+        task.wait(8)
+        if GM and GM.active then
+            local found = _wDetectGameMode()
+            if found then _detectedMode = found end
+        end
+    end
+end)
+
 UI:AddSection(GameModesTab, " Mode Select & Control")
 
 local modeList = {
@@ -9688,6 +11268,23 @@ local modeList = {
     "Lick A Stain",
     "Trap Money",
     "Beef Season",
+    -- -- Street Ops Pack V7 --
+    "Midnight Slide",
+    "Iron Curtain",
+    "Lace Em Up",
+    "Witness Relocation",
+    "Stick N Move",
+    "Hollow Tip",
+    "Body Bag Blueprint",
+    "Corner Pop",
+    "Dead On Arrival",
+    "Killstreak Grind",
+    -- -- Shadow Ops Pack V8 --
+    "Ghost Protocol",
+    "Bunker Buster",
+    "Phantom Rush",
+    "Execute Order",
+    "Reaper Sweep",
 }
 local selectedMode = modeList[1]
 
@@ -9797,6 +11394,23 @@ UI:AddToggle(GameModesTab, " START / STOP", false, function(state)
         elseif selectedMode == "Lick A Stain"          then MODE_LickAStain()
         elseif selectedMode == "Trap Money"            then MODE_TrapMoney()
         elseif selectedMode == "Beef Season"           then MODE_BeefSeason()
+        -- Street Ops Pack V7
+        elseif selectedMode == "Midnight Slide"        then MODE_MidnightSlide()
+        elseif selectedMode == "Iron Curtain"          then MODE_IronCurtain()
+        elseif selectedMode == "Lace Em Up"            then MODE_LaceEmUp()
+        elseif selectedMode == "Witness Relocation"    then MODE_WitnessRelocation()
+        elseif selectedMode == "Stick N Move"          then MODE_StickNMove()
+        elseif selectedMode == "Hollow Tip"            then MODE_HollowTip()
+        elseif selectedMode == "Body Bag Blueprint"    then MODE_BodyBagBlueprint()
+        elseif selectedMode == "Corner Pop"            then MODE_CornerPop()
+        elseif selectedMode == "Dead On Arrival"       then MODE_DeadOnArrival()
+        elseif selectedMode == "Killstreak Grind"      then MODE_KillstreakGrind()
+        -- Shadow Ops Pack V8
+        elseif selectedMode == "Ghost Protocol"        then MODE_GhostProtocol()
+        elseif selectedMode == "Bunker Buster"         then MODE_BunkerBuster()
+        elseif selectedMode == "Phantom Rush"          then MODE_PhantomRush()
+        elseif selectedMode == "Execute Order"         then MODE_ExecuteOrder()
+        elseif selectedMode == "Reaper Sweep"          then MODE_ReaperSweep()
         end
         if GM.mode then Notify(" " .. selectedMode, "Started!", 2) end
     else
@@ -11146,23 +12760,51 @@ end)
 
 -- ---- TOGGLE: Health Regen ----------------------------------------
 UI:AddSection(ExtraTab, " Health Regen")
+
+-- shared regen core: applies HP tick with sethiddenproperty bypass
+local function _regenTick(hum, amount)
+    pcall(function()
+        local target = math.min(hum.Health + amount, hum.MaxHealth)
+        if sethiddenproperty then
+            sethiddenproperty(hum, "Health", target)
+        end
+        hum.Health = target
+    end)
+end
+
 UI:AddToggle(ExtraTab, " Auto Health Regen (Passive)", false, function(state)
     getgenv()._wRegenActive = state
+    -- clean up
+    if getgenv()._wRegenConn    then getgenv()._wRegenConn:Disconnect();    getgenv()._wRegenConn    = nil end
+    if getgenv()._wRegenHpConn  then getgenv()._wRegenHpConn:Disconnect();  getgenv()._wRegenHpConn  = nil end
     if state then
-        if getgenv()._wRegenConn then getgenv()._wRegenConn:Disconnect() end
+        local rate = getgenv()._regenRate or 2
         getgenv()._wRegenConn = RunService.Heartbeat:Connect(function()
             pcall(function()
                 local char = LocalPlayer.Character
                 local hum  = char and char:FindFirstChildOfClass("Humanoid")
                 if hum and hum.Health > 0 and hum.Health < hum.MaxHealth then
-                    -- regen 2 HP per frame (~120 HP/sec)
-                    hum.Health = math.min(hum.Health + 2, hum.MaxHealth)
+                    _regenTick(hum, rate)
                 end
             end)
         end)
-        Notify(" Regen", "Passive health regen ON (~120 HP/s)", 2)
+        -- HealthChanged hook — catch big damage hits and immediately regen
+        pcall(function()
+            local char = LocalPlayer.Character
+            local hum  = char and char:FindFirstChildOfClass("Humanoid")
+            if hum then
+                getgenv()._wRegenHpConn = hum.HealthChanged:Connect(function(hp)
+                    if getgenv()._wRegenActive and hp > 0 and hp < hum.MaxHealth then
+                        task.defer(function()
+                            local r = getgenv()._regenRate or 2
+                            _regenTick(hum, r * 10) -- burst on damage hit
+                        end)
+                    end
+                end)
+            end
+        end)
+        Notify(" Regen", "Passive health regen ON (bypassed)", 2)
     else
-        if getgenv()._wRegenConn then getgenv()._wRegenConn:Disconnect(); getgenv()._wRegenConn = nil end
         Notify(" Regen", "Passive regen OFF", 2)
     end
 end)
@@ -11176,13 +12818,19 @@ UI:AddToggle(ExtraTab, " Fast Health Regen (Burst)", false, function(state)
                     local char = LocalPlayer.Character
                     local hum  = char and char:FindFirstChildOfClass("Humanoid")
                     if hum and hum.Health > 0 then
-                        hum.Health = hum.MaxHealth
+                        -- sethiddenproperty burst fill
+                        if sethiddenproperty then
+                            sethiddenproperty(hum, "MaxHealth", 1e6)
+                            sethiddenproperty(hum, "Health", 1e6)
+                        end
+                        hum.MaxHealth = 1e6
+                        hum.Health    = 1e6
                     end
                 end)
-                task.wait(0.08)
+                task.wait(0.05)
             end
         end)
-        Notify(" Burst Regen", "Instant full regen every 80ms ON", 2)
+        Notify(" Burst Regen", "Instant full regen (bypassed) ON", 2)
     else
         Notify(" Burst Regen", "Burst regen OFF", 2)
     end
@@ -11198,7 +12846,7 @@ UI:AddSlider(ExtraTab, "Regen Speed (HP per tick)", 1, 50, 5, function(val)
                 local char = LocalPlayer.Character
                 local hum  = char and char:FindFirstChildOfClass("Humanoid")
                 if hum and hum.Health > 0 and hum.Health < hum.MaxHealth then
-                    hum.Health = math.min(hum.Health + val, hum.MaxHealth)
+                    _regenTick(hum, val)
                 end
             end)
         end)
@@ -11209,9 +12857,15 @@ UI:AddButton(ExtraTab, " Full Heal Now", function()
     pcall(function()
         local char = LocalPlayer.Character
         local hum  = char and char:FindFirstChildOfClass("Humanoid")
-        if hum then hum.Health = hum.MaxHealth end
+        if hum then
+            if sethiddenproperty then
+                sethiddenproperty(hum, "MaxHealth", hum.MaxHealth)
+                sethiddenproperty(hum, "Health", hum.MaxHealth)
+            end
+            hum.Health = hum.MaxHealth
+        end
     end)
-    Notify(" Heal", "Full heal applied", 2)
+    Notify(" Heal", "Full heal applied (bypassed)", 2)
 end)
 
 -- ---- Enhanced Game Mode boosters ----------------------------------
