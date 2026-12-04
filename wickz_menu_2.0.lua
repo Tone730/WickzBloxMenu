@@ -10993,6 +10993,415 @@ function MODE_ReaperSweep()
     Notify("[REAP] Reaper Sweep","Aura + room sweep every 3s.",4)
 end
 
+-- ══════════════════════════════════════════════════════════════
+-- SHADOW OPS PACK V9 — 5 new modes + full bypass integration
+-- ══════════════════════════════════════════════════════════════
+
+-- MODE V9-1: SMOKE SCREEN
+-- Triggers local fog every 8s for 4s. During fog: unlimited-range kill sweep.
+-- Between fog: 70u aura. Fog timing shown in HUD.
+function MODE_SmokeScreen()
+    GM.mode = "Smoke Screen"
+    V7_Bypass(false)
+    local smoked = 0; local fogActive = false
+    local killCooldowns = {}; local COOLDOWN = 1.0
+    local lastFog = tick() - 8  -- trigger immediately on start
+    local FOG_INTERVAL = 8.0; local FOG_DURATION = 4.0; local fogEnd = 0
+    local lighting = pcall(function() return game:GetService("Lighting") end) and game:GetService("Lighting")
+    local origFogEnd = 0; local origFogColor
+    pcall(function()
+        if lighting then
+            origFogEnd = lighting.FogEnd
+            origFogColor = lighting.FogColor
+        end
+    end)
+    local function deployFog()
+        fogActive = true
+        fogEnd = tick() + FOG_DURATION
+        pcall(function()
+            if lighting then
+                lighting.FogEnd = 25
+                lighting.FogColor = Color3.fromRGB(80, 80, 80)
+            end
+        end)
+        Notify("[SMOKE] Smoke Deployed","Fog up. Clearing room.",2)
+    end
+    local function clearFog()
+        fogActive = false
+        pcall(function()
+            if lighting then
+                lighting.FogEnd = origFogEnd > 0 and origFogEnd or 100000
+                lighting.FogColor = origFogColor or Color3.fromRGB(191, 191, 191)
+            end
+        end)
+    end
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[SMOKE] SMOKE SCREEN")
+    GM_PrepGun()
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then
+            if fogActive then clearFog() end
+            return
+        end
+        local now = tick()
+        -- Fog cycle management
+        if not fogActive and (now - lastFog) >= FOG_INTERVAL then
+            lastFog = now
+            deployFog()
+        end
+        if fogActive and now >= fogEnd then
+            clearFog()
+        end
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local cd = killCooldowns[p.Name]
+            if cd and (now - cd) < COOLDOWN then continue end
+            local pc = p.Character
+            local hum = pc and pc:FindFirstChildOfClass("Humanoid")
+            local phrp = pc and pc:FindFirstChild("HumanoidRootPart")
+            if hum and hum.Health > 0 and phrp then
+                local dist = (phrp.Position - hrp.Position).Magnitude
+                local inRange = fogActive and true or (dist < 70)
+                if inRange then
+                    pcall(function() KillGunMod(p, "Head", math.huge) end)
+                    smoked += 1
+                    killCooldowns[p.Name] = now
+                    GM_KillTick(LocalPlayer.Name, fogActive and 4 or 2)
+                end
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            local now = tick()
+            local status, countdown
+            if fogActive then
+                countdown = math.max(0, math.floor(fogEnd - now))
+                status = string.format("FOG ACTIVE [%ds]", countdown)
+            else
+                countdown = math.max(0, math.floor(FOG_INTERVAL - (now - lastFog)))
+                status = string.format("Next fog: %ds", countdown)
+            end
+            scoreLbl.Text = string.format("[SMOKE] SMOKE SCREEN\n Smoked: %d\n %s", smoked, status)
+        end
+    end)
+    Notify("[SMOKE] Smoke Screen","Fog every 8s. Unlimited range in smoke.",4)
+end
+
+-- MODE V9-2: BLITZ
+-- 12-second all-out kill burst. Unlimited speed (100 WS), unlimited range kill.
+-- After 12s: 15s cooldown (speed reset). Then repeats. Cycle counter in HUD.
+function MODE_Blitz()
+    GM.mode = "Blitz"
+    V7_Bypass(false)
+    local blitzKills = 0; local cycles = 0
+    local BLITZ_DUR = 12; local COOLDOWN_DUR = 15
+    local phase = "blitz"  -- "blitz" or "cooldown"
+    local phaseEnd = tick() + BLITZ_DUR
+    local killCooldowns = {}; local KILL_CD = 0.5
+    -- Launch into blitz immediately
+    pcall(function()
+        local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if h then WX_SetSpeed(100) end
+    end)
+    Notify("[BLITZ] BLITZ ACTIVE","12s ALL OUT. No mercy.",3)
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[BLITZ] BLITZ MODE")
+    GM_PrepGun()
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local now = tick()
+        -- Phase transitions
+        if now >= phaseEnd then
+            if phase == "blitz" then
+                phase = "cooldown"
+                phaseEnd = now + COOLDOWN_DUR
+                cycles += 1
+                pcall(function()
+                    local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                    if h then WX_SetSpeed(16) end
+                end)
+                Notify("[BLITZ] Cooldown","15s recharge. Stay low.",2)
+            else
+                phase = "blitz"
+                phaseEnd = now + BLITZ_DUR
+                pcall(function()
+                    local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                    if h then WX_SetSpeed(100) end
+                end)
+                Notify("[BLITZ] BLITZ ACTIVE","Burst #"..(cycles+1)..". ALL OUT.",2)
+            end
+        end
+        -- Kill only during blitz phase
+        if phase ~= "blitz" then return end
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local cd = killCooldowns[p.Name]
+            if cd and (now - cd) < KILL_CD then continue end
+            local pc = p.Character
+            local hum = pc and pc:FindFirstChildOfClass("Humanoid")
+            local phrp = pc and pc:FindFirstChild("HumanoidRootPart")
+            if hum and hum.Health > 0 and phrp then
+                if (phrp.Position - hrp.Position).Magnitude < 120 then
+                    pcall(function() KillGunMod(p, "Head", math.huge) end)
+                    blitzKills += 1
+                    killCooldowns[p.Name] = now
+                    GM_KillTick(LocalPlayer.Name, 3)
+                end
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            local remaining = math.max(0, math.floor(phaseEnd - tick()))
+            local phaseStr = phase == "blitz" and
+                string.format("[BLITZ ON] %ds left", remaining) or
+                string.format("[cooldown] %ds", remaining)
+            scoreLbl.Text = string.format("[BLITZ] BLITZ MODE\n Kills: %d\n Cycles: %d\n %s", blitzKills, cycles, phaseStr)
+        end
+    end)
+    Notify("[BLITZ] Blitz","12s bursts. 120u range. Speed 100.",4)
+end
+
+-- MODE V9-3: MARKED MAN
+-- One random player is marked. HUD shows their name. +200 pts for killing them.
+-- Marked player respawns → new mark assigned. Normal 65u aura for everyone else.
+function MODE_MarkedMan()
+    GM.mode = "Marked Man"
+    V7_Bypass(false)
+    local markKills = 0; local auraKills = 0
+    local markedName = nil
+    local killCooldowns = {}; local COOLDOWN = 1.1
+    local function assignMark()
+        local pool = {}
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer then table.insert(pool, p.Name) end
+        end
+        if #pool > 0 then
+            markedName = pool[math.random(#pool)]
+            Notify("[MARK] New Target","Mark: "..markedName.." — +200 pts",3)
+        else
+            markedName = nil
+        end
+    end
+    assignMark()
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[MARK] MARKED MAN")
+    GM_PrepGun()
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local now = tick()
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        -- Check if marked player is dead/gone — reassign
+        if markedName then
+            local mp = Players:FindFirstChild(markedName)
+            local mc = mp and mp.Character
+            local mh = mc and mc:FindFirstChildOfClass("Humanoid")
+            if not mh or mh.Health <= 0 then
+                task.delay(2, function() if GM.active then assignMark() end end)
+                markedName = nil
+            end
+        else
+            -- Try to assign if someone joined
+            if not markedName then assignMark() end
+        end
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local cd = killCooldowns[p.Name]
+            if cd and (now - cd) < COOLDOWN then continue end
+            local pc = p.Character
+            local hum = pc and pc:FindFirstChildOfClass("Humanoid")
+            local phrp = pc and pc:FindFirstChild("HumanoidRootPart")
+            if hum and hum.Health > 0 and phrp then
+                local dist = (phrp.Position - hrp.Position).Magnitude
+                local isMarked = (p.Name == markedName)
+                local inRange = isMarked and (dist < 100) or (dist < 65)
+                if inRange then
+                    pcall(function() KillGunMod(p, "Head", math.huge) end)
+                    killCooldowns[p.Name] = now
+                    if isMarked then
+                        markKills += 1
+                        GM_KillTick(LocalPlayer.Name, 200)
+                        Notify("[MARK] MARK ELIMINATED","+"..200..". Reassigning...",2)
+                        markedName = nil
+                        task.delay(2, function() if GM.active then assignMark() end end)
+                    else
+                        auraKills += 1
+                        GM_KillTick(LocalPlayer.Name, 2)
+                    end
+                end
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            scoreLbl.Text = string.format("[MARK] MARKED MAN\n Mark Kills: %d (+200)\n Aura Kills: %d\n Target: %s",
+                markKills, auraKills, markedName or "ASSIGNING...")
+        end
+    end)
+    Notify("[MARK] Marked Man","One mark = +200. Normal aura for everyone else.",4)
+end
+
+-- MODE V9-4: CHAIN REACTION
+-- Each kill within 3s of the last adds +1 to chain multiplier (cap 10x).
+-- Chain resets if 3s passes with no kill. Huge bonus at chain cap.
+-- Range: 75u. 0.8s kill cooldown.
+function MODE_ChainReaction()
+    GM.mode = "Chain Reaction"
+    V7_Bypass(false)
+    local totalKills = 0; local chain = 0; local maxChain = 0
+    local CHAIN_WINDOW = 3.0; local CHAIN_CAP = 10
+    local lastKillTime = 0
+    local killCooldowns = {}; local COOLDOWN = 0.8
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[CHAIN] CHAIN REACTION")
+    GM_PrepGun()
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local now = tick()
+        -- Chain decay check
+        if chain > 0 and (now - lastKillTime) >= CHAIN_WINDOW then
+            Notify("[CHAIN] Chain Broken","Was "..chain.."x | Max: "..maxChain,2)
+            chain = 0
+        end
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local cd = killCooldowns[p.Name]
+            if cd and (now - cd) < COOLDOWN then continue end
+            local pc = p.Character
+            local hum = pc and pc:FindFirstChildOfClass("Humanoid")
+            local phrp = pc and pc:FindFirstChild("HumanoidRootPart")
+            if hum and hum.Health > 0 and phrp then
+                if (phrp.Position - hrp.Position).Magnitude < 75 then
+                    pcall(function() KillGunMod(p, "Head", math.huge) end)
+                    totalKills += 1
+                    killCooldowns[p.Name] = now
+                    lastKillTime = now
+                    chain = math.min(chain + 1, CHAIN_CAP)
+                    if chain > maxChain then maxChain = chain end
+                    local pts = chain * 10
+                    GM_KillTick(LocalPlayer.Name, pts)
+                    if chain >= CHAIN_CAP then
+                        Notify("[CHAIN] MAX CHAIN x10","CHAIN MAXED. +"..pts.." pts.",2)
+                    elseif chain % 3 == 0 then
+                        Notify("[CHAIN] x"..chain,"Chain building! +"..pts,1)
+                    end
+                end
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            local bar = string.rep("█", chain) .. string.rep("░", CHAIN_CAP - chain)
+            local timeLeft = chain > 0 and math.max(0, math.floor(CHAIN_WINDOW - (tick() - lastKillTime))) or 0
+            scoreLbl.Text = string.format("[CHAIN] CHAIN REACT\n[%s]\n Chain: %dx | Max: %d\n Kills: %d | %ds reset", bar, chain, maxChain, totalKills, timeLeft)
+        end
+    end)
+    Notify("[CHAIN] Chain Reaction","Kill fast. Build chain. Max x10 = max pts.",4)
+end
+
+-- MODE V9-5: SIEGE
+-- Three random players become "defenders". You are the attacker.
+-- Kill all defenders → wave complete → 3 new defenders assigned.
+-- Defenders restock every wave. +100 bonus per wave cleared. 90u range.
+function MODE_Siege()
+    GM.mode = "Siege"
+    V7_Bypass(false)
+    local waveKills = 0; local waves = 0
+    local defenders = {}  -- {playerName = true}
+    local killCooldowns = {}; local COOLDOWN = 1.0
+    local DEFENDERS_PER_WAVE = 3
+    local function buildDefenders()
+        defenders = {}
+        local pool = {}
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer then table.insert(pool, p.Name) end
+        end
+        -- shuffle
+        for i = #pool, 2, -1 do
+            local j = math.random(i)
+            pool[i], pool[j] = pool[j], pool[i]
+        end
+        local count = math.min(DEFENDERS_PER_WAVE, #pool)
+        for i = 1, count do defenders[pool[i]] = true end
+        local names = {}
+        for n in pairs(defenders) do table.insert(names, n) end
+        Notify("[SIEGE] Wave "..(waves+1),"Defenders: "..table.concat(names,", "),4)
+    end
+    buildDefenders()
+    local _, timerLbl, scoreLbl = GM_MakeHUD("[SIEGE] SIEGE MODE")
+    GM_PrepGun()
+    local loop = RunService.Heartbeat:Connect(function()
+        if not GM.active then return end
+        local now = tick()
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+        -- check if all defenders eliminated
+        local aliveDefenders = 0
+        for name in pairs(defenders) do
+            local dp = Players:FindFirstChild(name)
+            local dc = dp and dp.Character
+            local dh = dc and dc:FindFirstChildOfClass("Humanoid")
+            if dh and dh.Health > 0 then aliveDefenders += 1 end
+        end
+        if aliveDefenders == 0 and next(defenders) ~= nil then
+            waves += 1
+            GM_KillTick(LocalPlayer.Name, 100)
+            Notify("[SIEGE] Wave "..waves.." CLEARED","Bonus +100! Next wave...",3)
+            task.delay(2, function()
+                if GM.active then buildDefenders() end
+            end)
+            defenders = {}  -- clear so we don't loop the check
+            return
+        end
+        -- kill scan: priority defenders, then anyone in range
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p == LocalPlayer then continue end
+            local cd = killCooldowns[p.Name]
+            if cd and (now - cd) < COOLDOWN then continue end
+            local pc = p.Character
+            local hum = pc and pc:FindFirstChildOfClass("Humanoid")
+            local phrp = pc and pc:FindFirstChild("HumanoidRootPart")
+            if hum and hum.Health > 0 and phrp then
+                local dist = (phrp.Position - hrp.Position).Magnitude
+                local isDefender = defenders[p.Name]
+                local inRange = isDefender and (dist < 90) or (dist < 50)
+                if inRange then
+                    pcall(function() KillGunMod(p, "Head", math.huge) end)
+                    waveKills += 1
+                    killCooldowns[p.Name] = now
+                    local pts = isDefender and 15 or 5
+                    GM_KillTick(LocalPlayer.Name, pts)
+                    if isDefender then
+                        Notify("[SIEGE] Defender Down",p.Name.." eliminated",1)
+                    end
+                end
+            end
+        end
+    end)
+    table.insert(GM.conn, loop)
+    GM_Timer(timerLbl, function()
+        if scoreLbl and scoreLbl.Parent then
+            local defCount = 0
+            for name in pairs(defenders) do
+                local dp = Players:FindFirstChild(name)
+                local dc = dp and dp.Character
+                local dh = dc and dc:FindFirstChildOfClass("Humanoid")
+                if dh and dh.Health > 0 then defCount += 1 end
+            end
+            scoreLbl.Text = string.format("[SIEGE] SIEGE MODE\n Wave: %d | Kills: %d\n Defenders left: %d", waves + 1, waveKills, defCount)
+        end
+    end)
+    Notify("[SIEGE] Siege","Eliminate defenders per wave. +100 per clear.",4)
+end
+
 --
 -- UI - Game Modes Tab
 --
@@ -11111,6 +11520,15 @@ local _modeKeywords = {
     ["execute"]         = "Execute Order",
     ["reaper"]          = "Reaper Sweep",
     ["reaper sweep"]    = "Reaper Sweep",
+    -- V9
+    ["smoke screen"]    = "Smoke Screen",
+    ["smoke"]           = "Smoke Screen",
+    ["blitz"]           = "Blitz",
+    ["marked man"]      = "Marked Man",
+    ["marked"]          = "Marked Man",
+    ["chain reaction"]  = "Chain Reaction",
+    ["chain"]           = "Chain Reaction",
+    ["siege"]           = "Siege",
 }
 
 local function _wDetectGameMode()
@@ -11285,6 +11703,12 @@ local modeList = {
     "Phantom Rush",
     "Execute Order",
     "Reaper Sweep",
+    -- -- Shadow Ops Pack V9 --
+    "Smoke Screen",
+    "Blitz",
+    "Marked Man",
+    "Chain Reaction",
+    "Siege",
 }
 local selectedMode = modeList[1]
 
@@ -11411,6 +11835,12 @@ UI:AddToggle(GameModesTab, " START / STOP", false, function(state)
         elseif selectedMode == "Phantom Rush"          then MODE_PhantomRush()
         elseif selectedMode == "Execute Order"         then MODE_ExecuteOrder()
         elseif selectedMode == "Reaper Sweep"          then MODE_ReaperSweep()
+        -- Shadow Ops Pack V9
+        elseif selectedMode == "Smoke Screen"          then MODE_SmokeScreen()
+        elseif selectedMode == "Blitz"                 then MODE_Blitz()
+        elseif selectedMode == "Marked Man"            then MODE_MarkedMan()
+        elseif selectedMode == "Chain Reaction"        then MODE_ChainReaction()
+        elseif selectedMode == "Siege"                 then MODE_Siege()
         end
         if GM.mode then Notify(" " .. selectedMode, "Started!", 2) end
     else
