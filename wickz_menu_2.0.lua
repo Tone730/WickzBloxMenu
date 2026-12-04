@@ -11944,6 +11944,12 @@ local modeInfoLbl = UI:AddButton(GameModesTab, "[i] Show Current Mode Features",
         ["FFA Deathmatch"]  = "Free-for-all kill tracking * Leaderboard HUD",
         ["Zombie Apocalypse"] = "Team defense * Zombie horde logic",
         ["Battle Royale"]   = "Shrinking zone * Last survivor wins",
+        -- V9 Shadow Ops
+        ["Smoke Screen"]    = "Fog deployed every 8s * Kill aura 70u * Fog blinds targets * Smoked counter",
+        ["Blitz"]           = "Burst 12s / cooldown 15s phases * Speed 100 in burst * Kill aura 120u * Cycle HUD",
+        ["Marked Man"]      = "Random target marked * 100u mark kill range * 65u aura others * +200pts on mark kill",
+        ["Chain Reaction"]  = "Kill chain window 3s * Chain cap 10 * Pts = chain*10 * ASCII chain bar HUD",
+        ["Siege"]           = "Wave defenders (3/wave) * 90u defender range * +100pts per wave clear * Wave HUD",
     }
     local desc = info[GM.mode] or "Standard mode - kill tracking + timer active"
     Notify("[AIM] " .. GM.mode, desc, 6)
@@ -12103,6 +12109,29 @@ end)
 UI:AddButton(GameModesTab, "[~] Quick Gun Runner  (5 min)", function()
     GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=300; GM.kills={}
     MODE_GunRunner(); Notify("[~] Gun Runner","Cycling every 20s.",2)
+end)
+
+-- -- Shadow Ops Pack V9 Quick Launchers --
+UI:AddSection(GameModesTab, "☁ Shadow Ops V9 Quick Launchers")
+UI:AddButton(GameModesTab, "[SMOKE] Quick Smoke Screen  (3 min)", function()
+    GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
+    MODE_SmokeScreen(); Notify("[SMOKE] Smoke Screen","Fog deployed. Hunt through the murk.",2)
+end)
+UI:AddButton(GameModesTab, "[BLITZ] Quick Blitz  (5 min)", function()
+    GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=300; GM.kills={}
+    MODE_Blitz(); Notify("[BLITZ] Blitz","Burst phase active. Speed 100.",2)
+end)
+UI:AddButton(GameModesTab, "[MARK] Quick Marked Man  (4 min)", function()
+    GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=240; GM.kills={}
+    MODE_MarkedMan(); Notify("[MARK] Marked Man","Target acquired. Aura on the rest.",2)
+end)
+UI:AddButton(GameModesTab, "[CHAIN] Quick Chain Reaction  (3 min)", function()
+    GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=180; GM.kills={}
+    MODE_ChainReaction(); Notify("[CHAIN] Chain Reaction","Keep the chain going. 3s window.",2)
+end)
+UI:AddButton(GameModesTab, "[SIEGE] Quick Siege  (5 min)", function()
+    GM_Stop(); task.wait(0.1); GM.active=true; GM.roundMax=300; GM.kills={}
+    MODE_Siege(); Notify("[SIEGE] Siege","Wave 1 building. Defend nothing.",2)
 end)
 
 UI:AddSection(GameModesTab, " Session Stats")
@@ -13464,6 +13493,117 @@ UI:AddToggle(ExtraTab, " Manhunt: Always Fugitive + Survive", false, function(st
         Notify(" Manhunt","Forcing fugitive + god + speed",2)
     else
         Notify(" Manhunt","OFF",2)
+    end
+end)
+
+-- -- Shadow Ops V9 Mode Enhancers --
+UI:AddSection(ExtraTab, "☁ Shadow Ops V9 Mode Enhancers")
+
+UI:AddToggle(ExtraTab, "☁ Smoke Screen: Extended Fog Burst", false, function(state)
+    getgenv()._smokeExtend = state
+    if state then
+        task.spawn(function()
+            while getgenv()._smokeExtend do
+                pcall(function()
+                    local lighting = game:GetService("Lighting")
+                    if lighting then
+                        lighting.FogEnd   = 15
+                        lighting.FogColor = Color3.fromRGB(180, 180, 180)
+                    end
+                end)
+                task.wait(0.5)
+            end
+        end)
+        Notify("[SMOKE] Enhancer","Extended fog locked ON",2)
+    else
+        pcall(function()
+            local lighting = game:GetService("Lighting")
+            if lighting then lighting.FogEnd = 100000 end
+        end)
+        Notify("[SMOKE] Enhancer","Fog released",2)
+    end
+end)
+
+UI:AddToggle(ExtraTab, "☁ Blitz: Force Burst Phase", false, function(state)
+    getgenv()._blitzForceBurst = state
+    if state then
+        task.spawn(function()
+            while getgenv()._blitzForceBurst do
+                pcall(function()
+                    local char = LocalPlayer.Character
+                    local hum  = char and char:FindFirstChildOfClass("Humanoid")
+                    if hum then hum.WalkSpeed = 100 end
+                end)
+                task.wait(0.1)
+            end
+        end)
+        Notify("[BLITZ] Enhancer","Burst speed 100 forced ON",2)
+    else
+        Notify("[BLITZ] Enhancer","OFF",2)
+    end
+end)
+
+UI:AddToggle(ExtraTab, "☁ Marked Man: Wide Aura", false, function(state)
+    getgenv()._markWideAura = state
+    if state then
+        task.spawn(function()
+            while getgenv()._markWideAura do
+                pcall(function()
+                    for _, p in ipairs(Players:GetPlayers()) do
+                        if p ~= LocalPlayer then
+                            GM_KillNear(p, 90)
+                        end
+                    end
+                end)
+                task.wait(0.6)
+            end
+        end)
+        Notify("[MARK] Enhancer","Wide aura 90u active",2)
+    else
+        Notify("[MARK] Enhancer","OFF",2)
+    end
+end)
+
+UI:AddToggle(ExtraTab, "☁ Chain Reaction: Extended Chain Window", false, function(state)
+    getgenv()._chainExtend = state
+    if state then
+        task.spawn(function()
+            while getgenv()._chainExtend do
+                pcall(function()
+                    local char = LocalPlayer.Character
+                    local hum  = char and char:FindFirstChildOfClass("Humanoid")
+                    if hum then
+                        hum.WalkSpeed = 50
+                        hum.JumpPower = 60
+                    end
+                end)
+                task.wait(0.2)
+            end
+        end)
+        Notify("[CHAIN] Enhancer","Speed+Jump boost for chain window",2)
+    else
+        Notify("[CHAIN] Enhancer","OFF",2)
+    end
+end)
+
+UI:AddToggle(ExtraTab, "☁ Siege: Extra Defender Pressure", false, function(state)
+    getgenv()._siegeXtra = state
+    if state then
+        task.spawn(function()
+            while getgenv()._siegeXtra do
+                pcall(function()
+                    for _, p in ipairs(Players:GetPlayers()) do
+                        if p ~= LocalPlayer then
+                            GM_KillNear(p, 100)
+                        end
+                    end
+                end)
+                task.wait(0.7)
+            end
+        end)
+        Notify("[SIEGE] Enhancer","Extra pressure 100u ON — clears defenders fast",2)
+    else
+        Notify("[SIEGE] Enhancer","OFF",2)
     end
 end)
 
