@@ -11711,20 +11711,12 @@ local modeList = {
     "Siege",
 }
 local selectedMode = modeList[1]
+local _modeIndex   = 1   -- tracks position in modeList for Prev/Next
 
-UI:AddDropdown(GameModesTab, "Select Mode", modeList, modeList[1], function(opt)
-    selectedMode = opt
-end)
-
-UI:AddSlider(GameModesTab, "Round Time (sec)", 60, 600, 300, function(val)
-    GM.roundMax = val
-end)
-
-UI:AddToggle(GameModesTab, " START / STOP", false, function(state)
-    if state then
-        if GM.active then GM_Stop(); task.wait(0.2) end
-        GM.active = true
-        GM.kills = {}
+-- helper: dispatch selectedMode without touching the toggle
+local function _GM_Launch()
+    if GM.active then GM_Stop(); task.wait(0.15) end
+    GM.active = true; GM.kills = {}
         if     selectedMode == "FFA Deathmatch"    then MODE_FFA()
         elseif selectedMode == "Team Deathmatch"   then MODE_TeamDeathmatch()
         elseif selectedMode == "Juggernaut"        then MODE_Juggernaut()
@@ -11842,13 +11834,178 @@ UI:AddToggle(GameModesTab, " START / STOP", false, function(state)
         elseif selectedMode == "Chain Reaction"        then MODE_ChainReaction()
         elseif selectedMode == "Siege"                 then MODE_Siege()
         end
-        if GM.mode then Notify(" " .. selectedMode, "Started!", 2) end
+    if GM.mode then Notify("▶ " .. selectedMode, "Mode launched!", 2) end
+end
+
+-- ── Mode Selector UI ──────────────────────────────────────────────────────────
+UI:AddDropdown(GameModesTab, "Select Mode", modeList, modeList[1], function(opt)
+    selectedMode = opt
+    -- sync _modeIndex so Prev/Next stays accurate
+    for i, v in ipairs(modeList) do
+        if v == opt then _modeIndex = i; break end
+    end
+    -- preview what this mode does (from info table or default)
+    local _prevInfo = {
+        ["FFA Deathmatch"]    = "Free-for-all * Kill tracking * Leaderboard HUD",
+        ["Team Deathmatch"]   = "2-team split * Team kill tracking * Team HUD",
+        ["Juggernaut"]        = "One juggernaut vs all * Rotating target * Bonus pts",
+        ["Last Man Standing"] = "Kill aura * Respawn disabled * Last alive wins",
+        ["King of the Hill"]  = "Zone control * Zone capture scoring * Move zone",
+        ["Hot Potato"]        = "Tagged player can't kill * Pass the heat * Timer HUD",
+        ["Zombie Apocalypse"] = "Team defense * Zombie horde logic * Wave HUD",
+        ["Gun Game"]          = "Weapon cycles on kill * 15 weapon tiers * First done wins",
+        ["VIP Protector"]     = "Protect the VIP * VIP kill = loss * Guard logic",
+        ["Speed Hunter"]      = "Speed 65 * Kill aura 90u * Chase mechanics",
+        ["Sniper Duel"]       = "Long-range only * Speed reduced * Precision HUD",
+        ["Chaos Mode"]        = "Infinite kill aura * Speed 50 * No rules",
+        ["Infinite Arena"]    = "Respawn loop * Endless kill tracking * Arena HUD",
+        ["Battle Royale"]     = "Shrinking zone * Last survivor wins",
+        ["Betrayal"]          = "Randomly assigned ally * Kill ally = bonus",
+        ["Block War"]         = "Territory control * Team split * Zone HUD",
+        ["Drive-By"]          = "Kill from vehicle * Drive logic * Hit tracking",
+        ["Gang War"]          = "2 gangs * Team kills * Gang HUD",
+        ["Hitman Contract"]   = "Random contract target * Bonus on target kill",
+        ["Bank Heist Shootout"] = "Defender vs robber * Zone hold * Timer HUD",
+        ["Retaliation"]       = "Track who killed you * Hunt them * Revenge bonus",
+        ["Execution Room"]    = "Freeze enemies * Execute mechanic * Room control",
+        ["No Mercy"]          = "Max kill aura 150u * God mode * Zero rules",
+        ["Manhunt"]           = "One hunted player * Everyone hunts * Rotate target",
+        ["Money Bag Rush"]    = "Bag spawns * Race to collect * Auto-deposit",
+        ["Prison Break"]      = "Escape/guard split * Zone capture * Notify events",
+        ["Free Shoot"]        = "Open kill aura * No tracking * Speed boost",
+        ["Turf Shootout"]     = "Turf zones * Hold time scoring * Team split",
+        ["Shoot The Witnesses"] = "Kill witnesses * Evidence timer * Escape window",
+        ["Survival Wave"]     = "Wave enemies * HP regen * Wave HUD",
+        ["Drive & Clap"]      = "Drive loop * Kill aura while moving",
+        ["Dead End Alley"]    = "Trap all players * Kill in corridor * Scan range",
+        ["Body Count Race"]   = "Race to X kills * First to cap wins * Speed HUD",
+        ["Ride or Die"]       = "Partner system * Both must survive * Split tracking",
+        ["Corner Beef"]       = "Corner zone control * Kill in zone * Point HUD",
+        ["Strapped Rush"]     = "Gun equip loop * Rapid kill * Sprint speed",
+        ["Opps On Sight"]     = "Kill on sight * No grace * Max range aura",
+        ["Shoot And Loot"]    = "Kill then auto-collect * Loot HUD * Bag loop",
+        ["Beef In The Trap"]  = "Trap zone * Kill inside * Zone shrink",
+        ["Rooftop Wars"]      = "Elevated zone * Fall penalty * Kill aura",
+        ["Ghost Mode"]        = "Transparency 60% * Silent kill * No nametag",
+        ["Police Raid"]       = "Police vs criminal * Arrest mechanic * Team HUD",
+        ["Snitch Hunt"]       = "Find the snitch * Kill before escape * Timer",
+        ["Clip Collector"]    = "Kill for clip points * Combo tracking * Clip HUD",
+        ["Renegade"]          = "Solo vs all * Rotating renegade * Bonus kills",
+        ["Stick Up"]          = "Rob nearest player * Collect bounty * Scan",
+        ["Court Wars"]        = "Court zone * Hold for points * Kill defenders",
+        ["Dirty Dozen"]       = "12 targets assigned * Hunt them all * Finish first",
+        ["Pressure Mode"]     = "Kill aura increases pressure meter * Max = win",
+        ["Trap House Defense"] = "Defend trap zone * Kill raiders * Hold timer",
+        ["Full Auto Beef"]    = "Machine gun mode * Rapid fire loop * No limit",
+        ["Double Or Nothing"] = "Double points per kill * Lose half on death * Risk HUD",
+        ["Catch A Body"]      = "Hunt assigned target * Rotate on kill * Chain HUD",
+        ["The Purge"]         = "Full purge mode * All kills count * No restrictions",
+        ["Aimbot Duel"]       = "Aimbot enabled * 1v1 tracking * Duel HUD",
+        ["Silent Aim FFA"]    = "Silent aim active * FFA tracking * Speed 30",
+        ["Neck Breaker"]      = "Head target kills * Precision required * Bonus HUD",
+        ["AK Only War"]       = "AK equip loop * AK kills only * War HUD",
+        ["Glock Fight"]       = "Glock equip loop * CQC range 40u * Fast loop",
+        ["Run From Police"]   = "Sprint vs police * Evade mechanic * Speed 70",
+        ["Glass House"]       = "No cover * Full exposure * Max range aura",
+        ["Hostage Negotiator"] = "Hostage protect * Kill takers * Negotiation timer",
+        ["Hood Olympics"]     = "Multi-event * Speed/kill/collect * Points HUD",
+        ["Overpowered"]       = "God + max speed + max aura * No limits",
+        ["Gun Runner"]        = "Cycle weapons every 20s * Kill with current * Cycle HUD",
+        ["Ghost Ride"]        = "Noclip enabled * Kill through walls * Speed 50",
+        ["Sniper Nest"]       = "Long range 200u * Sniper aim * Elevated kill",
+        ["Murder The Block"]  = "Full block sweep * Kill aura 70u * Speed 35",
+        ["Shot Caller"]       = "Assign targets * Call shots * Rotate on hit",
+        ["Grave Shift"]       = "Night ops * Aimbot + noclip * Ghost 60%",
+        ["Block Annihilator"] = "Max range 200u * Speed 45 * Annihilate HUD",
+        ["King Pin Run"]      = "Drug run loop * Collect cash * Defend position",
+        ["All Eyes On Me"]    = "Everyone tracks you * Kill all attention * Notify kills",
+        ["Outside Opps"]      = "Hunt outsiders * Zone protection * Speed 40",
+        ["Night Shift"]       = "Dark ops * Noclip + speed 55 * Silent mode",
+        ["Street Roulette"]   = "Rotating targets * Random assignment * 5pts roulette",
+        ["Blackout"]          = "90s blackout * Fog + dark * Full kill aura",
+        ["Gun Shop"]          = "Auto-buy loop * Weapon cycle * Buy HUD",
+        ["Survival Arena II"] = "Wave survival * HP regen * Arena II HUD",
+        ["Operation Clean"]   = "Eliminate in order * Contract list * Op HUD",
+        ["Chiraq Trenches"]   = "Kill aura 55u * Auto-money * Speed 28 * Score HUD",
+        ["63rd Block"]        = "Kill aura 50u * Auto-bag * Speed 30 * Red HUD",
+        ["Opps Active"]       = "Kill aura 65u * Auto-money * God mode (1M HP)",
+        ["Plug Walk"]         = "Auto-collect remotes * Auto-sell/deposit loop",
+        ["Slide Season"]      = "Speed 60 * Kill aura 80u * Speed maintained",
+        ["Lick A Stain"]      = "Kill aura 40u * Ghost (60% transparency) * Auto-loot",
+        ["Trap Money"]        = "Passive income loop * Fires earn/wage remotes * $HUD",
+        ["Beef Season"]       = "God (999K HP) * Speed 40 * Kill aura 75u * Auto-bag",
+        ["Midnight Slide"]    = "Speed ramp * Kill aura 70u * Fog * Slide HUD",
+        ["Iron Curtain"]      = "Kill scaling range * God * Iron HUD",
+        ["Lace Em Up"]        = "Combo counter * Kill streak * Lace HUD",
+        ["Witness Relocation"] = "Protect witness * Rotate location * Timer",
+        ["Stick N Move"]      = "Move to kill * Zone shift * Speed 55",
+        ["Hollow Tip"]        = "Precision kills * Head target * Hollow HUD",
+        ["Body Bag Blueprint"] = "Blueprint zone * Kill in zone * Collect bags",
+        ["Corner Pop"]        = "Corner ambush * Kill from corner * Speed 40",
+        ["Dead On Arrival"]   = "Instant kill range * No warnings * DOA HUD",
+        ["Killstreak Grind"]  = "Streak tracking * Bonus multiplier * Grind HUD",
+        ["Ghost Protocol"]    = "V8 * Ghost + aimbot + speed 55 * Shadow HUD",
+        ["Bunker Buster"]     = "V8 * Fortify zone * Blast range 100u * Bunker HUD",
+        ["Phantom Rush"]      = "V8 * Speed 90 * Kill on contact * Phase HUD",
+        ["Execute Order"]     = "V8 * Ordered target list * Execute + rotate * Order HUD",
+        ["Reaper Sweep"]      = "V8 * Sweep 85u * Reaper + speed 60 * Sweep HUD",
+        ["Smoke Screen"]      = "V9 * Fog every 8s * Kill aura 70u * Smoked counter",
+        ["Blitz"]             = "V9 * Burst 12s / cooldown 15s * Speed 100 * Kill 120u",
+        ["Marked Man"]        = "V9 * Random marked target * 100u mark * Aura others 65u",
+        ["Chain Reaction"]    = "V9 * Kill chain 3s window * Chain cap 10 * pts=chain*10",
+        ["Siege"]             = "V9 * Wave defenders 3/wave * 90u range * +100pts/wave",
+    }
+    local preview = _prevInfo[opt] or "Kill tracking + timer active"
+    Notify("▶ Selected: " .. opt, preview, 4)
+end)
+
+UI:AddSlider(GameModesTab, "Round Time (sec)", 60, 600, 300, function(val)
+    GM.roundMax = val
+end)
+
+-- START / STOP toggle
+UI:AddToggle(GameModesTab, "▶ START / STOP Mode", false, function(state)
+    if state then
+        _GM_Launch()
     else
         GM_Stop()
     end
 end)
 
-UI:AddButton(GameModesTab, " Force Stop + Full Reset", function()
+-- ── Switch / Cycle controls ───────────────────────────────────────────────────
+UI:AddButton(GameModesTab, "⚡ Switch Mode (stop + relaunch selected)", function()
+    _GM_Launch()
+end)
+
+UI:AddButton(GameModesTab, "⏭ Next Mode", function()
+    _modeIndex = (_modeIndex % #modeList) + 1
+    selectedMode = modeList[_modeIndex]
+    Notify("▶ Next Mode", "[" .. _modeIndex .. "/" .. #modeList .. "] " .. selectedMode, 3)
+end)
+
+UI:AddButton(GameModesTab, "⏮ Previous Mode", function()
+    _modeIndex = _modeIndex - 1
+    if _modeIndex < 1 then _modeIndex = #modeList end
+    selectedMode = modeList[_modeIndex]
+    Notify("▶ Prev Mode", "[" .. _modeIndex .. "/" .. #modeList .. "] " .. selectedMode, 3)
+end)
+
+UI:AddButton(GameModesTab, "⏭ Next + Launch", function()
+    _modeIndex = (_modeIndex % #modeList) + 1
+    selectedMode = modeList[_modeIndex]
+    _GM_Launch()
+end)
+
+UI:AddButton(GameModesTab, "[i] What Mode Am I On?", function()
+    if GM.active and GM.mode then
+        Notify("▶ Active: " .. GM.mode, "Round running. Use Switch or Stop to change.", 4)
+    else
+        Notify("[i] No Mode Active", "Pick from dropdown → Start or Switch Mode", 3)
+    end
+end)
+
+UI:AddButton(GameModesTab, "■ Force Stop + Full Reset", function()
+    local wasMode = GM.mode or "none"
     GM_Stop()
     _G.respawn = false
     getgenv().auraenabled = false
@@ -11856,7 +12013,6 @@ UI:AddButton(GameModesTab, " Force Stop + Full Reset", function()
         local char = LocalPlayer.Character
         local hum  = char and char:FindFirstChildOfClass("Humanoid")
         if hum then hum.WalkSpeed = 16 end
-        -- unanchor all
         for _, p in pairs(Players:GetPlayers()) do
             pcall(function()
                 if p.Character then
@@ -11867,7 +12023,7 @@ UI:AddButton(GameModesTab, " Force Stop + Full Reset", function()
             end)
         end
     end)
-    Notify("Game Mode", "Hard reset done", 2)
+    Notify("■ Hard Reset", "Stopped: " .. wasMode .. " | All connections cleared", 3)
 end)
 
 UI:AddSection(GameModesTab, "* Quick Launchers")
