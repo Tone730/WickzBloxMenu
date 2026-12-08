@@ -11226,7 +11226,7 @@ function MODE_MarkedMan()
                     if isMarked then
                         markKills += 1
                         GM_KillTick(LocalPlayer.Name, 200)
-                        Notify("[MARK] MARK ELIMINATED","+"..200..". Reassigning...",2)
+                        Notify("[MARK] MARK ELIMINATED","+"..tostring(200)..". Reassigning...",2)
                         markedName = nil
                         task.delay(2, function() if GM.active then assignMark() end end)
                     else
