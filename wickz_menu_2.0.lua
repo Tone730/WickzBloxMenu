@@ -10108,10 +10108,10 @@ WX.hasNetSend = type(gethiddenproperty) == "function"
 local function WX_Identity(level)
     level = level or 8
     pcall(function() setthreadidentity(level) end)
-    pcall(function() syn and syn.set_thread_identity and syn.set_thread_identity(level) end)
-    pcall(function() celery and celery.set_thread_identity and celery.set_thread_identity(level) end)
+    pcall(function() if syn and syn.set_thread_identity then syn.set_thread_identity(level) end end)
+    pcall(function() if celery and celery.set_thread_identity then celery.set_thread_identity(level) end end)
     -- Fluxus / krnl variant
-    pcall(function() (getgenv().setidentity or getgenv().setthreadidentity or setthreadidentity)(level) end)
+    pcall(function() local fn = getgenv().setidentity or getgenv().setthreadidentity or setthreadidentity; if fn then fn(level) end end)
 end
 
 -- ── NETWORK OWNER CLAIM ───────────────────────────────────────
