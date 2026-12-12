@@ -11838,14 +11838,8 @@ local function _GM_Launch()
 end
 
 -- ── Mode Selector UI ──────────────────────────────────────────────────────────
-UI:AddDropdown(GameModesTab, "Select Mode", modeList, modeList[1], function(opt)
-    selectedMode = opt
-    -- sync _modeIndex so Prev/Next stays accurate
-    for i, v in ipairs(modeList) do
-        if v == opt then _modeIndex = i; break end
-    end
-    -- preview what this mode does (from info table or default)
-    local _prevInfo = {
+-- Built once (not per-click) to avoid rebuilding a 108-entry table on every dropdown selection
+local _prevInfo = {
         ["FFA Deathmatch"]    = "Free-for-all * Kill tracking * Leaderboard HUD",
         ["Team Deathmatch"]   = "2-team split * Team kill tracking * Team HUD",
         ["Juggernaut"]        = "One juggernaut vs all * Rotating target * Bonus pts",
@@ -11954,7 +11948,14 @@ UI:AddDropdown(GameModesTab, "Select Mode", modeList, modeList[1], function(opt)
         ["Marked Man"]        = "V9 * Random marked target * 100u mark * Aura others 65u",
         ["Chain Reaction"]    = "V9 * Kill chain 3s window * Chain cap 10 * pts=chain*10",
         ["Siege"]             = "V9 * Wave defenders 3/wave * 90u range * +100pts/wave",
-    }
+}
+
+UI:AddDropdown(GameModesTab, "Select Mode", modeList, modeList[1], function(opt)
+    selectedMode = opt
+    -- sync _modeIndex so Prev/Next stays accurate
+    for i, v in ipairs(modeList) do
+        if v == opt then _modeIndex = i; break end
+    end
     local preview = _prevInfo[opt] or "Kill tracking + timer active"
     Notify("▶ Selected: " .. opt, preview, 4)
 end)
